@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mic, Download, CalendarClock, ChevronRight, ShieldCheck } from 'lucide-react';
+import { Download, CalendarClock, ChevronRight, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { billingService } from '../services';
 import AriaOrbit from './cv/AriaOrbit';
@@ -134,12 +134,15 @@ const PlanCard = () => {
   const daysLeft = daysUntil(ent?.expiresAt);
   const expiringSoon = isPaid && daysLeft !== null && daysLeft <= 5;
 
-  // Live interview minutes: paid users see their balance; free users see the
-  // remaining one-time taste (freeTasteRemainingSec).
-  const minutes = isPaid
-    ? ent?.minutesRemaining || 0
-    : Math.floor((ent?.freeTasteRemainingSec || 0) / 60);
-  const minutesLabel = isPaid ? `${minutes} min` : minutes > 0 ? `${minutes} min free` : '0 min';
+  // Only CV agents still have plans to buy. Job seekers pay as they go (credits +
+  // pay per CV download); their weekly/monthly plans were retired on 2026-12-17.
+  const isAgent = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || '{}').role === 'agent';
+    } catch {
+      return false;
+    }
+  })();
 
   // Downloads: paid = unlimited; otherwise show purchased single-download passes.
   const downloadsUnlimited = ent?.downloads?.unlimited;
@@ -190,7 +193,9 @@ const PlanCard = () => {
             )
           ) : (
             <p className="text-xs text-slate-400 mt-2">
-              Upgrade to unlock interview minutes, unlimited downloads & more credits.
+              {isAgent
+                ? 'Pick an agent plan to create CVs for your clients.'
+                : 'Pay as you go: buy credits when you need them and pay per CV download.'}
             </p>
           )}
         </div>
@@ -208,15 +213,6 @@ const PlanCard = () => {
           onCta={() => navigate('/credits')}
         />
         <EntitlementRow
-          icon={Mic}
-          iconClasses="bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100"
-          label="Interview minutes"
-          sub={isPaid ? 'Live voice mock interviews' : 'One-time free taste'}
-          value={minutesLabel}
-          cta={isPaid ? 'Add minutes' : null}
-          onCta={() => navigate('/upgrade')}
-        />
-        <EntitlementRow
           icon={downloadsUnlimited ? ShieldCheck : Download}
           iconClasses="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400"
           label="CV downloads"
@@ -231,10 +227,10 @@ const PlanCard = () => {
       <div className="p-5 pt-3">
         <button
           type="button"
-          onClick={() => navigate('/upgrade')}
+          onClick={() => navigate(isAgent ? '/upgrade' : '/credits')}
           className="w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all transform active:scale-[0.98] bg-slate-900 hover:bg-slate-800 text-white shadow-lg dark:shadow-none"
         >
-          {isPaid ? 'Manage plan' : 'Upgrade your plan'}
+          {isAgent ? (isPaid ? 'Manage plan' : 'See agent plans') : 'Buy credits'}
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

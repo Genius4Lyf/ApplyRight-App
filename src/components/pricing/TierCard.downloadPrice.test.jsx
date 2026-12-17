@@ -14,7 +14,7 @@ import { render, cleanup, screen } from '@testing-library/react';
 
 import '../../i18n';
 import TierCard from './TierCard';
-import { FREE_TIER, DOWNLOAD_PASS } from '../../lib/plans';
+import { FREE_TIER, DOWNLOAD_PASS, SEEKER_PAYG_CARDS } from '../../lib/plans';
 
 const mount = (currency) =>
   render(<TierCard tier={FREE_TIER} currency={currency} onCta={vi.fn()} />);
@@ -51,5 +51,27 @@ describe('TierCard — the per-download price follows the currency', () => {
     // next render; a crash would not.
     mount(null);
     expect(screen.getByText(/then ₦500 each/i)).toBeTruthy();
+  });
+});
+
+// Job seekers have no weekly/monthly plan any more (retired 2026-12-17): the public
+// pricing page shows pay-as-you-go cards instead. They are one-off prices, so the card
+// must not print a "/ period" or call itself a plan.
+describe('TierCard — pay-as-you-go cards', () => {
+  const cvDownload = SEEKER_PAYG_CARDS.find((c) => c.id === 'download_single');
+
+  it('labels a one-off CV download as per CV, with no period', () => {
+    const { container } = render(<TierCard tier={cvDownload} currency="NGN" onCta={vi.fn()} />);
+    expect(screen.getByText(/^per cv$/i)).toBeTruthy();
+    expect(screen.queryByText(/^plan$/i)).toBeNull();
+    expect(container.textContent).toMatch(/₦500/);
+    expect(container.textContent).not.toMatch(/\/\s*(month|day|forever)/i);
+  });
+
+  it('prices every credit pack from the catalog mirror', () => {
+    for (const card of SEEKER_PAYG_CARDS) {
+      expect(card.priceNgn).toBeGreaterThan(0);
+      expect(card.priceUsd).toBeGreaterThan(0);
+    }
   });
 });

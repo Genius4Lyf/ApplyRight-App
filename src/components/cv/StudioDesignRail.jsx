@@ -89,7 +89,6 @@ const StudioDesignRail = ({
   onSelectTemplate,
   isUnlocked,
   // Host-supplied
-  navigate,
   onClose,
 }) => {
   // NOTE the shadow: the template list below maps its items as `t`, so inside that map
@@ -161,18 +160,6 @@ const StudioDesignRail = ({
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   Optimized for {application?.jobId?.title || application?.jobTitle || 'the role'}.
                 </p>
-                {/* Free users get the standard analysis (GPT-4o-mini); nudge them
-                    toward the premium ApplyRight ATS analysis (GPT-4o). */}
-                {userProfile?.plan !== 'paid' && (
-                  <button
-                    type="button"
-                    onClick={() => navigate('/upgrade')}
-                    className="inline-flex items-start gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:underline text-left"
-                  >
-                    <Crown className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    Upgrade to ApplyRight ATS for our sharpest, recruiter-grade analysis
-                  </button>
-                )}
               </div>
             )}
           </>

@@ -529,7 +529,7 @@ const History = () => {
                                       next > countBullets(role.description)
                                     ) {
                                       toast.info(
-                                        `Free plan allows up to ${FREE_BULLET_LIMIT} bullets per role. Upgrade to add unlimited.`
+                                        `Free plan allows up to ${FREE_BULLET_LIMIT} bullets per role.`
                                       );
                                       return;
                                     }

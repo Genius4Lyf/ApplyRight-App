@@ -9,11 +9,13 @@
 // inline reads in CreditStore/Upgrade/Pricing) call `t(key)` at render time.
 // See src/i18n/locales/en.json → `billing.*`.
 
-export const FREE_TASTE_MIN = 5;
-
-// The Free plan card (job seekers only). ₦0; shown alongside the three paid
-// tiers so visitors can see exactly what's gated. `id: 'free'` has no checkout —
-// the pricing pages render its CTA as sign-up / "current plan".
+// The Free card (job seekers only). ₦0; shown on the public pricing page beside the
+// pay-as-you-go cards below. `id: 'free'` has no checkout — the pricing page renders
+// its CTA as sign-up.
+//
+// Job seekers have no weekly/monthly plan any more: those plans, and the live voice
+// interview they paid for, were retired on 2026-12-17. Seekers pay as they go —
+// credit packs and a per-CV download — and CV agents keep their own plans below.
 export const FREE_TIER = {
   id: 'free',
   labelKey: 'billing.plans.free.label',
@@ -22,8 +24,6 @@ export const FREE_TIER = {
   priceUsd: 0,
   period: 'forever',
   periodKey: 'billing.common.periods.forever',
-  minutes: 5,
-  model: 'free taste',
   featureKeys: [
     'billing.plans.free.features.0',
     'billing.plans.free.features.1',
@@ -35,16 +35,9 @@ export const FREE_TIER = {
     'billing.plans.free.features.7',
     'billing.plans.free.features.8',
   ],
-  // What the free plan does NOT include — rendered as greyed-out ✗ rows so
-  // visitors can see exactly what upgrading unlocks.
-  excludedKeys: [
-    'billing.plans.free.excluded.0',
-    'billing.plans.free.excluded.1',
-    'billing.plans.free.excluded.2',
-  ],
 };
 
-// Paid CV feature set shared by every paid tier (job seeker + agent). Every line
+// Paid CV feature set shared by the CV agent plans. Every line
 // here must correspond to something the backend ACTUALLY gates on isPaidActive —
 // premium templates (config/templates.js), downloads (consumeDownload), the
 // scorecard gate, the three requireTier("plus") grading routes, and the free
@@ -56,70 +49,6 @@ const PAID_CV_FEATURE_KEYS = [
   'billing.plans.paidCvFeatures.2',
   'billing.plans.paidCvFeatures.3',
   'billing.plans.paidCvFeatures.4',
-];
-
-export const TIERS = [
-  {
-    id: 'weekly_pro',
-    labelKey: 'billing.plans.weeklyPro.label',
-    taglineKey: 'billing.plans.weeklyPro.tagline',
-    priceNgn: 3500,
-    priceUsd: 4,
-    period: '14 days',
-    periodKey: 'billing.common.periods.day14',
-    minutes: 20,
-    credits: 150,
-    // Spotlighted only in NGN — the cheap 2-week plan is the local sweet spot.
-    featuredFor: 'NGN',
-    badgeKey: 'billing.plans.weeklyPro.badge',
-    featureKeys: [
-      'billing.plans.weeklyPro.features.0',
-      'billing.plans.weeklyPro.features.1',
-      'billing.plans.weeklyPro.features.2',
-      ...PAID_CV_FEATURE_KEYS,
-      'billing.plans.weeklyPro.features.3',
-    ],
-  },
-  {
-    id: 'monthly_pro',
-    labelKey: 'billing.plans.monthlyPro.label',
-    taglineKey: 'billing.plans.monthlyPro.tagline',
-    priceNgn: 9500,
-    priceUsd: 12,
-    period: 'month',
-    periodKey: 'billing.common.periods.month',
-    minutes: 60,
-    credits: 500,
-    // Spotlighted only in USD — monthly is the better value for global users.
-    featuredFor: 'USD',
-    badgeKey: 'billing.plans.monthlyPro.badge',
-    featureKeys: [
-      'billing.plans.monthlyPro.features.0',
-      'billing.plans.monthlyPro.features.1',
-      'billing.plans.monthlyPro.features.2',
-      ...PAID_CV_FEATURE_KEYS,
-      'billing.plans.monthlyPro.features.3',
-    ],
-  },
-  {
-    id: 'monthly_premium',
-    labelKey: 'billing.plans.monthlyPremium.label',
-    taglineKey: 'billing.plans.monthlyPremium.tagline',
-    priceNgn: 15000,
-    priceUsd: 20,
-    period: 'month',
-    periodKey: 'billing.common.periods.month',
-    minutes: 90,
-    credits: 1000,
-    featureKeys: [
-      'billing.plans.monthlyPremium.features.0',
-      'billing.plans.monthlyPremium.features.1',
-      'billing.plans.monthlyPremium.features.2',
-      ...PAID_CV_FEATURE_KEYS,
-      'billing.plans.monthlyPremium.features.3',
-      'billing.plans.monthlyPremium.features.4',
-    ],
-  },
 ];
 
 // CV Agent plans — shown when the pricing page is toggled to "CV agents". No
@@ -164,25 +93,7 @@ export const AGENT_TIERS = [
   },
 ];
 
-// Live-interview minute packs. The ladder starts at 10 min because a real
-// interview runs 10/20/30 minutes — anything shorter can't fund one. Price per
-// minute descends strictly down the list (₦180 → ₦160 → ₦150 → ₦133 → ₦125 →
-// ₦113), which is what makes `best` on the last row honest. CreditStore renders
-// the duration via formatMinutesLabel and the price from these numbers, so no
-// display label is needed (and a literal one would break the i18n rule above).
-// Must match the backend catalog. topup_5/topup_15 are retired there.
-export const TOPUPS = [
-  { id: 'topup_10', priceNgn: 1800, priceUsd: 2.5, minutes: 10 },
-  { id: 'topup_20', priceNgn: 3200, priceUsd: 4.5, minutes: 20 },
-  { id: 'topup_30', priceNgn: 4500, priceUsd: 6, minutes: 30 },
-  { id: 'topup_60', priceNgn: 8000, priceUsd: 10, minutes: 60 },
-  { id: 'topup_120', priceNgn: 15000, priceUsd: 19, minutes: 120 },
-  { id: 'topup_300', priceNgn: 34000, priceUsd: 42, minutes: 300, best: true },
-];
-
-// Aria CALL minute packs — the spoken CV build. A SEPARATE balance from the interview packs
-// above (minutes bought to describe a job you had are not minutes bought to rehearse an
-// interview), but the SAME engine underneath, so the same ~₦50/min cost basis. Priced
+// Aria CALL minute packs — the spoken CV build (~₦50/min cost basis). Priced
 // ₦100 → ₦83/min, strictly descending so `best` on the last row is literally true.
 // Must match the backend catalog.
 export const ARIA_CALL_PACKS = [
@@ -203,6 +114,46 @@ export const CREDIT_PACKS = [
 // ₦500 is the Nigerian price, $1.50 is the price everywhere else, and the server
 // decides which one a given buyer is allowed to pay.
 export const DOWNLOAD_PASS = { id: 'download_single', priceNgn: 500, priceUsd: 1.5 };
+
+// Pay-as-you-go cards for job seekers on the public pricing page, shown after the
+// Free card. Prices come from CREDIT_PACKS / DOWNLOAD_PASS above so they can't drift.
+// `kindKey` replaces TierCard's "Plan" label; no `periodKey` means a one-off price.
+const creditPack = (id) => CREDIT_PACKS.find((p) => p.id === id);
+export const SEEKER_PAYG_CARDS = [
+  {
+    ...creditPack('credits_500'),
+    labelKey: 'billing.plans.creditsSmall.label',
+    taglineKey: 'billing.plans.creditsSmall.tagline',
+    kindKey: 'billing.tierCard.pack',
+    featureKeys: [
+      'billing.plans.creditsSmall.features.0',
+      'billing.plans.payg.features.0',
+      'billing.plans.payg.features.1',
+    ],
+  },
+  {
+    ...creditPack('credits_1000'),
+    labelKey: 'billing.plans.creditsLarge.label',
+    taglineKey: 'billing.plans.creditsLarge.tagline',
+    kindKey: 'billing.tierCard.pack',
+    featureKeys: [
+      'billing.plans.creditsLarge.features.0',
+      'billing.plans.payg.features.0',
+      'billing.plans.payg.features.1',
+    ],
+  },
+  {
+    ...DOWNLOAD_PASS,
+    labelKey: 'billing.plans.cvDownload.label',
+    taglineKey: 'billing.plans.cvDownload.tagline',
+    kindKey: 'billing.tierCard.perCv',
+    featureKeys: [
+      'billing.plans.cvDownload.features.0',
+      'billing.plans.cvDownload.features.1',
+      'billing.plans.cvDownload.features.2',
+    ],
+  },
+];
 
 export const formatNgn = (n) => `₦${Number(n || 0).toLocaleString('en-NG')}`;
 export const formatUsd = (n) =>
@@ -233,7 +184,7 @@ export const detectDefaultCurrency = () => {
   }
 };
 
-// Friendly duration label for a top-up card — plain minutes under an hour,
+// Friendly duration label for a minute-pack card — plain minutes under an hour,
 // "hr"/"hrs" at and above it. Takes `t` so it's a translated string like every
 // other user-facing label in this file (see the i18n note at the top of the file).
 export const formatMinutesLabel = (minutes, t) => {
