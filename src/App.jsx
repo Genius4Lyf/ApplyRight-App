@@ -4,6 +4,7 @@ import {
   useLocation,
   useOutlet,
   Navigate,
+  useParams,
 } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { cloneElement, Suspense, useEffect } from 'react';
@@ -333,10 +334,13 @@ const InterviewPracticePage = lazyWithRetry(
   'InterviewPracticePage'
 );
 const PreCallBrief = lazyWithRetry(() => import('./pages/PreCallBrief'), 'PreCallBrief');
-const MockInterviewPage = lazyWithRetry(
-  () => import('./pages/MockInterviewPage'),
-  'MockInterviewPage'
-);
+// The live voice mock interview (/interview-prep/:id/mock) was removed on 2026-12-17.
+// Its address is kept as a redirect to the question-by-question practice runner: it is
+// in bookmarks and in the back stack of the installed Android app.
+const MockInterviewRedirect = () => {
+  const { applicationId } = useParams();
+  return <Navigate to={`/interview-prep/${applicationId}/practice`} replace />;
+};
 const InterviewPrepIndex = lazyWithRetry(
   () => import('./pages/InterviewPrepIndex'),
   'InterviewPrepIndex'
@@ -640,7 +644,7 @@ const router = createBrowserRouter([
         element: (
           <MaintenanceGuard>
             <ProtectedRoute>
-              <MockInterviewPage />
+              <MockInterviewRedirect />
             </ProtectedRoute>
           </MaintenanceGuard>
         ),

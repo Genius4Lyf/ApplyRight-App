@@ -18,7 +18,6 @@ import {
   AlertTriangle,
   EyeOff,
   Play,
-  Lock,
   ClipboardList,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -37,18 +36,12 @@ import {
   computeReadiness,
   computeInterviewGate,
 } from '../utils/interviewPrep';
-import { initials } from '../utils/avatar';
 import NotesList from '../components/prep/NotesList';
 import StoryBank from '../components/prep/StoryBank';
 import RoleBrief from '../components/prep/RoleBrief';
 import CalmKit from '../components/prep/CalmKit';
 import BodyLanguage from '../components/prep/BodyLanguage';
 import NervesTrend from '../components/prep/NervesTrend';
-import RecordingsPanel from '../components/prep/RecordingsPanel';
-import LastAssessmentCard from '../components/prep/LastAssessmentCard';
-import RoundReviews from '../components/prep/RoundReviews';
-import InterviewerPanel from '../components/prep/InterviewerPanel';
-import LoopBoard from '../components/prep/LoopBoard';
 import DressGuide from '../components/prep/DressGuide';
 import { CONFIDENCE_OPTIONS } from '../components/prep/PracticeRunner';
 import AdPlayer from '../components/AdPlayer';
@@ -75,25 +68,6 @@ const WEAKNESS_SEED_KEYS = {
   titleKey: 'interviewPrep.detail.weaknessSeed.title',
   bodyKey: 'interviewPrep.detail.weaknessSeed.body',
 };
-
-// Generic roster shown (blurred, behind a lock) to free users when we have no
-// real panel to preview — a teaser for the paid multi-interviewer loop.
-// Placeholder rows carry i18n KEYS; real panel rows (from the API) carry plain
-// name/role data — the render picks `*Key` when present.
-const PLACEHOLDER_SEATS = [
-  {
-    nameKey: 'interviewPrep.detail.placeholderSeats.hrName',
-    roleKey: 'interviewPrep.detail.placeholderSeats.hrRole',
-  },
-  {
-    nameKey: 'interviewPrep.detail.placeholderSeats.hmName',
-    roleKey: 'interviewPrep.detail.placeholderSeats.hmRole',
-  },
-  {
-    nameKey: 'interviewPrep.detail.placeholderSeats.panelName',
-    roleKey: 'interviewPrep.detail.placeholderSeats.panelRole',
-  },
-];
 
 // The content pane's own top bar — no longer a full-bleed page header, since there is no
 // full-bleed navbar above it for one to sit under. `relative z-10` keeps it above the
@@ -164,14 +138,6 @@ const InterviewPrepDetail = () => {
   // Only needed for AdMob SSV — credit balance is tracked globally via the
   // navbar, not in this component.
   const [userId, setUserId] = useState(() => readStoredUser()._id || readStoredUser().id || null);
-  // Interview roster ("who interviews you") — lazily fetched when the Role tab
-  // opens; powers the loop board (paid) / locked teaser (free).
-  const [panel, setPanel] = useState([]);
-  const [panelLoading, setPanelLoading] = useState(false);
-  const isFreeTier = (readStoredUser().tier || 'free') === 'free';
-  // Recordings count (device-local) — tracked so the Recordings tab can show an
-  // empty state and a badge.
-  const [recordingsCount, setRecordingsCount] = useState(null);
 
   useEffect(() => {
     const refresh = () => {
@@ -181,31 +147,6 @@ const InterviewPrepDetail = () => {
     window.addEventListener('userDataUpdated', refresh);
     return () => window.removeEventListener('userDataUpdated', refresh);
   }, []);
-
-  // Lazily load the interview roster once on mount so the rail can show it.
-  // Fetches once, then short-circuits.
-  // NOTE: panelLoading must NOT be in the deps — setting it would re-run the
-  // effect, fire the cleanup, and cancel the in-flight request (leaving the
-  // skeleton stuck forever). Dep is only applicationId.
-  useEffect(() => {
-    if (panel.length > 0 || panelLoading) return undefined;
-    let cancelled = false;
-    setPanelLoading(true);
-    InterviewPrepService.getPanel(applicationId)
-      .then((res) => {
-        if (!cancelled && Array.isArray(res?.panel)) setPanel(res.panel);
-      })
-      .catch(() => {
-        /* non-blocking — the roster is a nicety, not core to the page */
-      })
-      .finally(() => {
-        if (!cancelled) setPanelLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [applicationId]);
 
   const reload = async () => {
     const { application: app } = await InterviewPrepService.getOne(applicationId);
@@ -547,8 +488,7 @@ const InterviewPrepDetail = () => {
   const skillsWithEvidence = getSkillPrep(application);
   const questionsToAsk = getQuestionsToAsk(application);
   const stories = getStories(application);
-  // Gamified readiness gate: starting an interview is locked until the prep
-  // checklist is complete (see computeInterviewGate). Drives both entry points.
+  // Readiness checklist for the rail (see computeInterviewGate).
   const interviewGate = computeInterviewGate(application);
   // Weak-question set powers the "Practice weak spots" shortcut in the readiness rail.
   const { weakQuestionIndices } = computeReadiness(application);
@@ -568,21 +508,11 @@ const InterviewPrepDetail = () => {
       (fa.matchedSkills || []).length > 0 ||
       (fa.missingSkills || []).length > 0);
 
-  // Completed interview-loop rounds (per-interviewer scores + assessments).
-  const rounds = application?.interviewPrep?.rounds || [];
-
-  // Primary navigation: four groups. Results counts completed rounds; Recordings
-  // is its own tab with its device-local count.
-  const resultsCount = rounds.length;
+  // Primary navigation: Prepare and Game day. (Results and Recordings belonged to the
+  // live voice interview, which was removed on 2026-12-17.)
   const primaryTabs = [
     { id: 'prepare', label: t('interviewPrep.detail.tabs.prepare') },
     { id: 'gameday', label: t('interviewPrep.detail.tabs.gameday') },
-    { id: 'results', label: t('interviewPrep.detail.tabs.results'), count: resultsCount },
-    {
-      id: 'recordings',
-      label: t('interviewPrep.detail.tabs.recordings'),
-      count: recordingsCount || 0,
-    },
   ];
   // Secondary switcher (only under Prepare): show ONE section at a time.
   const prepSections = [
@@ -615,12 +545,6 @@ const InterviewPrepDetail = () => {
 
   const startPracticeWeak = () => {
     navigate(`/interview-prep/${applicationId}/practice?filter=weak`);
-  };
-
-  const startMockInterview = () => {
-    // Hard gate — the button is disabled when locked, but guard the nav too.
-    if (!interviewGate.unlocked) return;
-    navigate(`/interview-prep/${applicationId}/mock`);
   };
 
   // Jump to a Prepare section (used by the readiness checklist, essentials CTAs,
@@ -835,100 +759,21 @@ const InterviewPrepDetail = () => {
               Stacks above the content on mobile. `sticky` resolves against the pane that
               scrolls, which is now the shell's, so it still holds. */}
           <aside className="lg:sticky lg:top-0 flex flex-col gap-4">
-            {/* Card A — Start + roster (the crown-jewel primary action) */}
+            {/* Card A — Practice: run through this role's questions one at a time. */}
             <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-card">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                {t('interviewPrep.common.mockInterview')}
+                {t('interviewPrep.detail.rail.practiceEyebrow')}
               </p>
-              {interviewGate.unlocked ? (
-                <button
-                  type="button"
-                  onClick={startMockInterview}
-                  className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-sm font-semibold px-4 py-2.5 transition-colors"
-                >
-                  <PlayCircle className="w-4 h-4" /> {t('interviewPrep.common.startInterview')}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  title={t('interviewPrep.detail.rail.completeToUnlockTitle')}
-                  className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-sm font-semibold px-4 py-2.5 cursor-not-allowed select-none"
-                >
-                  <Lock className="w-4 h-4" /> {t('interviewPrep.detail.rail.completeToUnlock')}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={startPracticeAllQuestions}
+                className="mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-sm font-semibold px-4 py-2.5 transition-colors"
+              >
+                <PlayCircle className="w-4 h-4" /> {t('interviewPrep.detail.rail.startPractice')}
+              </button>
               <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                {t('interviewPrep.detail.rail.mockDesc')}
+                {t('interviewPrep.detail.rail.practiceDesc')}
               </p>
-
-              {/* Roster — who's interviewing you */}
-              <div className="mt-5 border-t border-slate-100 dark:border-slate-800 pt-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                  {t('interviewPrep.detail.rail.whoInterviews')}
-                </p>
-                {!isFreeTier && panel.length >= 2 ? (
-                  <ul className="mt-3 space-y-2.5">
-                    {panel
-                      .filter((p) => p && p.role)
-                      .map((p, i) => (
-                        <li key={p.seat ?? i} className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                            {initials(p.name)}
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                              {p.name}
-                            </span>
-                            <span className="block truncate text-sm text-slate-500 dark:text-slate-400">
-                              {p.role}
-                            </span>
-                          </span>
-                        </li>
-                      ))}
-                  </ul>
-                ) : (
-                  <div className="relative mt-3">
-                    <ul className="space-y-2.5 select-none blur-[3px]" aria-hidden="true">
-                      {(panel.length >= 2
-                        ? panel.filter((p) => p && p.role)
-                        : PLACEHOLDER_SEATS
-                      ).map((p, i) => {
-                        // Placeholder rows carry i18n keys; real panel rows carry data.
-                        const nm = p.nameKey ? t(p.nameKey) : p.name;
-                        const rl = p.roleKey ? t(p.roleKey) : p.role;
-                        return (
-                          <li key={p.seat ?? i} className="flex items-center gap-2.5">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                              {initials(nm)}
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                                {nm}
-                              </span>
-                              <span className="block truncate text-sm text-slate-500 dark:text-slate-400">
-                                {rl}
-                              </span>
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
-                        <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
-                        {t('interviewPrep.detail.rail.unlockPanel')}
-                      </span>
-                      <Link
-                        to="/upgrade"
-                        className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900 dark:text-slate-100 underline underline-offset-4 decoration-slate-300 dark:decoration-slate-600 hover:decoration-slate-900 dark:hover:decoration-slate-100"
-                      >
-                        {t('interviewPrep.detail.rail.upgrade')} <ArrowRight className="w-3 h-3" />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
             </section>
 
             {/* Card B — Readiness (repurposed ReadinessOverview / checklist) */}
@@ -1016,7 +861,7 @@ const InterviewPrepDetail = () => {
 
           {/* Right column — the tab strip + tab panels (moved verbatim) */}
           <div className="min-w-0">
-            {/* Primary sub-nav — four groups sharing the row evenly. Hairline row
+            {/* Primary sub-nav — the groups share the row evenly. Hairline row
                 with a 2px ink underline sliding under the active group. */}
             <div className="mb-6">
               <nav className="flex items-stretch border-b border-slate-200 dark:border-slate-700">
@@ -1088,44 +933,6 @@ const InterviewPrepDetail = () => {
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.15 }}
                 >
-                  {/* Paid: the interview LOOP — pick each interviewer for a focused 1:1
-                  round and build a combined readiness. Free: the locked teaser. */}
-                  {!isFreeTier && panel.length >= 2 ? (
-                    <div className="mb-4">
-                      {!interviewGate.unlocked && (
-                        <div className="mb-3 flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-3.5 py-2.5 text-sm text-slate-600 dark:text-slate-300">
-                          <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                          {t('interviewPrep.detail.panel.finishRounds')}
-                        </div>
-                      )}
-                      <LoopBoard
-                        seats={panel}
-                        rounds={rounds}
-                        locked={!interviewGate.unlocked}
-                        unlockAll={!!application?.unlockAllInterviewers}
-                        onStart={(seatIndex) => {
-                          if (!interviewGate.unlocked) return;
-                          navigate(
-                            `/interview-prep/${applicationId}/mock?interviewer=${seatIndex}`
-                          );
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    (panelLoading || panel.length >= 2) && (
-                      <div className="mb-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-4 sm:p-5">
-                        <InterviewerPanel
-                          panel={panel}
-                          locked={isFreeTier}
-                          loading={panelLoading}
-                        />
-                        <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-500">
-                          {t('interviewPrep.detail.panel.paidNote')}
-                        </p>
-                      </div>
-                    )
-                  )}
-
                   <RoleBrief application={application} />
                 </MotionDiv>
               )}
@@ -1182,7 +989,6 @@ const InterviewPrepDetail = () => {
                     fabricationWarnings={application.interviewPrep?.fabricationWarnings || []}
                     questionsToAsk={questionsToAsk}
                     onStartPractice={startPracticeAllQuestions}
-                    onStartMock={startMockInterview}
                     onGenerateMore={handleGenerateMoreQuestions}
                     onGenerateEssential={handleGenerateEssential}
                     generatingEssential={generatingEssential}
@@ -1195,7 +1001,6 @@ const InterviewPrepDetail = () => {
                     newQuestionIndices={newQuestionIndices}
                     isCvOnly={isCvOnly}
                     onConfidenceChange={reload}
-                    gate={interviewGate}
                   />
                 </MotionDiv>
               )}
@@ -1248,51 +1053,6 @@ const InterviewPrepDetail = () => {
                 </MotionDiv>
               )}
 
-              {primaryTab === 'results' && (
-                <MotionDiv
-                  key="results"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  <div className="space-y-4">
-                    {/* Per-interviewer scores + feedback (loop rounds). */}
-                    {rounds.length > 0 && <RoundReviews rounds={rounds} />}
-
-                    {/* Re-readable AI assessment — fallback case (no interview-loop
-                        rounds, e.g. a free/solo interview). For the loop, each
-                        interviewer's full assessment lives on their Reviews card. */}
-                    {rounds.length === 0 && <LastAssessmentCard application={application} />}
-                  </div>
-                </MotionDiv>
-              )}
-
-              {primaryTab === 'recordings' && (
-                <MotionDiv
-                  key="recordings"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {/* Device-local recordings + empty state. */}
-                  <RecordingsPanel
-                    applicationId={applicationId}
-                    onItemsChange={(rows) => setRecordingsCount(rows.length)}
-                  />
-                  {recordingsCount === 0 && (
-                    <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center">
-                      <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-                        {t('interviewPrep.detail.recordings.emptyTitle')}
-                      </p>
-                      <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
-                        {t('interviewPrep.detail.recordings.emptyBody')}
-                      </p>
-                    </div>
-                  )}
-                </MotionDiv>
-              )}
             </AnimatePresence>
           </div>
         </div>
@@ -1768,7 +1528,6 @@ const QuestionsTab = ({
   fabricationWarnings,
   questionsToAsk,
   onStartPractice,
-  onStartMock,
   onGenerateMore,
   onGenerateEssential,
   generatingEssential,
@@ -1778,13 +1537,11 @@ const QuestionsTab = ({
   newQuestionIndices,
   isCvOnly,
   onConfidenceChange,
-  gate,
 }) => {
   const { t } = useTranslation();
   const [expandedIndex, setExpandedIndex] = useState(null);
 
   const canGenerateMore = !isCvOnly && jobQuestions.length > 0;
-  const interviewLocked = gate && !gate.unlocked;
 
   return (
     <div className="space-y-6">
@@ -1824,26 +1581,6 @@ const QuestionsTab = ({
                 <PlayCircle className="w-3.5 h-3.5" />
                 {t('interviewPrep.detail.questionsTab.practiceAll')}
               </button>
-              {interviewLocked ? (
-                <button
-                  type="button"
-                  disabled
-                  title={t('interviewPrep.detail.rail.completeToUnlockTitle')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-sm font-semibold cursor-not-allowed"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  {t('interviewPrep.detail.rail.completeToUnlock')}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onStartMock}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-sm font-semibold"
-                >
-                  <Play className="w-3.5 h-3.5" />
-                  {t('interviewPrep.detail.questionsTab.interviewMode')}
-                </button>
-              )}
             </div>
           </div>
 

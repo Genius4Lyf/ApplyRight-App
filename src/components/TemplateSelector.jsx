@@ -195,8 +195,7 @@ const TemplateSelector = ({
                       Watch Ad for +5 A.I Credits
                     </button>
                   ) : (
-                    // WEB: no ads. Buy more credits, or go unlimited (a plan
-                    // unlocks every premium template).
+                    // WEB: no ads. Buy more credits to unlock the template.
                     <div className="space-y-2">
                       <button
                         onClick={() => navigate('/credits')}
@@ -204,12 +203,6 @@ const TemplateSelector = ({
                       >
                         <AriaOrbit size={20} tone="mono" />
                         Get more credits
-                      </button>
-                      <button
-                        onClick={() => navigate('/upgrade')}
-                        className="w-full py-2 text-sm font-semibold text-slate-900 hover:text-slate-600 dark:text-white dark:hover:text-slate-300 hover:underline"
-                      >
-                        Or go unlimited — unlock all premium templates →
                       </button>
                     </div>
                   )}

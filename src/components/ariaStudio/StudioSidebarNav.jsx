@@ -60,26 +60,19 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep' }) => {
   const isAgent = user?.role === 'agent';
   const homePath = homePathFor(user);
 
-  const { displayCredits, minutesLeft, freeTasteMin, ariaMinutesLeft } =
+  const { displayCredits, ariaMinutesLeft } =
     useAccountWallet(isAuthenticated);
 
-  // WHICH MINUTES THIS RAIL IS ABOUT.
+  // MINUTES ONLY WHERE THEY CAN BE SPENT.
   //
   // This component is mounted twice — by SessionRail in Aria Studio and by
-  // WorkspaceSidebar for Interview Prep — and until now both showed the interview balance,
-  // so the Studio advertised minutes it has no way to spend. They are two products with
-  // two balances, so the rail names the one belonging to the room you are standing in.
-  //
-  // Defaults to the interview for any caller that doesn't say, which keeps every existing
-  // mount (and its tests) reading exactly as before.
+  // WorkspaceSidebar for Interview Prep. Aria call minutes are spent in the Studio, so
+  // the Studio rail shows that balance. Interview Prep used to show live-interview
+  // minutes, but the live voice interview was removed on 2026-12-17, so outside the
+  // Studio the rail shows credits alone.
   const isStudioSurface = surface === 'studio';
-  // Paid minutes if there are any, otherwise whatever is left of the free taste.
-  const minutes = isStudioSurface
-    ? (ariaMinutesLeft ?? 0) // purchased only — Aria calls have no free taste
-    : (minutesLeft ?? freeTasteMin ?? 0);
-  const minutesLabel = isStudioSurface
-    ? t('nav.account.ariaCallMinutes')
-    : t('nav.account.interviewMinutes');
+  const minutes = ariaMinutesLeft ?? 0; // purchased only — Aria calls have no free taste
+  const minutesLabel = t('nav.account.ariaCallMinutes');
 
   const at = (prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`);
   const inAriaStudio = at('/aria-studio');
@@ -151,27 +144,27 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep' }) => {
             {t('nav.account.creditsLeft', { count: displayCredits ?? 0 })}
           </span>
         </div>
-        <div className="flex items-center justify-between text-[17px] sm:text-[12.5px]">
-          <span className="text-slate-500 dark:text-slate-400">{minutesLabel}</span>
-          {/* At zero this said "0 min" and stopped there — a number with no next step,
-              in the one place a user looks precisely BECAUSE they have run out. The slot
-              becomes the way out instead. /credits is the right door for both cases: it
-              sells minute top-ups to paid users and shows free users the plan that
-              includes them, so this needs no tier check of its own. */}
-          {minutes > 0 ? (
-            <span className="font-semibold text-amber-600 dark:text-amber-400">
-              {t('nav.account.minutesShort', { n: minutes })}
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={openCredits}
-              className="font-semibold text-amber-600 underline underline-offset-2 transition-colors hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
-            >
-              {t('nav.account.getMinutes')}
-            </button>
-          )}
-        </div>
+        {isStudioSurface && (
+          <div className="flex items-center justify-between text-[17px] sm:text-[12.5px]">
+            <span className="text-slate-500 dark:text-slate-400">{minutesLabel}</span>
+            {/* At zero this said "0 min" and stopped there — a number with no next step,
+                in the one place a user looks precisely BECAUSE they have run out. The slot
+                becomes the way out instead: /credits sells Aria call packs to anyone. */}
+            {minutes > 0 ? (
+              <span className="font-semibold text-amber-600 dark:text-amber-400">
+                {t('nav.account.minutesShort', { n: minutes })}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={openCredits}
+                className="font-semibold text-amber-600 underline underline-offset-2 transition-colors hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
+              >
+                {t('nav.account.getMinutes')}
+              </button>
+            )}
+          </div>
+        )}
         <button
           type="button"
           onClick={openCredits}

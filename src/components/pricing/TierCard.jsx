@@ -68,13 +68,14 @@ const TierCard = ({
         </span>
       )}
 
-      {/* Header: plan name + "PLAN" label */}
+      {/* Header: name + kind label ("Plan" by default; "Pack" / "Per CV" for
+          pay-as-you-go cards via `kindKey`) */}
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
           {label}
         </h3>
         <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 pt-1">
-          {t('billing.tierCard.plan')}
+          {t(tier.kindKey || 'billing.tierCard.plan')}
         </span>
       </div>
 
@@ -92,14 +93,14 @@ const TierCard = ({
         ) : (
           <span className="h-9 w-24 rounded-md bg-slate-100 dark:bg-slate-800 animate-pulse" />
         )}
-        {!isFree && priceReady && (
+        {!isFree && priceReady && tier.periodKey && (
           <span className="pb-1.5 text-sm text-slate-400 dark:text-slate-500">
             / {t(tier.periodKey)}
           </span>
         )}
       </div>
       <p className="mt-1.5 text-xs text-slate-400 dark:text-slate-500 min-h-[16px]">
-        {!isFree && priceReady && (
+        {!isFree && priceReady && tier.periodKey && (
           <span className="capitalize">
             {t('billing.tierCard.perPeriod', { period: t(tier.periodKey) })}{' '}
           </span>

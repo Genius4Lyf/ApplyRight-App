@@ -5,12 +5,13 @@ import { FileDown } from 'lucide-react';
 import PublicNavbar from '../components/PublicNavbar';
 import Footer from '../components/Footer';
 import TierCard from '../components/pricing/TierCard';
-import { TIERS, AGENT_TIERS, FREE_TIER } from '../lib/plans';
+import { AGENT_TIERS, FREE_TIER, SEEKER_PAYG_CARDS } from '../lib/plans';
 import useBillingRegion from '../hooks/useBillingRegion';
 
 // Public, logged-out pricing page. This is the ONE place that keeps the
 // seeker/agent toggle — a visitor has no account yet, so they choose which
-// pricing to view. Once signed in, /upgrade locks pricing to the account type.
+// pricing to view. Job seekers pay as they go (credit packs + per-CV download —
+// their weekly/monthly plans were retired on 2026-12-17); CV agents have plans.
 const Pricing = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -28,14 +29,15 @@ const Pricing = () => {
   };
 
   const isAuthed = !!localStorage.getItem('token');
-  // Job seekers get a Free card alongside the paid tiers; agents must subscribe.
-  const tiers = audience === 'agent' ? AGENT_TIERS : [FREE_TIER, ...TIERS];
+  // Job seekers see the Free card and the pay-as-you-go cards; agents must subscribe.
+  const tiers = audience === 'agent' ? AGENT_TIERS : [FREE_TIER, ...SEEKER_PAYG_CARDS];
 
-  // Logged-out → sign up (agent flag carries the audience). Logged-in visitors
-  // are sent to the in-app upgrade page, which picks pricing by their role.
+  // Logged-out → sign up (agent flag carries the audience). Logged-in visitors go
+  // to the in-app page that sells what they can buy: /upgrade for agent plans,
+  // /credits for job seekers (/upgrade sends a job seeker there anyway).
   const choose = () => {
     if (isAuthed) {
-      navigate('/upgrade');
+      navigate(audience === 'agent' ? '/upgrade' : '/credits');
     } else {
       navigate(audience === 'agent' ? '/register?as=agent' : '/register');
     }
@@ -145,7 +147,8 @@ const Pricing = () => {
           )}
         </div>
 
-        {/* Tiers — agents fit a 3-up grid (centered); job seekers (4 cards) become
+        {/* Tiers — agents fit a 3-up grid (centered); job seekers (Free + 3
+            pay-as-you-go cards) become
             a full-width horizontal "peek" carousel so the next card hints you can
             scroll and slides off the true screen edge. */}
         {audience === 'agent' ? (

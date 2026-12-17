@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import AriaLoader from './ui/AriaLoader';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
-import { Download, Crown, X, FileCheck2, ScanLine, Sparkles, ShieldCheck } from 'lucide-react';
+import { Download, X, FileCheck2, ScanLine, Sparkles, ShieldCheck } from 'lucide-react';
 import billingService from '../services/billing.service';
 import { toast } from 'sonner';
 import { formatNgn, formatUsd, DOWNLOAD_PASS } from '../lib/plans';
@@ -16,7 +15,6 @@ import useBillingRegion from '../hooks/useBillingRegion';
 // The copy sells the real PDF over a screenshot: ATS-readable selectable text,
 // crisp print quality, exact template formatting.
 const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf' }) => {
-  const navigate = useNavigate();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const { currency: regionCurrency, showToggle, resolved, overrideToNigeria } = useBillingRegion();
@@ -174,13 +172,6 @@ const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf' }) => 
           ) : (
             <AriaLoader inline tone="mono" size={16} label={t('billing.common.starting')} />
           )}
-        </button>
-
-        <button
-          onClick={() => navigate('/upgrade')}
-          className="mt-3 w-full py-3 rounded-xl font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center gap-2"
-        >
-          <Crown className="w-5 h-5 text-amber-500" /> {t('billing.downloadPaywall.unlimitedCta')}
         </button>
 
         <div className="flex items-start gap-2 mt-4 text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">

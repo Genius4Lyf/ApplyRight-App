@@ -248,7 +248,7 @@
       "introMorphWay": "way.",
       "introResolve": "Build it. Check it. Rehearse it — with ARIA beside you.",
       "introScroll": "Scroll to meet ARIA",
-      "kicker": "AI résumé · role match · live mock interview",
+      "kicker": "AI résumé · role match · interview prep",
       "titleLead": "Win on paper. Then win",
       "titleAccent": "the room.",
       "subcopy": "Build a real CV in about 20 minutes with ARIA — shaped around the exact job you want — then put yourself through a real-time AI interview, so you walk in already rehearsed.",
@@ -889,7 +889,7 @@
         "label": "Free",
         "tagline": "Build, share and prep — free forever.",
         "features": {
-          "0": "5-minute live interview taste — practice only, no AI report",
+          "0": "Interview prep: practice questions, STAR stories and readiness tracking",
           "1": "ARIA Studio — build a CV in a conversation, with or without a job in mind",
           "2": "Ask ARIA in the CV Builder — build it with her, section by section",
           "3": "Live CV Health & Role Match — free, always",
@@ -898,11 +898,6 @@
           "6": "Free AI credits to start (earn more via referrals & ads)",
           "7": "2 starter templates",
           "8": "First CV download free, then {{price}} each"
-        },
-        "excluded": {
-          "0": "Live interview minutes & the AI scorecard",
-          "1": "All 17 premium CV templates",
-          "2": "Unlimited watermark-free downloads"
         }
       },
       "paidCvFeatures": {
@@ -973,6 +968,35 @@
           "0": "18,000 AI credits / year (~17% off monthly)",
           "1": "For full-time CV businesses"
         }
+      },
+      "creditsSmall": {
+        "label": "75 credits",
+        "tagline": "A quick top-up for a few edits.",
+        "features": {
+          "0": "75 AI credits added to your wallet"
+        }
+      },
+      "creditsLarge": {
+        "label": "150 credits",
+        "tagline": "Enough to tailor several CVs and cover letters.",
+        "features": {
+          "0": "150 AI credits added to your wallet"
+        }
+      },
+      "payg": {
+        "features": {
+          "0": "Credits never expire",
+          "1": "Use them for CV writing, cover letters, premium templates and interview prep"
+        }
+      },
+      "cvDownload": {
+        "label": "CV download",
+        "tagline": "Pay only when your CV is ready to send.",
+        "features": {
+          "0": "One clean, watermark-free PDF",
+          "1": "ATS-readable text and exact template formatting",
+          "2": "Your first CV download is free"
+        }
       }
     },
     "tierCard": {
@@ -981,14 +1005,16 @@
       "perPeriod": "per {{period}} ·",
       "paySublineFree": "No card required",
       "paySublinePaid": "pay with card, transfer or USSD",
-      "startingCheckout": "Starting checkout…"
+      "startingCheckout": "Starting checkout…",
+      "pack": "Pack",
+      "perCv": "Per CV"
     },
     "creditStore": {
-      "title": "Credits & Plans",
+      "title": "Credits",
       "ariaCallEyebrow": "Aria call minutes",
       "ariaCallTitle": "Talk your CV out loud",
-      "ariaCallSubtitle": "For roles and projects you can describe but can't quite write. A separate balance from interview minutes.",
-      "subtitle": "Earn credits for free, top up instantly, or get a plan for live interview minutes. Credits power AI CV writing, cover letters, role analysis and premium templates.",
+      "ariaCallSubtitle": "For roles and projects you can describe but can’t quite write.",
+      "subtitle": "Earn credits for free or top up instantly. Credits power AI CV writing, cover letters, role analysis and premium templates.",
       "yourCredits": "Your A.I credits",
       "fromPlanWallet": "{{plan}} from plan · {{wallet}} in wallet",
       "planLabel": "{{plan}} plan",
@@ -1039,7 +1065,10 @@
       "linkLoading": "Loading...",
       "linkCopied": "✓ Copied",
       "copyLink": "Copy Link",
-      "creditsValidNote": "A.I Credits are valid for CV analysis and optimizations."
+      "creditsValidNote": "A.I Credits are valid for CV analysis and optimizations.",
+      "downloadsEyebrow": "CV downloads",
+      "downloadsUnlimited": "Unlimited",
+      "downloadsPerCv": "{{price}} per extra CV download"
     },
     "upgrade": {
       "headingSeeker": "Practice with a real AI interviewer",
@@ -1064,30 +1093,30 @@
     },
     "pricing": {
       "eyebrow": "Pricing · one-time · no auto-renewal",
-      "headingSeeker": "Land more interviews, for less",
-      "subcopySeeker": "Every plan includes <strong>AI credits</strong> for building your CV, cover letters and written prep, plus the live voice interview minutes that make you ready.",
+      "headingSeeker": "Pay only for what you use",
+      "subcopySeeker": "No subscription. Buy <strong>AI credits</strong> when you need them for your CV, cover letters and interview prep, and pay per CV download.",
       "forJobSeekers": "For job seekers",
       "forCvAgents": "For CV agents",
       "getStarted": "Get started",
       "footerNoteAgent": "Plus pay-as-you-go credit top-ups. One-time payment via Flutterwave — no auto-renewal.",
-      "footerNoteSeeker": "Plus credit top-ups and minute add-ons any time. One-time payment via Flutterwave — no auto-renewal."
+      "footerNoteSeeker": "One-time payments via Flutterwave. No subscription, no auto-renewal."
     },
     "return": {
       "toastDownload": "Payment confirmed — your download is ready!",
-      "toastPlan": "Payment confirmed — your plan is active!",
+      "toastPlan": "Payment confirmed — it’s on your account!",
       "verifyingTitle": "Confirming your payment…",
       "verifyingBody": "This takes a few seconds. Please don’t close this page.",
       "successTitle": "You’re all set!",
       "successDownload": "Your CV download is ready — taking you back to save your PDF…",
       "successInterview": "Your {{n}} interview minutes are ready — taking you back to start your interview…",
       "successMinutes": "{{n}} live interview minutes are ready.",
-      "successPlan": "Your plan is now active.",
+      "successPlan": "Your purchase has been added to your account.",
       "ctaDownload": "Download my CV",
       "ctaInterview": "Start my interview",
       "ctaDashboard": "Go to dashboard",
       "failedTitle": "Payment not confirmed",
-      "failedBody": "If you were charged, it will reflect shortly — check your plan on the pricing page. You were not charged for a cancelled payment.",
-      "backToPlans": "Back to plans",
+      "failedBody": "If you were charged, it will reflect shortly — check your balance in the credit store. You were not charged for a cancelled payment.",
+      "backToPlans": "Back to the store",
       "backToOrigin": "Back to where you were"
     }
   },
@@ -2865,10 +2894,13 @@
         "unlockPanel": "Unlock your full interview panel",
         "upgrade": "Upgrade",
         "readiness": "Readiness",
-        "prepped": "You’re prepped — the interview is unlocked.",
-        "finishToUnlock": "Finish these to unlock your interview.",
+        "prepped": "You’re prepped. Keep practising until every answer feels easy.",
+        "finishToUnlock": "Finish these to get interview-ready.",
         "doIt": "Do it",
-        "practiceWeak": "Practice weak spots"
+        "practiceWeak": "Practice weak spots",
+        "practiceEyebrow": "Practice",
+        "startPractice": "Start practice",
+        "practiceDesc": "Go through your questions one at a time and rate how ready you feel."
       },
       "panel": {
         "finishRounds": "Finish your interview readiness checklist to unlock these rounds.",
@@ -5611,7 +5643,7 @@
       },
       "pricing": {
         "title": "Pricing — ApplyRight",
-        "description": "What ApplyRight costs. Credits pay for CV work and AI features and anyone can buy them; plans cover live interview minutes, premium templates and downloads."
+        "description": "What ApplyRight costs. No subscription for job seekers: buy credits for CV work and AI features, and pay per CV download. CV agents can pick a plan."
       },
       "howItWorks": {
         "title": "How ApplyRight works — build, check, practise",

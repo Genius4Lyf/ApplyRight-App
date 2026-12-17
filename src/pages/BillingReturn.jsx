@@ -16,7 +16,6 @@ const BillingReturn = () => {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const [state, setState] = useState('verifying'); // verifying | success | failed
-  const [entitlement, setEntitlement] = useState(null);
 
   // Where to send the user after a successful payment. A flow that stashed a path
   // (e.g. the live-interview Practice Pass) returns there with ?paid=1 so the page
@@ -57,7 +56,6 @@ const BillingReturn = () => {
     const separator = pathAndQuery.includes('?') ? '&' : '?';
     return `${pathAndQuery}${separator}paid=1${hash}`;
   })();
-  const isInterviewReturn = !!returnTo && returnTo.includes('/mock');
   const isWorkspaceReturn =
     !!returnTo && (returnTo.startsWith('/cv-builder/') || returnTo.startsWith('/aria-studio'));
   const goToSuccess = useCallback(() => {
@@ -100,7 +98,6 @@ const BillingReturn = () => {
         } catch {
           /* non-fatal */
         }
-        setEntitlement(result.entitlement);
 
         // A paid CV download returns straight to CV Studio. Studio owns the file
         // handoff and waits for its rendered preview before starting the download.
@@ -151,13 +148,7 @@ const BillingReturn = () => {
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
               {isDownloadReturn
                 ? t('billing.return.successDownload')
-                : isInterviewReturn
-                  ? t('billing.return.successInterview', {
-                      n: entitlement?.minutesRemaining ?? '',
-                    })
-                  : entitlement?.minutesRemaining
-                    ? t('billing.return.successMinutes', { n: entitlement.minutesRemaining })
-                    : t('billing.return.successPlan')}
+                : t('billing.return.successPlan')}
             </p>
             <button
               onClick={goToSuccess}
@@ -165,11 +156,9 @@ const BillingReturn = () => {
             >
               {isDownloadReturn
                 ? t('billing.return.ctaDownload')
-                : isInterviewReturn
-                  ? t('billing.return.ctaInterview')
-                  : isWorkspaceReturn
-                    ? t('billing.return.backToOrigin')
-                    : t('billing.return.ctaDashboard')}
+                : isWorkspaceReturn
+                  ? t('billing.return.backToOrigin')
+                  : t('billing.return.ctaDashboard')}
             </button>
           </>
         )}

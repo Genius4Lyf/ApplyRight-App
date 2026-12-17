@@ -244,7 +244,7 @@
       "introMorphWay": "way.",
       "introResolve": "Créez-le. Vérifiez-le. Entraînez-vous — avec Aria à vos côtés.",
       "introScroll": "Faites défiler pour rencontrer Aria",
-      "kicker": "CV par IA · adéquation au poste · entretien blanc en direct",
+      "kicker": "CV par IA · adéquation au poste · préparation aux entretiens",
       "titleLead": "Convainquez sur le papier. Puis dans",
       "titleAccent": "la salle.",
       "subcopy": "Construisez un vrai CV en une vingtaine de minutes avec Aria — pensé autour du poste exact que vous visez — puis passez un entretien avec une IA en temps réel : vous arrivez déjà entraîné.",
@@ -885,7 +885,7 @@
         "label": "Gratuit",
         "tagline": "Créez, partagez et préparez-vous — gratuit à vie.",
         "features": {
-          "0": "5 minutes d’entretien en direct — pratique uniquement, sans rapport IA",
+          "0": "Préparation aux entretiens : questions d’entraînement, anecdotes STAR et suivi de votre préparation",
           "1": "Aria Studio — construisez un CV dans une conversation, avec ou sans offre en tête",
           "2": "Aria dans le créateur de CV — construisez-le avec elle, section par section",
           "3": "Santé du CV et Correspondance au poste en direct — gratuit, toujours",
@@ -894,11 +894,6 @@
           "6": "Des crédits IA offerts pour démarrer (gagnez-en plus par parrainage et publicités)",
           "7": "2 modèles pour démarrer",
           "8": "Premier téléchargement de CV offert, puis {{price}} l’unité"
-        },
-        "excluded": {
-          "0": "Les minutes d’entretien en direct et le bilan noté par l’IA",
-          "1": "Les 17 modèles de CV premium",
-          "2": "Les téléchargements illimités sans filigrane"
         }
       },
       "paidCvFeatures": {
@@ -969,6 +964,35 @@
           "0": "18 000 crédits IA / an (~17 % de moins que le mensuel)",
           "1": "Pensé pour les rédacteurs de CV à plein temps"
         }
+      },
+      "creditsSmall": {
+        "label": "75 crédits",
+        "tagline": "Une petite recharge pour quelques retouches.",
+        "features": {
+          "0": "75 crédits IA ajoutés à votre portefeuille"
+        }
+      },
+      "creditsLarge": {
+        "label": "150 crédits",
+        "tagline": "De quoi adapter plusieurs CV et lettres de motivation.",
+        "features": {
+          "0": "150 crédits IA ajoutés à votre portefeuille"
+        }
+      },
+      "payg": {
+        "features": {
+          "0": "Les crédits n’expirent jamais",
+          "1": "Utilisez-les pour la rédaction de CV, les lettres de motivation, les modèles premium et la préparation aux entretiens"
+        }
+      },
+      "cvDownload": {
+        "label": "Téléchargement de CV",
+        "tagline": "Payez seulement quand votre CV est prêt à envoyer.",
+        "features": {
+          "0": "Un PDF propre, sans filigrane",
+          "1": "Texte lisible par les ATS et mise en page fidèle au modèle",
+          "2": "Votre premier téléchargement de CV est offert"
+        }
       }
     },
     "tierCard": {
@@ -977,14 +1001,16 @@
       "perPeriod": "par {{period}} ·",
       "paySublineFree": "Sans carte bancaire",
       "paySublinePaid": "payez par carte, virement ou USSD",
-      "startingCheckout": "Ouverture du paiement…"
+      "startingCheckout": "Ouverture du paiement…",
+      "pack": "Pack",
+      "perCv": "Par CV"
     },
     "creditStore": {
-      "title": "Crédits et formules",
+      "title": "Crédits",
       "ariaCallEyebrow": "Minutes d'appel Aria",
       "ariaCallTitle": "Racontez votre CV à voix haute",
-      "ariaCallSubtitle": "Pour les postes et projets que vous savez décrire mais pas rédiger. Un solde distinct des minutes d'entretien.",
-      "subtitle": "Gagnez des crédits gratuitement, rechargez en un instant ou prenez une formule pour vos minutes d’entretien en direct. Les crédits alimentent la rédaction de CV par IA, les lettres de motivation, l’analyse de poste et les modèles premium.",
+      "ariaCallSubtitle": "Pour les postes et projets que vous savez décrire mais pas rédiger.",
+      "subtitle": "Gagnez des crédits gratuitement ou rechargez en un instant. Les crédits alimentent la rédaction de CV par IA, les lettres de motivation, l’analyse de poste et les modèles premium.",
       "yourCredits": "Vos crédits IA",
       "fromPlanWallet": "{{plan}} inclus dans la formule · {{wallet}} dans le portefeuille",
       "planLabel": "Formule {{plan}}",
@@ -1035,7 +1061,10 @@
       "linkLoading": "Chargement...",
       "linkCopied": "✓ Copié",
       "copyLink": "Copier le lien",
-      "creditsValidNote": "Les crédits IA sont valables pour l’analyse et l’optimisation de CV."
+      "creditsValidNote": "Les crédits IA sont valables pour l’analyse et l’optimisation de CV.",
+      "downloadsEyebrow": "Téléchargements de CV",
+      "downloadsUnlimited": "Illimités",
+      "downloadsPerCv": "{{price}} par téléchargement de CV supplémentaire"
     },
     "upgrade": {
       "headingSeeker": "Entraînez-vous avec un vrai recruteur IA",
@@ -1060,30 +1089,30 @@
     },
     "pricing": {
       "eyebrow": "Tarifs · paiement unique · sans reconduction",
-      "headingSeeker": "Décrochez plus d’entretiens, à moindre coût",
-      "subcopySeeker": "Chaque formule inclut des <strong>crédits IA</strong> pour la création de votre CV, les lettres de motivation et la préparation écrite, ainsi que les minutes d’entretien vocal en direct qui vous préparent vraiment.",
+      "headingSeeker": "Ne payez que ce que vous utilisez",
+      "subcopySeeker": "Sans abonnement. Achetez des <strong>crédits IA</strong> quand vous en avez besoin pour votre CV, vos lettres de motivation et votre préparation aux entretiens, et payez chaque téléchargement de CV.",
       "forJobSeekers": "Pour les candidats",
       "forCvAgents": "Pour les rédacteurs de CV",
       "getStarted": "Commencer",
       "footerNoteAgent": "Plus des recharges de crédits à la carte. Paiement unique via Flutterwave — sans reconduction.",
-      "footerNoteSeeker": "Plus des recharges de crédits et des minutes supplémentaires à tout moment. Paiement unique via Flutterwave — sans reconduction."
+      "footerNoteSeeker": "Paiements uniques via Flutterwave. Sans abonnement, sans reconduction."
     },
     "return": {
       "toastDownload": "Paiement confirmé — votre téléchargement est prêt !",
-      "toastPlan": "Paiement confirmé — votre formule est active !",
+      "toastPlan": "Paiement confirmé — c’est sur votre compte !",
       "verifyingTitle": "Confirmation de votre paiement…",
       "verifyingBody": "Cela prend quelques secondes. Ne fermez pas cette page.",
       "successTitle": "Tout est prêt !",
       "successDownload": "Votre CV est prêt à être téléchargé — retour en cours pour enregistrer votre PDF…",
       "successInterview": "Vos {{n}} minutes d’entretien sont prêtes — retour en cours pour démarrer votre entretien…",
       "successMinutes": "{{n}} minutes d’entretien en direct sont prêtes.",
-      "successPlan": "Votre formule est maintenant active.",
+      "successPlan": "Votre achat a été ajouté à votre compte.",
       "ctaDownload": "Télécharger mon CV",
       "ctaInterview": "Démarrer mon entretien",
       "ctaDashboard": "Aller au tableau de bord",
       "failedTitle": "Paiement non confirmé",
-      "failedBody": "Si vous avez été débité, cela apparaîtra sous peu — vérifiez votre formule sur la page des tarifs. Vous n’avez pas été débité pour un paiement annulé.",
-      "backToPlans": "Retour aux formules",
+      "failedBody": "Si vous avez été débité, cela apparaîtra sous peu — vérifiez votre solde dans la boutique de crédits. Aucun débit pour un paiement annulé.",
+      "backToPlans": "Retour à la boutique",
       "backToOrigin": "Retour à votre page précédente"
     }
   },
@@ -2861,10 +2890,13 @@
         "unlockPanel": "Débloquez votre jury d’entretien complet",
         "upgrade": "Passer à une formule payante",
         "readiness": "Préparation",
-        "prepped": "Vous êtes prêt — l’entretien est débloqué.",
-        "finishToUnlock": "Terminez ceci pour débloquer votre entretien.",
+        "prepped": "Vous êtes prêt. Continuez à vous entraîner jusqu’à ce que chaque réponse soit naturelle.",
+        "finishToUnlock": "Terminez ceci pour être prêt pour l’entretien.",
         "doIt": "Le faire",
-        "practiceWeak": "Travailler les points faibles"
+        "practiceWeak": "Travailler les points faibles",
+        "practiceEyebrow": "Entraînement",
+        "startPractice": "Commencer l’entraînement",
+        "practiceDesc": "Répondez à vos questions une par une et notez votre niveau de préparation."
       },
       "panel": {
         "finishRounds": "Terminez votre liste de préparation à l’entretien pour débloquer ces tours.",
@@ -5607,7 +5639,7 @@
       },
       "pricing": {
         "title": "Tarifs — ApplyRight",
-        "description": "Ce que coûte ApplyRight. Les crédits paient le travail sur le CV et les fonctions IA, accessibles à tous ; les formules couvrent les minutes d'entretien en direct, les modèles premium et les téléchargements."
+        "description": "Ce que coûte ApplyRight. Sans abonnement pour les candidats : achetez des crédits pour le travail sur le CV et les fonctions IA, et payez chaque téléchargement de CV. Les rédacteurs de CV peuvent choisir une formule."
       },
       "howItWorks": {
         "title": "Comment fonctionne ApplyRight — créer, vérifier, préparer",

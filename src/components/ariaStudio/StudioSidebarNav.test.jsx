@@ -140,47 +140,40 @@ describe('StudioSidebarNav — which doors a surface offers', () => {
   });
 });
 
+const mountStudio = () => {
+  localStorage.setItem('token', 't');
+  localStorage.setItem('user', JSON.stringify({}));
+  return render(
+    <MemoryRouter initialEntries={['/aria-studio']}>
+      <StudioSidebarNav surface="studio" />
+    </MemoryRouter>
+  );
+};
+
 describe('StudioSidebarNav — the wallet at empty', () => {
   // "0 min" is a number with no next step, shown in the one place a user looks precisely
   // BECAUSE they have run out. The slot has to be the way out instead.
   const getMinutes = () => screen.queryByRole('button', { name: /get minutes/i });
 
   it('shows the balance while there is one', () => {
-    mountAt('/aria-studio');
+    walletState.value = { displayCredits: 32, ariaMinutesLeft: 20 };
+    mountStudio();
     expect(screen.getByText(/20 min/i)).toBeTruthy();
     expect(getMinutes()).toBeNull();
   });
 
   it('offers a way to get more once it hits zero', () => {
-    walletState.value = { displayCredits: 0, minutesLeft: 0, freeTasteMin: 0 };
-    mountAt('/aria-studio');
+    walletState.value = { displayCredits: 0, ariaMinutesLeft: 0 };
+    mountStudio();
     expect(getMinutes()).toBeTruthy();
     expect(screen.queryByText(/0 min/i)).toBeNull();
   });
-
-  it('still counts the free taste as minutes worth showing', () => {
-    // A free user who has not used their 5-minute taste has minutes — telling them to go
-    // and buy some would be selling them what they already hold.
-    walletState.value = { displayCredits: 4, minutesLeft: null, freeTasteMin: 5 };
-    mountAt('/aria-studio');
-    expect(screen.getByText(/5 min/i)).toBeTruthy();
-    expect(getMinutes()).toBeNull();
-  });
-
-  it('offers it to a free user whose taste is spent', () => {
-    walletState.value = { displayCredits: 12, minutesLeft: null, freeTasteMin: 0 };
-    mountAt('/aria-studio');
-    expect(getMinutes()).toBeTruthy();
-  });
 });
 
-// TWO PRODUCTS, TWO BALANCES.
-//
-// This component is mounted twice — by SessionRail in Aria Studio and by WorkspaceSidebar
-// for Interview Prep — and it used to show the interview balance in both, so the Studio
-// advertised minutes it has no way to spend. `surface` is what tells them apart, and these
-// pin that a mount which does NOT pass it keeps the old behaviour exactly.
-describe('StudioSidebarNav — which minutes this rail is about', () => {
+// Aria call minutes are spent in the Studio, so only the Studio rail shows them. The live
+// voice interview was removed on 2026-12-17, so Interview Prep (and any mount that names no
+// surface) shows no minutes at all — only credits.
+describe('StudioSidebarNav — minutes only where they can be spent', () => {
   const mountSurface = (surface) => {
     localStorage.setItem('token', 't');
     localStorage.setItem('user', JSON.stringify({}));
@@ -204,33 +197,24 @@ describe('StudioSidebarNav — which minutes this rail is about', () => {
     mountSurface('studio');
     expect(screen.getByText(/aria call minutes/i)).toBeTruthy();
     expect(screen.getByText(/7 min/i)).toBeTruthy();
-    // The interview balance must not leak in — 20 is the number that used to show here.
     expect(screen.queryByText(/20 min/i)).toBeNull();
   });
 
-  it('keeps interview minutes in Interview Prep', () => {
+  it('shows no interview minutes in Interview Prep', () => {
     mountSurface('prep');
-    expect(screen.getByText(/interview minutes/i)).toBeTruthy();
-    expect(screen.getByText(/20 min/i)).toBeTruthy();
-    expect(screen.queryByText(/7 min/i)).toBeNull();
+    expect(screen.queryByText(/interview minutes/i)).toBeNull();
+    expect(screen.queryByText(/20 min/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /get minutes/i })).toBeNull();
   });
 
-  it('defaults to the interview balance when no surface is given', () => {
-    // Every mount that predates the split passes nothing, and none of them should change.
+  it('shows no minutes when no surface is given', () => {
     mountSurface(undefined);
-    expect(screen.getByText(/interview minutes/i)).toBeTruthy();
-    expect(screen.getByText(/20 min/i)).toBeTruthy();
+    expect(screen.queryByText(/interview minutes/i)).toBeNull();
+    expect(screen.queryByText(/20 min/i)).toBeNull();
   });
 
-  it('offers a way to buy when the Aria balance is spent, even with interview minutes left', () => {
-    // The failure this prevents: a user with 20 interview minutes and no Aria minutes being
-    // shown "20 min" in the Studio and then told there is nothing to spend when they call.
-    walletState.value = {
-      displayCredits: 3,
-      minutesLeft: 20,
-      freeTasteMin: 5,
-      ariaMinutesLeft: 0,
-    };
+  it('offers a way to buy when the Aria balance is spent', () => {
+    walletState.value = { displayCredits: 3, ariaMinutesLeft: 0 };
     mountSurface('studio');
     expect(screen.queryByRole('button', { name: /get minutes/i })).toBeTruthy();
   });
