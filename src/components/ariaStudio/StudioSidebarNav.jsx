@@ -60,8 +60,7 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep' }) => {
   const isAgent = user?.role === 'agent';
   const homePath = homePathFor(user);
 
-  const { displayCredits, ariaMinutesLeft } =
-    useAccountWallet(isAuthenticated);
+  const { displayCredits, ariaMinutesLeft } = useAccountWallet(isAuthenticated);
 
   // MINUTES ONLY WHERE THEY CAN BE SPENT.
   //

@@ -1052,7 +1052,6 @@ const InterviewPrepDetail = () => {
                   </section>
                 </MotionDiv>
               )}
-
             </AnimatePresence>
           </div>
         </div>

@@ -341,8 +341,7 @@ const Navbar = () => {
   const isAgent = user?.role === 'agent';
   const homePath = homePathFor(user);
 
-  const { entitlement, isPaid, displayCredits } =
-    useAccountWallet(isAuthenticated);
+  const { entitlement, isPaid, displayCredits } = useAccountWallet(isAuthenticated);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
