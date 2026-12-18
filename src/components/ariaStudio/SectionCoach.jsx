@@ -1168,6 +1168,8 @@ const SectionCoach = ({
         showModelNotice
         // No "ARIA is AI and can make mistakes" line, the same as the main chat box.
         hideDisclaimer
+        // The same slim, Duet-style box as the main chat.
+        compact
         // What this fix was opened to close. It used to sit in the footer below, at 9px and
         // truncated to two terms, between a nav link and a turn counter — a row of chrome,
         // holding the one substantive thing on screen. It belongs above the input, because

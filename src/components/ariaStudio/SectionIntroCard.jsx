@@ -188,7 +188,7 @@ export const SectionIntroBrief = ({ section }) => {
 
               {/* A before→after contrast where the corpus has one, else a single example. */}
               {before || after ? (
-                <div className="rounded-xl bg-slate-100 dark:bg-slate-800/60 px-3 py-2.5 flex flex-col gap-1.5">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2.5 flex flex-col gap-1.5">
                   {before && (
                     <p className="flex items-start gap-2 text-[12px] leading-relaxed text-rose-600/90 dark:text-rose-400/90">
                       <span className="mt-px shrink-0 font-semibold">✗</span>
@@ -259,9 +259,9 @@ const SectionIntroCard = ({
     <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
       <SectionIntroArt art={intro?.art} />
 
-      <div className="p-5">
+      <div className="px-4 pb-4 pt-4">
         <CardEyebrow icon={icon}>{eyebrow}</CardEyebrow>
-        <p className="mt-2 text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="aria-keep-size mt-1.5 text-[16px] leading-snug text-slate-700 dark:text-slate-200 sm:text-[15px]">
           {blurb}
         </p>
 
@@ -272,7 +272,7 @@ const SectionIntroCard = ({
           type="button"
           onClick={onStart}
           disabled={!!busy}
-          className="btn-primary w-full mt-3 py-2 text-sm disabled:opacity-50"
+          className="btn-primary aria-keep-size mt-3.5 h-11 w-full rounded-xl py-0 text-[16px] disabled:opacity-50 sm:h-10 sm:text-[15px]"
         >
           {busy ? t('ariaStudio.buildRoadmap.settingUp') : cta}
         </button>
@@ -283,7 +283,7 @@ const SectionIntroCard = ({
             type="button"
             onClick={skip}
             disabled={!!busy}
-            className="w-full mt-2 text-[11.5px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+            className="aria-keep-size w-full mt-1.5 text-[14px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 py-1.5 rounded-lg transition-colors disabled:opacity-50"
           >
             {skipLabel}
           </button>
