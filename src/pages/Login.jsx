@@ -114,7 +114,7 @@ const Login = () => {
             </label>
             <Link
               to="/forgot-password"
-              className="text-xs text-slate-900 hover:text-slate-900 hover:underline font-medium"
+              className="text-xs font-semibold text-[#1c2a5e] hover:underline"
             >
               {t('auth.login.forgotPassword')}
             </Link>
@@ -163,10 +163,7 @@ const Login = () => {
 
         <p className="text-center text-sm text-slate-500">
           {t('auth.login.noAccount')}{' '}
-          <Link
-            to="/register"
-            className="font-semibold text-slate-900 hover:text-slate-900 hover:underline"
-          >
+          <Link to="/register" className="font-semibold text-[#1c2a5e] hover:underline">
             {t('auth.login.createAccount')}
           </Link>
         </p>

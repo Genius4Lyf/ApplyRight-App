@@ -235,21 +235,25 @@
     @apply bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold py-2.5 px-6 rounded-lg transition-all active:scale-[0.98] flex items-center justify-center dark:bg-slate-800 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700;
   }
 
-  /* Auth pages (login / register).
+  /* Auth pages (login / register / forgot password).
 
-     These two drop the white card and let the form sit directly on the page
-     ground, so the CONTROLS have to carry the weight the card used to: a taller
-     tap target, a softer corner, and a hairline instead of a shadow.
+     The form sits in a white card on the cream ground (a starfield band above it on
+     phones), in the landing page's colours: navy (#1c2a5e) pill buttons like Start
+     free, white fields with a soft navy focus ring. The colours are set outright so a
+     device in dark mode still gets the same light card, never dark fields on white.
 
      Scoped to .auth-surface rather than folded into .input-field itself because
-     every other form in the app still lives inside a card, where the tighter
-     density is the right call. */
+     every other form in the app keeps its own density. */
   .auth-surface .input-field {
-    @apply rounded-xl border-slate-200 py-3 shadow-none;
+    @apply rounded-xl border-slate-200 bg-white py-3 text-slate-900 placeholder-slate-400 shadow-none focus:border-[#1c2a5e] focus:ring-4 focus:ring-[#1c2a5e]/10;
   }
 
   .auth-surface .btn-primary {
-    @apply rounded-xl py-3 shadow-none;
+    @apply min-h-12 rounded-full bg-[#1c2a5e] py-3 text-white shadow-none hover:bg-[#26377a] hover:shadow-[0_10px_24px_-12px_rgba(28,42,94,0.7)];
+  }
+
+  .auth-surface .btn-secondary {
+    @apply min-h-12 rounded-full border-[#1c2a5e]/25 bg-white text-[#1c2a5e] hover:bg-[#fbf5e7];
   }
 
   .bg-300\% {
