@@ -127,11 +127,11 @@ describe('StudioOverlay — the working panel is a side sheet, not a bottom one'
   });
 
   it('still leaves the rail a partial drawer', () => {
-    // Deliberately NOT full width. Picking a session is a glance at a list, and seeing
-    // the page you are leaving is part of knowing where you are.
+    // Deliberately NOT full width: a thin strip of the page stays at the edge, the way
+    // Claude Duet's drawer leaves one, so you still see where you are.
     historyStateIs(null);
     mount(true);
-    expect(classesOf(panel())).toContain('max-w-[320px]');
+    expect(classesOf(panel())).toContain('w-[min(calc(100%-72px),380px)]');
     expect(classesOf(panel())).not.toContain('w-full');
   });
 

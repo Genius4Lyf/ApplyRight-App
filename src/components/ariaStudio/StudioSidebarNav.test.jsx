@@ -218,3 +218,14 @@ describe('StudioSidebarNav — minutes only where they can be spent', () => {
     expect(screen.queryByRole('button', { name: /get minutes/i })).toBeTruthy();
   });
 });
+
+describe('StudioSidebarNav — Top up credits', () => {
+  it('puts the + at the far end, inside a circle', () => {
+    mountStudio();
+    const btn = screen.getByRole('button', { name: /top up credits/i });
+    const circle = btn.lastElementChild;
+    expect(circle.className).toContain('rounded-full');
+    expect(circle.querySelector('svg')).toBeTruthy();
+    expect(btn.firstChild.nodeType).toBe(Node.TEXT_NODE);
+  });
+});

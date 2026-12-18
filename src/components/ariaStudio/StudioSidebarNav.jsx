@@ -190,9 +190,17 @@ export const SidebarWallet = ({ surface = 'prep', onBeforeNavigate, className = 
       <button
         type="button"
         onClick={openCredits}
-        className="flex items-center gap-1.5 pt-0.5 text-[15px] sm:text-[12.5px] text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+        className="group flex w-full items-center justify-between pt-1 text-[15px] sm:text-[12.5px] text-slate-800 transition-colors hover:text-slate-950 dark:text-slate-100 dark:hover:text-white"
       >
-        <Plus className="h-3.5 w-3.5" /> {t('nav.account.topUpCredits')}
+        {t('nav.account.topUpCredits')}
+        {/* The + sits at the far end in its own circle, the same shape as New CV's, so
+            the way to add credits reads as a control rather than a line of text. */}
+        <span
+          aria-hidden="true"
+          className="flex h-7 w-7 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-slate-200/70 text-slate-700 transition-colors group-hover:bg-slate-300/70 dark:bg-slate-800 dark:text-slate-200 dark:group-hover:bg-slate-700"
+        >
+          <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+        </span>
       </button>
     </div>
   );

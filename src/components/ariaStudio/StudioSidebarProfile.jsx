@@ -10,8 +10,6 @@ import AriaOrbit from '../cv/AriaOrbit';
 import LanguageSwitcher from '../LanguageSwitcher';
 import SignOutConfirm from '../SignOutConfirm';
 import { useTheme } from '../../context/ThemeContext';
-import { useAccountWallet } from '../../hooks/useAccountWallet';
-import { planLabelFor } from '../../lib/planLabels';
 
 // Pinned to the bottom of the sidebar, above nothing. Clicking your own name is where
 // the top navbar's account dropdown lived, so everything it offered beyond the primary
@@ -41,7 +39,6 @@ const StudioSidebarProfile = ({ onOpenGuide, onBeforeNavigate }) => {
     console.error('Failed to parse user from local storage', e);
   }
   const { theme, toggleTheme } = useTheme();
-  const { entitlement, isPaid } = useAccountWallet(isAuthenticated);
   const initials = ((user?.firstName?.[0] || '') + (user?.lastName?.[0] || '')).toUpperCase();
 
   // Same credits-checkout handoff StudioSidebarNav's wallet "Top up" uses — flush any
@@ -108,15 +105,6 @@ const StudioSidebarProfile = ({ onOpenGuide, onBeforeNavigate }) => {
               ? `${user.firstName} ${user.lastName || ''}`.trim()
               : user?.email?.split('@')[0] || t('nav.account.defaultUser')}
           </p>
-          {isPaid ? (
-            <span className="flex items-center gap-1 text-[13px] sm:text-[11.5px] text-slate-500 dark:text-slate-400">
-              <AriaOrbit size={10} tone="mono" /> {planLabelFor(entitlement)}
-            </span>
-          ) : (
-            <span className="block text-[13px] sm:text-[11.5px] text-slate-500 dark:text-slate-400">
-              {t('nav.account.freePlan')}
-            </span>
-          )}
         </div>
         {open ? (
           <ChevronUp className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />

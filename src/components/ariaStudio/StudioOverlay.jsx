@@ -49,6 +49,9 @@ import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 // underneath, which is what a stack of sheets should do.
 const openStack = [];
 
+// The left drawer's width, for a page that slides itself aside while the drawer is open.
+export const LEFT_DRAWER_WIDTH = 'min(calc(100vw - 72px), 380px)';
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -134,7 +137,10 @@ const StudioOverlay = ({ open, onClose, side = 'left', label, children }) => {
   // Geometry per side, kept as one lookup rather than nested ternaries in the className —
   // adding a fourth side should mean adding a row, not unpicking an expression.
   const geometry = {
-    left: 'absolute inset-y-0 left-0 w-[85%] max-w-[320px] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xl outline-none flex flex-col',
+    // Wide, the way Claude Duet's drawer is: it covers the page and leaves a thin strip
+    // of it at the edge (LEFT_DRAWER_WIDTH, which a page can also use to slide itself
+    // aside). Opaque, so nothing from the page shows through the list.
+    left: 'absolute inset-y-0 left-0 w-[min(calc(100%-72px),380px)] bg-slate-50 dark:bg-slate-900 shadow-xl outline-none flex flex-col pb-[env(safe-area-inset-bottom)]',
     // No rounding and no max-height: this is a full-height working surface, and rounded
     // corners on something edge-to-edge only reveal the page behind in two small notches.
     right:
