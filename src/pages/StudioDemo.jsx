@@ -11,6 +11,9 @@ import ExperienceTypeCard from '../components/ariaStudio/ExperienceTypeCard';
 import ProjectTypeCard from '../components/ariaStudio/ProjectTypeCard';
 import CareerStageAskCard from '../components/ariaStudio/CareerStageAskCard';
 import AriaComposer from '../components/cv/AriaComposer';
+import EntryPickerCard from '../components/ariaStudio/EntryPickerCard';
+import TargetJobAskCard from '../components/ariaStudio/TargetJobAskCard';
+import HuntOfferCard from '../components/ariaStudio/HuntOfferCard';
 
 // SCREENSHOT HARNESS — sample data only, never merged. Renders the Edit page, the CV
 // health panel and the bullet picker with a made-up CV, so they can be photographed on a
@@ -266,16 +269,120 @@ const StudioDemo = () => {
     );
   }
 
+  if (view === 'more') {
+    return (
+      <div className="min-h-screen bg-white px-4 py-6">
+        <div className="mx-auto flex max-w-[640px] flex-col gap-6">
+          <div className="aria-row flex flex-col">
+            <EntryPickerCard
+              section="experience"
+              missingKeywords={['HSE', 'AutoCAD']}
+              entries={[
+                {
+                  sortId: 'a',
+                  title: 'Graduate Intern',
+                  company: 'Shell Petroleum (SPDC)',
+                  description: 'Supported HSE audits',
+                },
+                {
+                  sortId: 'b',
+                  title: 'Site Assistant',
+                  company: 'Julius Berger',
+                  description: 'AutoCAD drawings',
+                },
+                {
+                  sortId: 'c',
+                  title: 'NYSC Corps Member',
+                  company: 'NNPC, Port Harcourt',
+                  description: '',
+                },
+              ]}
+              onPick={() => {}}
+              onCancel={() => {}}
+            />
+          </div>
+          <div className="aria-row flex flex-col">
+            <HuntOfferCard name="Ada" onAccept={() => {}} onDecline={() => {}} />
+          </div>
+          <div className="aria-row flex flex-col">
+            <TargetJobAskCard onYes={() => {}} onNo={() => {}} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const [count, setCount] = [4, () => {}];
   return (
-    <div className="min-h-screen bg-[#f9f9f9] px-4 py-8">
+    <div className="min-h-screen bg-white px-4 py-6">
       <div className="mx-auto flex max-w-[640px] flex-col gap-6">
+        {/* Replica of SectionCoach's count picker (sample data). */}
+        <AriaCard cardKey="picking">
+          <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white">
+            <div className="px-4 pb-4 pt-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
+                {t('cvBuilder.askAria.howManyBullets')}
+              </p>
+              <p className="aria-keep-size mt-1.5 text-[15px] leading-snug text-slate-600 sm:text-[14px]">
+                {t('cvBuilder.askAria.pickerNoteRole')}
+              </p>
+              <div className="mt-5 grid grid-cols-5 gap-2">
+                {[3, 4, 5, 6, 8].map((n) => {
+                  const active = count === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setCount(n)}
+                      className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl border py-2.5 ${
+                        active
+                          ? 'border-slate-900 bg-slate-900 text-white'
+                          : 'border-slate-200 text-slate-900'
+                      }`}
+                    >
+                      <span className="aria-keep-size text-[18px] font-bold leading-none tabular-nums">
+                        {n}
+                      </span>
+                      <span
+                        className={`font-mono text-[10px] ${active ? 'text-white/70' : 'text-slate-400'}`}
+                      >
+                        {n * 2} cr
+                      </span>
+                      {n === 4 && (
+                        <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-slate-600">
+                          {t('cvBuilder.askAria.bestFit')}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-3">
+              <button
+                type="button"
+                className="aria-keep-size rounded-lg px-2 py-1.5 text-[14px] font-semibold text-slate-500"
+              >
+                {t('common.back')}
+              </button>
+              <button
+                type="button"
+                className="btn-primary aria-keep-size h-10 rounded-full px-5 py-0 text-[15px] sm:text-[14px]"
+              >
+                {t('ariaStudio.sectionCoach.draftCount', { n: 4, cr: 8 })}
+              </button>
+            </div>
+          </div>
+        </AriaCard>
+
+        {/* Replica of SectionCoach's pick-and-apply card (sample data). */}
         <AriaCard wide cardKey="results">
-          <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
-            <div className="flex items-baseline justify-between gap-3 px-5 pb-3 pt-4">
-              <p className="text-[15px] font-semibold text-slate-900">
+          <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white">
+            <div className="flex items-baseline justify-between gap-3 px-4 pb-3 pt-4">
+              <p className="aria-keep-size text-[16px] font-semibold text-slate-900 sm:text-[15px]">
                 {t('ariaStudio.sectionCoach.pickWhatsTrue')}
               </p>
-              <span className="shrink-0 text-[12.5px] text-slate-400">
+              <span className="aria-keep-size shrink-0 text-[13px] tabular-nums text-slate-400">
                 {t('ariaStudio.sectionCoach.pickedCount', { n: picked.size, total: PICKS.length })}
               </span>
             </div>
@@ -295,14 +402,12 @@ const StudioDemo = () => {
                           return n;
                         })
                       }
-                      className={`w-full text-left flex items-start gap-3 px-5 py-3.5 transition-[background-color,opacity] hover:bg-slate-50/70 ${
-                        on ? '' : 'opacity-55'
-                      }`}
+                      className={`w-full text-left flex items-start gap-3 px-4 py-3.5 ${on ? '' : 'opacity-55'}`}
                     >
                       <span
                         className={`shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
                           on
-                            ? 'bg-emerald-500 text-white'
+                            ? 'bg-slate-900 text-white'
                             : 'border-[1.5px] border-slate-300 text-transparent'
                         }`}
                       >
@@ -319,14 +424,14 @@ const StudioDemo = () => {
             <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-3">
               <button
                 type="button"
-                className="text-xs font-semibold text-slate-500 px-2 py-1.5 rounded-lg"
+                className="aria-keep-size text-[14px] font-semibold text-slate-500 px-2 py-1.5 rounded-lg"
               >
                 {t('ariaStudio.sectionCoach.tryAnotherAngle')}
               </button>
               <button
                 type="button"
                 disabled={picked.size === 0}
-                className="btn-primary rounded-full px-5 py-2 text-sm disabled:opacity-50"
+                className="btn-primary aria-keep-size h-10 rounded-full px-5 py-0 text-[15px] disabled:opacity-50 sm:text-[14px]"
               >
                 {t('cvBuilder.askAria.applyN', { n: picked.size })}
               </button>
