@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAriaStudio } from '../../context/AriaStudioContext';
 import { LANGUAGE_LEVELS, levelI18nKey, levelLabel } from '../../lib/languageLevels';
+import { PREVIEW_FIELD_INLINE, PREVIEW_SUBHEAD, ROW_CONTROL } from '../../lib/previewControls';
 
 // The Live Preview's LANGUAGES sub-block, editable in place.
 //
@@ -30,12 +31,10 @@ import { LANGUAGE_LEVELS, levelI18nKey, levelLabel } from '../../lib/languageLev
 // nothing reaches scoreSignature either — the scan does not read languages, so adding one
 // must not fire a charged re-score.
 
-const field =
-  'min-w-0 flex-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-2 py-1 text-[12px] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900/20 dark:focus:border-white dark:focus:ring-white/20 transition-colors disabled:opacity-50';
+const field = PREVIEW_FIELD_INLINE;
 // The same reveal PreviewEntryRow, the certs lines and the skill pills use: hidden until
 // hover/focus on a device that HAS hover, permanently visible on touch.
-const revealOnHover =
-  'opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100';
+const revealOnHover = ROW_CONTROL;
 
 const emptyForm = { name: '', level: '' };
 
@@ -126,9 +125,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
     <div className="pt-1">
       {/* The same mono micro-label the other sub-headings on the sheet use, so the
           languages read as part of the document rather than as a control. */}
-      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
-        {t('ariaStudio.livePreview.languages')}
-      </p>
+      <p className={PREVIEW_SUBHEAD}>{t('ariaStudio.livePreview.languages')}</p>
 
       {languages.length > 0 && (
         <div className="mt-1 space-y-1">

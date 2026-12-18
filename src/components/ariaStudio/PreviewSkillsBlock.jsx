@@ -18,7 +18,12 @@ import {
 import { useAriaStudio } from '../../context/AriaStudioContext';
 import AriaOrbit from '../cv/AriaOrbit';
 import { UNCATEGORIZED, skillCategoryLabel } from '../../lib/skillCategories';
-import { PREVIEW_PILL, ROW_CONTROL } from '../../lib/previewControls';
+import {
+  PREVIEW_PILL,
+  ROW_CONTROL,
+  PREVIEW_FIELD_INLINE,
+  PREVIEW_SUBHEAD,
+} from '../../lib/previewControls';
 import {
   moveSkill,
   renameCategory,
@@ -70,8 +75,7 @@ const pillShadow =
   'shadow-[0_1px_1px_rgba(15,23,42,0.10),0_2px_6px_-3px_rgba(15,23,42,0.16)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.45)]';
 const pillBase = `group inline-flex items-center gap-1 bg-white dark:bg-slate-800 pl-2 pr-1 py-1 text-[11.5px] font-medium text-slate-700 dark:text-slate-200 ${pillShadow}`;
 const revealOnHover = ROW_CONTROL;
-const field =
-  'min-w-0 flex-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-2 py-1 text-[12px] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900/20 dark:focus:border-white dark:focus:ring-white/20 transition-colors disabled:opacity-50';
+const field = PREVIEW_FIELD_INLINE;
 // The icon stays 10px; the TARGET grows to 24px on touch, where the grip's 14px was
 // unhittable. It costs nothing in width — the grip itself is gone on touch, since the
 // whole chip is the handle there.

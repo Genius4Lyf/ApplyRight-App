@@ -3,7 +3,12 @@ import { PencilLine } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAriaStudio } from '../../context/AriaStudioContext';
 import AriaOrbit from '../cv/AriaOrbit';
-import { PREVIEW_PILL, ROW_CONTROL } from '../../lib/previewControls';
+import {
+  PREVIEW_PILL,
+  ROW_CONTROL,
+  PREVIEW_FIELD,
+  PREVIEW_SUBHEAD,
+} from '../../lib/previewControls';
 
 // The Live Preview's SUMMARY section, editable in place.
 //
@@ -31,8 +36,7 @@ import { PREVIEW_PILL, ROW_CONTROL } from '../../lib/previewControls';
 
 const revealOnHover = ROW_CONTROL;
 const quietButton = PREVIEW_PILL;
-const field =
-  'w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-2 py-1 text-[12.5px] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900/20 dark:focus:border-white dark:focus:ring-white/20 transition-colors disabled:opacity-50';
+const field = PREVIEW_FIELD;
 
 // `readOnly` is the parent's completeness lock: an incomplete BUILD session shows its
 // document but hands out no affordances. Only the two triggers go — the paragraph (and

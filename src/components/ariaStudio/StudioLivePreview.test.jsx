@@ -183,14 +183,18 @@ describe('StudioLivePreview — ungated for build sessions (no scan)', () => {
     }
   });
 
-  it('renders a GREY rail for every section when unscored', () => {
+  it('draws each section as a white card with no grey rail when unscored', () => {
+    // The old left rail was the same grey bar on every section until a scan ran, so an
+    // unscored CV read as grey stripes. Sections are cards now; colour only comes with a
+    // verdict.
     mockCvData = buildCv;
     const { container } = render(<StudioLivePreview />);
-    const rails = container.querySelectorAll('section > span[aria-hidden="true"]');
-    expect(rails.length).toBeGreaterThan(0);
-    // A neutral (unscored) band paints BAND_RULEBG.neutral = bg-slate-400. bg-slate-300 is
-    // only the SectionBlock fallback for an unknown band, which 'neutral' never triggers.
-    for (const rail of rails) expect(rail.className).toMatch(/bg-slate-400/);
+    const sections = container.querySelectorAll('section');
+    expect(sections.length).toBeGreaterThan(0);
+    for (const section of sections) {
+      expect(section.className).toMatch(/bg-white/);
+      expect(section.querySelector(':scope > span[aria-hidden="true"]')).toBeNull();
+    }
   });
 
   it('renders the sheet off a single field — a name alone is a document', () => {

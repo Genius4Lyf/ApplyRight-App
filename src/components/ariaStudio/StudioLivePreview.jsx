@@ -52,22 +52,28 @@ import { PREVIEW_PILL } from '../../lib/previewControls';
 // chip, then the caller's content. Pulses green briefly when its band just improved.
 const SectionBlock = ({ label, band, pulsing, children }) => {
   const { t } = useTranslation();
+  // ONE WHITE CARD PER SECTION. The sections used to be stacked text with a coloured rail
+  // down the left, and with no scan yet every rail was the same grey bar, so the page read
+  // as grey stripes. Now each section is its own card with a plain heading, and the scan's
+  // verdict, when there is one, is a small coloured tag beside that heading.
   return (
-    <section className={`relative pl-4 rounded-r-md ${pulsing ? 'aria-just-fixed' : ''}`}>
-      <span
-        className={`absolute left-0 top-0.5 bottom-0.5 w-[3px] rounded-full ${
-          BAND_RULEBG[band] || 'bg-slate-300 dark:bg-slate-600'
-        }`}
-        aria-hidden="true"
-      />
-      <div className="flex items-center justify-between gap-2 mb-1.5">
-        <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+    <section
+      className={`rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:border-slate-800 dark:bg-slate-900 ${
+        pulsing ? 'aria-just-fixed' : ''
+      }`}
+    >
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3 className="text-[16px] sm:text-[13.5px] font-semibold text-slate-900 dark:text-slate-50">
           {label}
         </h3>
         {band !== 'neutral' && (
           <span
-            className={`shrink-0 font-mono text-[9px] uppercase tracking-wider font-semibold ${BAND_TEXT[band]}`}
+            className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[12px] sm:text-[10.5px] font-semibold ${BAND_TEXT[band]}`}
           >
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${BAND_RULEBG[band] || 'bg-slate-400'}`}
+            />
             {t(VERDICT_LABEL_KEY[band])}
           </span>
         )}
@@ -245,11 +251,11 @@ const Bullets = ({ description }) => {
   const bullets = parseBullets(description);
   if (!bullets.length) return null;
   return (
-    <ul className="mt-1 space-y-0.5">
+    <ul className="mt-2 space-y-1.5 sm:space-y-1">
       {bullets.map((b, i) => (
         <li
           key={i}
-          className="relative pl-3.5 text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-300 before:content-['•'] before:absolute before:left-0 before:text-slate-400 dark:before:text-slate-500"
+          className="relative pl-4 text-[14.5px] sm:text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-300 before:content-[''] before:absolute before:left-0.5 before:top-[0.6em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-emerald-400 dark:before:bg-emerald-500"
         >
           {b}
         </li>
@@ -274,8 +280,8 @@ const AddEntryFooter = ({ labelKey, onAddManually, onAddWithAria, locked = false
   // already takes on the blocked delete. PREVIEW_PILL carries the disabled styling.
   const reason = locked ? t('ariaStudio.livePreview.lockedWhileAria') : undefined;
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400 dark:text-slate-500">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+      <span className="text-[14px] sm:text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
         {t(labelKey)}
       </span>
       <div className="flex items-center gap-1.5">
@@ -590,12 +596,12 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
         isSheet ? '' : 'border-l border-slate-200 dark:border-slate-800'
       }`}
     >
-      <div className="shrink-0 px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900">
+      <div className="shrink-0 px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900">
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+          <p className="text-[12.5px] sm:text-[10.5px] font-medium text-slate-400 dark:text-slate-500">
             {t('ariaStudio.livePreview.heading')}
           </p>
-          <p className="mt-0.5 text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate">
+          <p className="mt-0.5 text-[16px] sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 truncate">
             {cvData?.title || t('ariaStudio.livePreview.yourCv')}
           </p>
         </div>
@@ -603,20 +609,20 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
             build session that hasn't got one yet has nothing to show there. */}
         {canEdit && (
           <div
-            className="shrink-0 inline-flex items-center rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800"
+            className="shrink-0 inline-flex items-center rounded-full border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900"
             aria-label={t('ariaStudio.livePreview.viewMode')}
           >
             <button
               type="button"
               onClick={() => setViewMode('edit')}
               aria-pressed={viewMode === 'edit'}
-              className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[10.5px] font-semibold transition-[background-color,color,box-shadow] ${
+              className={`inline-flex h-8 sm:h-7 items-center gap-1 rounded-full px-3 sm:px-2 text-[13px] sm:text-[10.5px] font-semibold transition-[background-color,color,box-shadow] ${
                 viewMode === 'edit'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white'
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
               }`}
             >
-              <PencilLine className="h-3 w-3" aria-hidden="true" />
+              <PencilLine className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
               {t('ariaStudio.livePreview.editMode')}
             </button>
             <button
@@ -627,13 +633,13 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
               // user would be looking at a locked panel with no visible way out.
               disabled={!hasAnything || !!editingSortId || ariaBusy}
               aria-pressed={viewMode === 'preview'}
-              className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[10.5px] font-semibold transition-[background-color,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-40 ${
+              className={`inline-flex h-8 sm:h-7 items-center gap-1 rounded-full px-3 sm:px-2 text-[13px] sm:text-[10.5px] font-semibold transition-[background-color,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-40 ${
                 viewMode === 'preview'
-                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white'
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                   : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
               }`}
             >
-              <Eye className="h-3 w-3" aria-hidden="true" />
+              <Eye className="h-3.5 w-3.5 sm:h-3 sm:w-3" aria-hidden="true" />
               {t('ariaStudio.livePreview.previewMode')}
             </button>
           </div>
@@ -687,19 +693,19 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
             >
               {/* The paper sheet — a themed surface, not a hard white A4 in dark mode. */}
               <div
-                className={`mx-auto max-w-[680px] bg-white dark:bg-slate-900 space-y-6 ${
+                className={`mx-auto max-w-[680px] space-y-3 ${
                   // A sheet IS the paper. Border, rounding and shadow only say "this is a
                   // page on a desk", and there is no desk here — they just eat width.
                   isSheet
-                    ? 'px-4 py-5'
-                    : 'rounded-lg border border-slate-200 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_10px_28px_-14px_rgba(15,23,42,0.18)] sm:p-8 dark:border-slate-800 dark:shadow-[0_16px_40px_-24px_rgba(0,0,0,.55)]'
+                    ? 'px-3 py-4'
+                    : 'rounded-lg border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_10px_28px_-14px_rgba(15,23,42,0.18)] sm:p-8 dark:border-slate-800 dark:shadow-[0_16px_40px_-24px_rgba(0,0,0,.55)]'
                 }`}
               >
                 {/* Says WHY there is nothing to touch. One muted line at the top of the
                     sheet, in the same helper voice as the rest of the panel — an
                     explanation, not a warning. */}
                 {!canEdit && (
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                  <p className="px-1 text-[13px] sm:text-[11px] text-slate-400 dark:text-slate-500">
                     {t('ariaStudio.livePreview.lockedHint')}
                   </p>
                 )}
@@ -762,7 +768,7 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
                         <ReorderableList
                           section="experience"
                           entries={withNewEntry(experience, 'experience')}
-                          className="space-y-3"
+                          className="divide-y divide-slate-100 dark:divide-slate-800"
                           editingSortId={editingSortId}
                           onEdit={openEdit}
                           onCloseEdit={closeEdit}
@@ -778,7 +784,7 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
                               row here squeezed the date into a shrink-0 column that fought
                               the entry controls' reserved right-padding on a narrow phone,
                               wrapping a long title/company across several ragged lines. */}
-                              <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+                              <p className="text-[15.5px] sm:text-[13px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
                                 {r.title || t('ariaStudio.studioFlow.fields.experience.title')}
                                 {r.company ? (
                                   <span className="font-normal text-slate-500 dark:text-slate-400">
@@ -788,7 +794,7 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
                                 ) : null}
                               </p>
                               {(r.startDate || r.endDate || r.isCurrent) && (
-                                <p className="font-mono text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
+                                <p className="mt-0.5 text-[13px] sm:text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                                   {r.startDate || ''}
                                   {r.startDate || r.endDate || r.isCurrent ? ' – ' : ''}
                                   {r.isCurrent
@@ -825,7 +831,7 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
                         <ReorderableList
                           section="project"
                           entries={withNewEntry(projects, 'projects')}
-                          className="space-y-3"
+                          className="divide-y divide-slate-100 dark:divide-slate-800"
                           editingSortId={editingSortId}
                           onEdit={openEdit}
                           onCloseEdit={closeEdit}
@@ -836,7 +842,7 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
                         >
                           {(p) => (
                             <>
-                              <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+                              <p className="text-[15.5px] sm:text-[13px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
                                 {p.title || t('ariaStudio.studioFlow.fields.project.title')}
                               </p>
                               <Bullets description={p.description} />
@@ -892,11 +898,11 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
                         band={bandOfKey('education')}
                         pulsing={pulsing.education}
                       >
-                        <div className="space-y-2">
+                        <div className="space-y-4">
                           <ReorderableList
                             section="education"
                             entries={withNewEntry(education, 'education')}
-                            className="space-y-2"
+                            className="divide-y divide-slate-100 dark:divide-slate-800"
                             editingSortId={editingSortId}
                             onEdit={openEdit}
                             onCloseEdit={closeEdit}
@@ -909,7 +915,7 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
                           >
                             {(e) => (
                               <>
-                                <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
+                                <p className="text-[15.5px] sm:text-[13px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
                                   {e.degree || t('ariaStudio.studioFlow.fields.education.degree')}
                                   {e.school ? (
                                     <span className="font-normal text-slate-500 dark:text-slate-400">
@@ -919,7 +925,7 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
                                   ) : null}
                                 </p>
                                 {e.graduationDate && (
-                                  <p className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
+                                  <p className="mt-0.5 text-[13px] sm:text-[11px] text-slate-400 dark:text-slate-500">
                                     {e.graduationDate}
                                   </p>
                                 )}

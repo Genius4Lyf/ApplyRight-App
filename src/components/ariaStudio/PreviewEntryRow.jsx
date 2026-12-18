@@ -74,10 +74,11 @@ const PreviewEntryRow = ({
     opacity: isDragging ? 0.5 : 1,
     zIndex: isDragging ? 10 : 'auto',
   };
+  // 36px round targets on a phone, the old 28px from `sm:` up.
   const control =
-    'inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-slate-300 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100';
+    'inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-slate-300 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100';
   const menuItem =
-    'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12px] text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800';
+    'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 sm:px-2 sm:py-1.5 text-left text-[14.5px] sm:text-[12px] text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300 dark:hover:bg-slate-800';
   const visibility = ROW_CONTROL;
 
   const choose = (action) => {
@@ -89,11 +90,11 @@ const PreviewEntryRow = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative -mx-1 rounded-md pl-1 py-0.5 transition-colors hover:bg-slate-50/90 focus-within:bg-slate-50/90 dark:hover:bg-slate-800/45 dark:focus-within:bg-slate-800/45 ${
-        showControls ? 'pr-9' : 'pr-1'
+      className={`group relative py-3.5 first:pt-0 last:pb-0 transition-colors ${
+        showControls ? 'pr-12 sm:pr-9' : 'pr-1'
       } ${
         isActive
-          ? 'bg-slate-50/90 ring-1 ring-slate-200 dark:bg-slate-800/45 dark:ring-slate-700'
+          ? 'rounded-xl bg-emerald-50/50 px-2 ring-1 ring-emerald-200 dark:bg-emerald-500/5 dark:ring-emerald-500/30'
           : ''
       }`}
     >
@@ -119,9 +120,30 @@ const PreviewEntryRow = ({
                   ? t('ariaStudio.livePreview.lockedWhileAria')
                   : t('common.sortable.dragToReorder')
               }
-              className={`${control} cursor-grab touch-none active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40`}
+              // A drag needs a long-press on touch, which nobody discovers; the menu's
+              // Move up / Move down does the same job there, so the grip is for pointers.
+              className={`${control} cursor-grab touch-none active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40 [@media(hover:none)]:hidden`}
             >
               <GripVertical className="h-3.5 w-3.5" />
+            </button>
+          )}
+          {/* EDIT, ONE TAP. It used to sit inside the ⋮ menu, so the commonest thing
+              anyone does on this page took two taps and a guess. The menu keeps it too,
+              beside Edit with Aria, move and remove. */}
+          {onEdit && (
+            <button
+              type="button"
+              onClick={() => onEdit()}
+              disabled={locked}
+              aria-label={t('ariaStudio.livePreview.editManually')}
+              title={
+                locked
+                  ? t('ariaStudio.livePreview.lockedWhileAria')
+                  : t('ariaStudio.livePreview.editManually')
+              }
+              className={`${control} border-emerald-200 text-emerald-700 hover:border-emerald-400 hover:text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-40`}
+            >
+              <Pencil className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             </button>
           )}
           <div className="relative">
@@ -147,7 +169,7 @@ const PreviewEntryRow = ({
               <div
                 ref={menuRef}
                 role="menu"
-                className="absolute right-0 top-[calc(100%+4px)] z-30 min-w-[178px] rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+                className="absolute right-0 top-[calc(100%+6px)] z-30 min-w-[210px] sm:min-w-[178px] rounded-2xl sm:rounded-xl border border-slate-200 bg-white p-1.5 sm:p-1 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.3)] dark:border-slate-800 dark:bg-slate-900"
               >
                 {onEdit && (
                   <button
@@ -156,7 +178,7 @@ const PreviewEntryRow = ({
                     onClick={() => choose(onEdit)}
                     className={menuItem}
                   >
-                    <Pencil className="h-3 w-3 shrink-0 text-slate-400" />
+                    <Pencil className="h-4 w-4 sm:h-3 sm:w-3 shrink-0 text-slate-400" />
                     <span className="flex-1">{t('ariaStudio.livePreview.editManually')}</span>
                   </button>
                 )}
@@ -167,7 +189,7 @@ const PreviewEntryRow = ({
                     onClick={() => choose(onEditWithAria)}
                     className={menuItem}
                   >
-                    <AriaOrbit size={12} tone="mono" />
+                    <AriaOrbit size={14} tone="mono" />
                     <span className="flex-1">{t('ariaStudio.livePreview.editWithAria')}</span>
                   </button>
                 )}
@@ -182,7 +204,7 @@ const PreviewEntryRow = ({
                       disabled={index === 0}
                       className={menuItem}
                     >
-                      <ChevronUp className="h-3 w-3 shrink-0" />
+                      <ChevronUp className="h-4 w-4 sm:h-3 sm:w-3 shrink-0" />
                       {t('common.sortable.moveUp')}
                     </button>
                     <button
@@ -192,7 +214,7 @@ const PreviewEntryRow = ({
                       disabled={index === total - 1}
                       className={menuItem}
                     >
-                      <ChevronDown className="h-3 w-3 shrink-0" />
+                      <ChevronDown className="h-4 w-4 sm:h-3 sm:w-3 shrink-0" />
                       {t('common.sortable.moveDown')}
                     </button>
                   </>
@@ -210,7 +232,7 @@ const PreviewEntryRow = ({
                       }}
                       className={`${menuItem} text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40`}
                     >
-                      <Trash2 className="h-3 w-3 shrink-0" />
+                      <Trash2 className="h-4 w-4 sm:h-3 sm:w-3 shrink-0" />
                       {t('ariaStudio.livePreview.removeEntry')}
                     </button>
                   </>
@@ -229,7 +251,7 @@ const PreviewEntryRow = ({
                       title={removeReason}
                       className={menuItem}
                     >
-                      <Trash2 className="h-3 w-3 shrink-0" />
+                      <Trash2 className="h-4 w-4 sm:h-3 sm:w-3 shrink-0" />
                       {t('ariaStudio.livePreview.removeEntry')}
                     </button>
                   </>
@@ -242,12 +264,12 @@ const PreviewEntryRow = ({
 
       {isActive && (
         <div
-          className="absolute -top-4 right-0 flex items-center gap-1 rounded-full bg-white px-1.5 py-0.5 shadow-sm dark:bg-slate-900"
+          className="absolute -top-3.5 right-2 flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-2 py-0.5 shadow-sm dark:border-emerald-500/30 dark:bg-slate-900"
           role="status"
           aria-live="polite"
         >
           <AriaOrbit size={12} tone="mono" className="shrink-0" />
-          <span className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+          <span className="whitespace-nowrap text-[12px] sm:text-[10.5px] font-medium text-emerald-700 dark:text-emerald-400">
             {t('ariaStudio.livePreview.ariaIsHere')}
           </span>
           {/* The way out, ON the marker that says why everything else is inert. Telling
@@ -257,7 +279,7 @@ const PreviewEntryRow = ({
             <button
               type="button"
               onClick={onCancelActive}
-              className="whitespace-nowrap rounded-full px-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              className="whitespace-nowrap rounded-full px-2 text-[12px] sm:text-[10.5px] font-semibold text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             >
               {t('ariaStudio.livePreview.cancelAria')}
             </button>
@@ -269,8 +291,8 @@ const PreviewEntryRow = ({
         {children}
 
         {confirming && (
-          <div className="mt-1.5 flex items-center gap-2 rounded-md border border-rose-200 bg-rose-50/70 px-2 py-1 dark:border-rose-900 dark:bg-rose-950/30">
-            <span className="font-mono text-[10px] uppercase tracking-wide text-rose-700 dark:text-rose-300">
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-rose-200 bg-white px-3 py-2 dark:border-rose-900 dark:bg-slate-900">
+            <span className="mr-auto text-[14px] sm:text-[11.5px] font-medium text-rose-700 dark:text-rose-300">
               {t('ariaStudio.livePreview.confirmRemove')}
             </span>
             <button
@@ -279,14 +301,14 @@ const PreviewEntryRow = ({
                 setConfirming(false);
                 onRemove?.();
               }}
-              className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-rose-700 transition-colors hover:text-rose-900 dark:text-rose-300 dark:hover:text-rose-100"
+              className="rounded-full bg-rose-600 px-4 py-2 sm:px-2.5 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-white transition-colors hover:bg-rose-700 dark:text-rose-300 dark:hover:text-rose-100"
             >
               {t('ariaStudio.livePreview.removeEntry')}
             </button>
             <button
               type="button"
               onClick={() => setConfirming(false)}
-              className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
+              className="rounded-full px-3 py-2 sm:px-2 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
             >
               {t('common.cancel')}
             </button>
