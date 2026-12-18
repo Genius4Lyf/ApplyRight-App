@@ -6,6 +6,11 @@ import StudioLivePreview from '../components/ariaStudio/StudioLivePreview';
 import AriaCard from '../components/ariaStudio/AriaCard';
 import FinishCard from '../components/ariaStudio/FinishCard';
 import ModeChooser from '../components/ariaStudio/ModeChooser';
+import BuildRoadmapCard from '../components/ariaStudio/BuildRoadmapCard';
+import ExperienceTypeCard from '../components/ariaStudio/ExperienceTypeCard';
+import ProjectTypeCard from '../components/ariaStudio/ProjectTypeCard';
+import CareerStageAskCard from '../components/ariaStudio/CareerStageAskCard';
+import AriaComposer from '../components/cv/AriaComposer';
 
 // SCREENSHOT HARNESS — sample data only, never merged. Renders the Edit page, the CV
 // health panel and the bullet picker with a made-up CV, so they can be photographed on a
@@ -179,6 +184,48 @@ const StudioDemo = () => {
             <StudioArtifactPanel bare onClose={() => {}} onViewCv={() => {}} />
           )}
         </Panel>
+      </div>
+    );
+  }
+
+  if (view === 'build' || view === 'build2' || view === 'typing') {
+    return (
+      <div className="fixed inset-0 flex flex-col bg-white">
+        <div className="flex-1 min-h-0 w-full max-w-[760px] mx-auto flex flex-col px-4 pb-4">
+          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-5 pt-6 pb-6">
+            {view === 'build2' ? (
+              <>
+                <div className="aria-row flex flex-col">
+                  <ExperienceTypeCard onPick={() => {}} />
+                </div>
+                <div className="aria-row flex flex-col">
+                  <ProjectTypeCard onPick={() => {}} />
+                </div>
+              </>
+            ) : view === 'typing' ? (
+              <div className="aria-row flex flex-col">
+                <CareerStageAskCard onPick={() => {}} onSkip={() => {}} />
+              </div>
+            ) : (
+              <div className="aria-row flex flex-col">
+                <BuildRoadmapCard onStart={() => {}} onUploadInstead={() => {}} />
+              </div>
+            )}
+          </div>
+          <AriaComposer
+            value={
+              view === 'typing' ? 'I just finished NYSC and I studied Mechanical Engineering' : ''
+            }
+            onChange={() => {}}
+            onSend={() => {}}
+            placeholder={t('cvBuilder.ariaComposer.placeholder')}
+            modelId="aria-flash"
+            onSelectModel={() => {}}
+            showModelPicker
+            hideDisclaimer
+            compact
+          />
+        </div>
       </div>
     );
   }
