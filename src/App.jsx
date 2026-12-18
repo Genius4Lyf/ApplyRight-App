@@ -9,6 +9,7 @@ import { AnimatePresence } from 'framer-motion';
 import { cloneElement, Suspense, useEffect } from 'react';
 import { Toaster } from 'sonner';
 import Login from './pages/Login';
+import StudioDemo from './pages/StudioDemo';
 import Register from './pages/Register';
 import MobileHomeRedirect from './components/MobileHomeRedirect';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -354,6 +355,10 @@ const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       // ... existing routes ...
+      {
+        path: '/__studio-demo',
+        element: <StudioDemo />,
+      },
       {
         path: '/how-it-works',
         element: <ApplicationReview />,
