@@ -1,0 +1,94 @@
+/* SCREENSHOT HARNESS ONLY — colour directions for GENIUS to compare. Never merged.
+   Unlayered on purpose: Tailwind v4 utilities live in @layer, so these win. */
+
+html.pal-starfield {
+  --brand: #16214a;
+  --brand-hover: #0f1838;
+  --brand-soft: #eceef7;
+  --aria-accent: #e9a23b;
+  --badge: #0f172a;
+}
+html.pal-violet {
+  --brand: #5132d6;
+  --brand-hover: #4227bc;
+  --brand-soft: #efecfd;
+  --aria-accent: #5132d6;
+  --badge: #1f1456;
+}
+html.pal-ember {
+  --brand: #b9472a;
+  --brand-hover: #9e3a20;
+  --brand-soft: #fbede7;
+  --aria-accent: #b9472a;
+  --badge: #0f172a;
+}
+
+/* Main buttons, send, the edit card's border: the one brand colour. */
+html[class*='pal-'] .btn-primary,
+html[class*='pal-'] .bg-slate-900 {
+  background-color: var(--brand) !important;
+}
+html[class*='pal-'] .btn-primary:hover,
+html[class*='pal-'] .hover\:bg-slate-800:hover {
+  background-color: var(--brand-hover) !important;
+}
+html[class*='pal-'] .border-slate-900 {
+  border-color: var(--brand) !important;
+}
+html[class*='pal-'] .accent-slate-900 {
+  accent-color: var(--brand);
+}
+
+/* ARIA's mark: ring in the brand, satellite in ARIA's colour. */
+html[class*='pal-'] .border-slate-900\/30 {
+  border-color: color-mix(in srgb, var(--brand) 40%, transparent) !important;
+}
+html[class*='pal-'] .aria-orbit.bg-slate-900 {
+  background-color: var(--aria-accent) !important;
+}
+
+/* Health heart and the posting's briefcase take the brand too (green = done only). */
+html[class*='pal-'] .pal-heart {
+  color: var(--aria-accent) !important;
+}
+html[class*='pal-'] .pal-brief {
+  color: var(--brand) !important;
+}
+
+/* Bottom bar: the open tab sits on a soft tint of the brand, not grey. */
+html[class*='pal-'] nav .bg-slate-100 {
+  background-color: var(--brand-soft) !important;
+  color: var(--brand) !important;
+}
+
+/* The user's own message: a soft brand tint instead of grey. */
+html[class*='pal-'] .pal-user-bubble {
+  background-color: var(--brand-soft) !important;
+}
+
+/* The starfield touch: ARIA's trailing mark sits on a small night sky, like the videos. */
+html[class*='pal-'] .aria-star-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background:
+    radial-gradient(1.2px 1.2px at 22% 28%, #fff 60%, transparent 61%),
+    radial-gradient(1px 1px at 74% 20%, rgba(255, 255, 255, 0.8) 60%, transparent 61%),
+    radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.7) 60%, transparent 61%),
+    radial-gradient(1.3px 1.3px at 30% 78%, rgba(255, 255, 255, 0.9) 60%, transparent 61%),
+    radial-gradient(0.9px 0.9px at 55% 12%, rgba(255, 255, 255, 0.6) 60%, transparent 61%),
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--badge) 70%, #2a3b7a), var(--badge));
+  box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--badge) 70%, transparent);
+}
+html[class*='pal-'] .aria-star-badge .bg-slate-900:not(.aria-orbit) {
+  background-color: #fff !important;
+}
+html[class*='pal-'] .aria-star-badge .border-slate-900\/30 {
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+html.pal-violet .aria-star-badge .aria-orbit.bg-slate-900,
+html.pal-ember .aria-star-badge .aria-orbit.bg-slate-900 {
+  background-color: color-mix(in srgb, var(--brand) 55%, #fff) !important;
+}
