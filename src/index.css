@@ -338,9 +338,14 @@
   }
 
   /* Aria cards are response and workspace surfaces, not compact app chrome. Keep their
-     mobile content at a comfortable reading size; mono labels remain small metadata. */
+     mobile content at a comfortable reading size; mono labels remain small metadata.
+     `.aria-keep-size` opts one element out, for a compact card that sets its own phone
+     sizes (a big score figure, a one-line note) instead of growing everything to 17px. */
   @media (max-width: 639px) {
-    .aria-response-card :is(p, span, li, label, button, input, textarea, select):not(.font-mono) {
+    .aria-response-card
+      :is(p, span, li, label, button, input, textarea, select):not(.font-mono):not(
+        .aria-keep-size
+      ) {
       font-size: 17px !important;
       line-height: 1.5;
     }
