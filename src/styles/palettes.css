@@ -140,7 +140,7 @@ html.pal-brand:not(.dark) .aria-mark .aria-orbit.bg-slate-900 {
 }
 
 /* ── ARIA Studio's phone bar: the open tab on a soft tint of the brand, and the
-   Edit icon in the brand instead of its own gold ── */
+   Edit and Studio icons in the brand (Edit instead of its own gold) ── */
 html.pal-brand:not(.dark) nav button[aria-current='page'].bg-slate-100 {
   background-color: var(--brand-soft) !important;
   color: var(--brand) !important;
@@ -148,10 +148,14 @@ html.pal-brand:not(.dark) nav button[aria-current='page'].bg-slate-100 {
 html.pal-brand:not(.dark) nav .text-\[\#9A6608\] {
   color: var(--brand) !important;
 }
+html.pal-brand:not(.dark) nav .lucide-layout-template {
+  color: var(--brand) !important;
+}
 
 /* ── CV health wears ARIA's colour: the heart at the top right and the panel's tag ── */
 html.pal-brand:not(.dark) .lucide-heart.text-rose-500 {
   color: var(--aria-accent) !important;
+  fill: var(--aria-accent);
 }
 html.pal-brand:not(.dark) .border-rose-200:has(> .lucide-heart) {
   color: var(--aria-accent) !important;
