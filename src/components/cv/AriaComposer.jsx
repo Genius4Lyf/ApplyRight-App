@@ -112,9 +112,11 @@ const AriaComposer = ({
 
   // Resize before paint. A regular effect briefly displayed the temporary `auto`
   // height, which looked like a vertical jump during live transcription.
+  // It also runs when `expanded` flips: the padding changes then, so a long paste
+  // measured in the narrow layout would otherwise keep extra blank height.
   useLayoutEffect(() => {
     resizeTextarea();
-  }, [resizeTextarea]);
+  }, [resizeTextarea, expanded]);
 
   useEffect(
     () => () => {
