@@ -30,6 +30,7 @@ import TopProgressBar from './components/TopProgressBar';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { isDarkEligibleRoute } from './utils/theme';
 import { applyPaletteClass } from './utils/palette';
+import StudioDemo from './pages/StudioDemo';
 import { homePathFor, SEEKER_HOME } from './lib/home';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import AppUpdateGate from './components/AppUpdateGate';
@@ -361,6 +362,10 @@ const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       // ... existing routes ...
+      {
+        path: '/__studio-demo',
+        element: <StudioDemo />,
+      },
       {
         path: '/how-it-works',
         element: <ApplicationReview />,
