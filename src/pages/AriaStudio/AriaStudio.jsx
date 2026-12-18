@@ -29,6 +29,7 @@ import DeleteSessionModal from '../../components/ariaStudio/DeleteSessionModal';
 import StudioWelcomeGuide from '../../components/ariaStudio/StudioWelcomeGuide';
 import EditModeUnlockedGuide from '../../components/ariaStudio/EditModeUnlockedGuide';
 import TargetJobStrip from '../../components/ariaStudio/TargetJobStrip';
+import StudioBottomNav from '../../components/ariaStudio/StudioBottomNav';
 import { signalReady } from '../../utils/splash';
 
 const STUDIO_WELCOME_GUIDE_KEY = 'ariaStudio:welcome-guide-seen:v1';
@@ -79,6 +80,39 @@ const StudioDesk = () => {
 
   const layout = useStudioLayout();
   const { closePreview, setPanelOverlay, setPanelView } = layout;
+
+  // THE PHONE'S BOTTOM NAV (see StudioBottomNav). Once there is a CV to show, a phone
+  // gets Chat / Edit / Health / Studio along the bottom, and the panels open as pages of
+  // the screen instead of a sheet over it. Before a CV exists there is nothing to switch
+  // to, so the bar stays away and the chat has the whole screen.
+  const usePhoneNav = layout.isMobile && !!cvData?._id;
+  const [phoneTab, setPhoneTab] = useState('chat');
+  // The bar steps aside while the message box has focus (keyboard up). Tracked by focus
+  // rather than by viewport height, which iOS and Android report differently.
+  const [composing, setComposing] = useState(false);
+  const chatColRef = useRef(null);
+  // A new session, or a width that no longer has the bar, starts back on the chat.
+  useEffect(() => {
+    setPhoneTab('chat');
+  }, [sessionNonce, usePhoneNav]);
+  useEffect(() => {
+    if (!usePhoneNav) return undefined;
+    const isMessageBox = (el) =>
+      el instanceof HTMLTextAreaElement && !!chatColRef.current?.contains(el);
+    const onFocusIn = (e) => setComposing(isMessageBox(e.target));
+    const onFocusOut = (e) => {
+      // Moving straight from one box to another fires focusin on the next one, which
+      // sets this back; only a focus that leaves for nothing lets the bar return.
+      if (isMessageBox(e.target)) setComposing(false);
+    };
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+    };
+  }, [usePhoneNav]);
+  const phonePage = usePhoneNav && phoneTab !== 'chat' ? phoneTab : null;
   const [sessions, setSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
   // The session awaiting a delete confirm, and which action is in flight.
@@ -438,6 +472,12 @@ const StudioDesk = () => {
   // clicking the ACTIVE view toggles it closed (so the chat can own the room). Opening
   // the wide preview auto-collapses the rail — that rule lives in the hook's setPanelView.
   const selectView = (view) => {
+    // On a phone the panels are PAGES behind the bottom nav, not a sheet over the chat.
+    // Picking the page that is already showing goes back to the chat, like the nav does.
+    if (usePhoneNav) {
+      setPhoneTab((current) => (current === view ? 'chat' : view));
+      return;
+    }
     if (layout.panelUsesSheet) {
       layout.setPanelView(view);
       layout.setPanelOverlay(true);
@@ -456,6 +496,10 @@ const StudioDesk = () => {
   // top-bar control and wrong for a card that says "Edit it here": pressing that while
   // the panel happened to be open would close it, and the card would read as broken.
   const openPreviewPanel = () => {
+    if (usePhoneNav) {
+      setPhoneTab('preview');
+      return;
+    }
     layout.setPanelView('preview');
     if (layout.panelUsesSheet) layout.setPanelOverlay(true);
   };
@@ -566,7 +610,12 @@ const StudioDesk = () => {
   }, [unlockNudge]);
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950">
+    <div
+      className="fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950"
+      // The bottom nav takes over the home-indicator inset, so the composer above it
+      // drops its own (see .studio-composer-dock in index.css).
+      data-phone-nav={usePhoneNav && !composing ? 'on' : undefined}
+    >
       <main
         className="studio-main flex-1 min-h-0 w-full flex min-w-0"
         {...studioMainAttrs({
@@ -585,7 +634,14 @@ const StudioDesk = () => {
         {/* Conversation — full-bleed on a phone, so the chat owns the screen. On desktop
             it's a flex column whose grow ratio is negotiated with the preview via the
             main row's data-attrs (see .studio-col rules in index.css). */}
-        <div className="studio-col-chat relative min-w-0 min-h-0 flex flex-col bg-white dark:bg-slate-900">
+        {/* Hidden, never unmounted, while a phone page is showing: the conversation (and
+            anything streaming into it, or half-typed) has to be there on the way back. */}
+        <div
+          ref={chatColRef}
+          className={`studio-col-chat relative min-w-0 min-h-0 flex-col bg-white dark:bg-slate-900 ${
+            phonePage ? 'hidden' : 'flex'
+          }`}
+        >
           {/* `relative z-10` keeps the header above the transcript that scrolls beneath
               it. The old `studio-mobile-header` hook is gone with the blurred fade it
               existed to position. */}
@@ -691,7 +747,9 @@ const StudioDesk = () => {
                 gets the neutral active-state (matching the other header toggles); the
                 score pill stays to their right. */}
               <div className="relative shrink-0 flex items-center gap-1">
-                {canPreview && (
+                {/* On a phone with the bottom nav, Edit and Health live in the nav, so the
+                  header keeps only what the nav does not: the score and the posting. */}
+                {canPreview && !usePhoneNav && (
                   // THE SAME OBJECT AS THE JD PILL, because it does the same kind of thing:
                   // a bordered word that opens a panel. As a bare icon with a label that
                   // vanished below md, it read as chrome next to JD's pill — and on a phone,
@@ -741,25 +799,27 @@ const StudioDesk = () => {
                     </motion.button>
                   )}
                 </AnimatePresence>
-                <button
-                  type="button"
-                  onClick={() => selectView('insights')}
-                  aria-pressed={panelView === 'insights'}
-                  aria-label={t('ariaStudio.desk.insights')}
-                  title={t('ariaStudio.desk.sectionVerdicts')}
-                  className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
-                    panelView === 'insights'
-                      ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
-                      : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
-                  }`}
-                >
-                  {/* A HEART, in red. This opens CV health, and a checklist glyph said
+                {!usePhoneNav && (
+                  <button
+                    type="button"
+                    onClick={() => selectView('insights')}
+                    aria-pressed={panelView === 'insights'}
+                    aria-label={t('ariaStudio.desk.insights')}
+                    title={t('ariaStudio.desk.sectionVerdicts')}
+                    className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
+                      panelView === 'insights'
+                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                        : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {/* A HEART, in red. This opens CV health, and a checklist glyph said
                     "another list" — the same thing the requirement bar and the section
                     verdicts already say. Health has one universal symbol and this is it;
                     red because that is the colour health is read in, and because it
                     separates this control from JD's emerald and Edit's gold at a glance. */}
-                  <Heart className="w-5 h-5 text-rose-500 dark:text-rose-400" />
-                </button>
+                    <Heart className="w-5 h-5 text-rose-500 dark:text-rose-400" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -778,6 +838,24 @@ const StudioDesk = () => {
             jobKeywords={jobKeywords}
           />
         </div>
+
+        {/* A phone page from the bottom nav, in the chat's place. Each panel draws its own
+            header and close control; closing goes back to the chat. */}
+        {phonePage && (
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
+            {phonePage === 'preview' ? (
+              <StudioLivePreview onClose={() => setPhoneTab('chat')} isSheet />
+            ) : phonePage === 'target' && hasJobTarget ? (
+              <JobTargetPanel bare onClose={() => setPhoneTab('chat')} />
+            ) : (
+              <StudioArtifactPanel
+                bare
+                onClose={() => setPhoneTab('chat')}
+                onViewCv={() => setPhoneTab('preview')}
+              />
+            )}
+          </div>
+        )}
 
         {/* Right panel — inline only at the widest layout. The WIDE Live preview shares
             the room with the chat (studio-col); the NARROW insights keeps its fixed width. */}
@@ -816,6 +894,23 @@ const StudioDesk = () => {
           </button>
         )}
       </main>
+
+      <AnimatePresence initial={false}>
+        {usePhoneNav && !composing && (
+          <StudioBottomNav
+            key="studio-bottom-nav"
+            tab={phonePage || 'chat'}
+            onSelect={(tab) => setPhoneTab(tab)}
+            editorReady={editorReady}
+            onOpenStudio={async () => {
+              // Same destination as the finish card's "Open in CV Studio". Saved first,
+              // because leaving the page is the one moment an unsent chat could be lost.
+              await flushChats?.();
+              navigate(`/resume/${draftId}`);
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ── Mobile presentations ── */}
       <StudioOverlay
@@ -890,7 +985,8 @@ const StudioDesk = () => {
         open={showEditGuide && !showWelcomeGuide}
         onOpenPreview={() => {
           completeEditGuide();
-          layout.setPanelView('preview');
+          if (usePhoneNav) setPhoneTab('preview');
+          else layout.setPanelView('preview');
         }}
         onComplete={completeEditGuide}
       />

@@ -5635,7 +5635,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
       {!inPrepSession && (
         <div className={`relative shrink-0 ${coachOwnsInput || studioTransition ? 'hidden' : ''}`}>
           <AriaComposer
-            className="pb-[env(safe-area-inset-bottom)] relative z-20"
+            className="studio-composer-dock pb-[env(safe-area-inset-bottom)] relative z-20"
             inputRef={inputRef}
             value={input}
             onChange={setInput}

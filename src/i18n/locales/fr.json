@@ -5618,6 +5618,14 @@
     "answerExamples": {
       "fullAnswer": "Une réponse complète ressemble à",
       "sampleNote": "Un exemple, pas vos mots — dites ce qui s’est réellement passé."
+    },
+    "bottomNav": {
+      "label": "Pages du Studio",
+      "chat": "Discussion",
+      "edit": "Modifier",
+      "health": "Santé",
+      "studio": "Studio CV",
+      "studioAria": "Ouvrir ce CV dans le Studio CV"
     }
   },
   "seo": {

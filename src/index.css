@@ -1123,6 +1123,12 @@
   flex-grow: 1;
 }
 
+/* With the phone's bottom nav showing, the nav sits on the home indicator, so the composer
+   above it would otherwise keep a second, empty safe-area gap. */
+[data-phone-nav='on'] .studio-composer-dock {
+  padding-bottom: 0;
+}
+
 /* The Studio header floats over the transcript, and this band fades the lines that scroll
    up under it. It is a plain colour gradient on purpose, with no backdrop blur: the blurred
    version removed in Aug 2026 smeared text. Solid for the first ~45% (behind the pills),

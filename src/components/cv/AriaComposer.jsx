@@ -13,7 +13,7 @@ import { pressable } from '../../lib/ariaMotion';
 // SectionCoach's portaled dock). It used to be five near-identical copies; a change to
 // the input meant five edits, so it lives here now.
 //
-// Shape: ONE row inside a FULL pill — textarea · model chip · send — mirroring the
+// Shape: ONE row inside a rounded rectangle — textarea · model chip · send — mirroring the
 // reference chat's input bar (soft shadow instead of a hard border, generous height,
 // the model chip trailing on the right rather than leading on the left). A second
 // footer row would double the resting height (~86px vs ~48px), which is real estate a
@@ -183,9 +183,11 @@ const AriaComposer = ({
           stretch edge to edge with the column (matches the reference chat). */}
       <div className="w-full max-w-4xl mx-auto px-3 sm:px-0">
         <div
-          className={`relative border bg-white dark:bg-slate-900 shadow-md shadow-slate-900/10 dark:shadow-black/30 p-1.5 transition-[border-color,box-shadow] ${
-            expanded ? 'rounded-[26px]' : 'rounded-full'
-          } ${
+          // A ROUNDED RECTANGLE AT REST, not a capsule. It used to be a full pill that
+          // switched to a rounded box once the text wrapped, so the shape jumped mid-word.
+          // Now it is one shape throughout: it grows with the message (see resizeTextarea),
+          // stops at 240px, and scrolls inside after that.
+          className={`relative rounded-[24px] border bg-white dark:bg-slate-900 shadow-md shadow-slate-900/10 dark:shadow-black/30 p-1.5 transition-[border-color,box-shadow] ${
             listening
               ? 'border-rose-300/80 dark:border-rose-400/40'
               : 'border-slate-200/70 dark:border-slate-700/80'
