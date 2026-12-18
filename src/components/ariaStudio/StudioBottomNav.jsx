@@ -1,36 +1,37 @@
 import React from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from 'framer-motion';
-import { MessageCircle, FilePen, Heart, LayoutTemplate } from 'lucide-react';
+import { MessageCircle, FilePen, LayoutTemplate } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 // THE PHONE'S PAGE SWITCHER — a floating pill at the bottom of Aria Studio.
 //
-// On a phone there is no room for the working panels beside the chat, so they used to
-// open as a full-width sheet from header buttons. Edit was one of four small icons in the
-// top-right capsule, and the only sign it had something new was a dot on that icon. Here
-// the panels become PAGES of the same screen, one tap apart, the way the chat app this
+// On a phone there is no room for the working panels beside the chat, so the pages that
+// are worked IN become pages of the same screen, one tap apart, the way the chat app this
 // was modelled on puts Chat / Tasks / Make along the bottom:
 //
 //   Chat    the conversation (always there)
 //   Edit    the live preview, where every line is editable
-//   Health  CV health, the section verdicts
-//   Studio  leaves for the CV Studio (real pages, templates); an action, not a page
+//   Studio  the CV Studio (real pages, templates, download), opened IN PLACE: the app
+//           stays where it is and only the page behind the bar changes
+//
+// CV health is NOT a tab. It is something you glance at, so it stays where it was: the
+// heart at the top right of the chat header.
 //
 // The chat stays MOUNTED while another page is showing (the page hides it rather than
 // unmounting it), so an answer that is streaming in, or a half-typed message, survives a
 // trip to Edit and back.
 //
-// The bar hides while the message box has focus: with the keyboard up, the bar would sit
-// between the box and the keys and push the conversation off the screen. That decision is
-// the page's (it owns the focus listener); this component only animates in and out.
+// The bar hides while the phone's keyboard is up for the message box, and comes back as
+// soon as the keyboard goes down. That decision is the page's (see usePhoneKeyboard); this
+// component only animates in and out.
 const TABS = [
   { id: 'chat', Icon: MessageCircle, labelKey: 'ariaStudio.bottomNav.chat' },
   { id: 'preview', Icon: FilePen, labelKey: 'ariaStudio.bottomNav.edit' },
-  { id: 'insights', Icon: Heart, labelKey: 'ariaStudio.bottomNav.health' },
+  { id: 'studio', Icon: LayoutTemplate, labelKey: 'ariaStudio.bottomNav.studio' },
 ];
 
-const StudioBottomNav = ({ tab, onSelect, editorReady = false, onOpenStudio }) => {
+const StudioBottomNav = ({ tab, onSelect, editorReady = false }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
 
@@ -66,11 +67,7 @@ const StudioBottomNav = ({ tab, onSelect, editorReady = false, onOpenStudio }) =
               <span className="relative inline-flex">
                 <Icon
                   className={`h-5 w-5 ${
-                    id === 'insights'
-                      ? 'text-rose-500 dark:text-rose-400'
-                      : id === 'preview'
-                        ? 'text-[#9A6608] dark:text-[#DFA83C]'
-                        : ''
+                    id === 'preview' ? 'text-[#9A6608] dark:text-[#DFA83C]' : ''
                   }`}
                   fill={active && id === 'chat' ? 'currentColor' : 'none'}
                 />
@@ -87,17 +84,6 @@ const StudioBottomNav = ({ tab, onSelect, editorReady = false, onOpenStudio }) =
             </button>
           );
         })}
-        {onOpenStudio && (
-          <button
-            type="button"
-            onClick={onOpenStudio}
-            aria-label={t('ariaStudio.bottomNav.studioAria')}
-            className={item(false)}
-          >
-            <LayoutTemplate className="h-5 w-5" />
-            {t('ariaStudio.bottomNav.studio')}
-          </button>
-        )}
       </div>
     </motion.nav>
   );

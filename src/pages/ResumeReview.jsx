@@ -138,9 +138,18 @@ const SIDEBAR_WARNING_SETTLE_MS = 350;
 // template preview can render the same band. It only existed here, which is why a
 // sidebar template looked right in CV Studio and stopped halfway down the page there.
 
-const ResumeReview = () => {
+// EMBEDDED: the same Studio, drawn inside Aria Studio on a phone (the bottom nav's Studio
+// tab) instead of on its own route. The document comes from `draftId` rather than the URL,
+// and everything that belongs to the PAGE rather than the document is left to the host:
+// the workspace sidebar and its toggle, the full-screen loader, the app navbar. Edit with
+// Aria goes to the host's Edit page (`onEditHere`) instead of reloading Aria Studio.
+// The host also gives it a box to live in: the root scrolls itself, because the host's
+// screen does not, and the host makes that box the containing block for this page's
+// `position: fixed` bars so they sit above its bottom nav rather than under it.
+const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere } = {}) => {
   const { t } = useTranslation();
-  const { id } = useParams();
+  const { id: routeId } = useParams();
+  const id = embedded ? embeddedId : routeId;
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -180,7 +189,8 @@ const ResumeReview = () => {
   const screenshotObscured = useScreenshotGuard();
   // Keep the loader visible long enough for users to read a tip even when the
   // underlying task finishes faster than the rotation interval.
-  const showLoader = useMinVisible(loading, 4000);
+  // Embedded, it is a tab: a 4-second floor on every switch would make the tab feel broken.
+  const showLoader = useMinVisible(loading, embedded ? 0 : 4000);
 
   // Fullscreen-style focus mode: hides Navbar + page header + action bar so
   // the CV gets the whole viewport.
@@ -1069,7 +1079,8 @@ const ResumeReview = () => {
   // localStorage beside the template id, the same way and cleared in the same place.
   const autoDownloadFiredRef = useRef(false);
   useEffect(() => {
-    if (autoDownloadFiredRef.current) return;
+    // Checkout returns to the Studio's own page, never to the copy inside Aria Studio.
+    if (embedded || autoDownloadFiredRef.current) return;
     if (searchParams.get('paid') !== '1') return;
     if (loading || showLoader || !application || !userProfile) return;
 
@@ -1103,7 +1114,7 @@ const ResumeReview = () => {
       /* non-fatal */
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, showLoader, application, userProfile, activeTab, searchParams]);
+  }, [embedded, loading, showLoader, application, userProfile, activeTab, searchParams]);
 
   // The CV's DOCUMENT language. null/absent (every CV predating this feature)
   // means English, so existing CVs render exactly as they always did.
@@ -1119,6 +1130,13 @@ const ResumeReview = () => {
   );
 
   // MERGE PROFILE DATA: Prioritize draft personal info (CV Builder) over user profile
+
+  if (showLoader && embedded)
+    return (
+      <div className="flex h-full items-center justify-center bg-slate-100 dark:bg-slate-950">
+        <AriaLoader size={40} label="Loading your CV..." />
+      </div>
+    );
 
   if (showLoader)
     return (
@@ -1136,7 +1154,9 @@ const ResumeReview = () => {
 
   if (error)
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center p-4">
+      <div
+        className={`${embedded ? 'h-full' : 'min-h-screen'} bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center p-4`}
+      >
         <div className="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-lg max-w-md w-full text-center">
           <div className="w-16 h-16 bg-red-100 dark:bg-red-500/15 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600 dark:text-red-300">
             <LayoutTemplate size={32} />
@@ -1227,7 +1247,9 @@ const ResumeReview = () => {
   // and otherwise the draft the application was cut from. `openDraft` resumes that exact
   // session with its transcript rather than starting a new one; see AriaStudio.jsx.
   const openEditWithAria = () =>
-    navigate('/aria-studio', { state: { openDraft: application?.rawDraft?._id || builderId } });
+    embedded && onEditHere
+      ? onEditHere()
+      : navigate('/aria-studio', { state: { openDraft: application?.rawDraft?._id || builderId } });
 
   // Unchanged behaviour, just named: a draft resumes at the finalize step, an application
   // goes through the extraction handleEdit already owned.
@@ -1237,8 +1259,10 @@ const ResumeReview = () => {
 
   if (isDraftMode && application && !application.isDraftComplete) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col relative">
-        <Navbar />
+      <div
+        className={`${embedded ? 'h-full overflow-y-auto' : 'min-h-screen'} bg-slate-50 dark:bg-slate-950 flex flex-col relative`}
+      >
+        {!embedded && <Navbar />}
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-md w-full p-8 text-center animate-in fade-in zoom-in-95 duration-300">
             {/* Locked Badge */}
@@ -1308,7 +1332,11 @@ const ResumeReview = () => {
   }
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-slate-100 dark:bg-slate-900 flex flex-col relative">
+    <div
+      className={`${
+        embedded ? 'h-full overflow-y-auto' : 'min-h-screen lg:h-screen lg:overflow-hidden'
+      } bg-slate-100 dark:bg-slate-900 flex flex-col relative`}
+    >
       <DownloadPaywallModal
         open={showDownloadPaywall}
         onClose={() => setShowDownloadPaywall(false)}
@@ -1316,6 +1344,7 @@ const ResumeReview = () => {
         // Read at render, which is safe: the ref is set before the setState that opens
         // the modal, so the render that mounts it already carries the right format.
         format={pendingFormatRef.current}
+        returnPath={embedded ? `/resume/${id}` : undefined}
       />
 
       <SummaryTrim
@@ -1619,7 +1648,7 @@ const ResumeReview = () => {
         Portaled to the body, so where it sits in this tree doesn't matter — but it is
         deliberately outside the immersive guard: dismissing fullscreen is not the same
         gesture as closing the sidebar, and one shouldn't strand the other. */}
-      {sidebar}
+      {!embedded && sidebar}
 
       {/* Page header — gives job context, back button, and tab toggle. */}
       {!immersive && (
@@ -1628,7 +1657,7 @@ const ResumeReview = () => {
               centred title, and this is the least invasive way to pin one control left
               without disturbing either. */}
           {/* openCvList, not openSidebar: opening one sheet closes the other. */}
-          <SidebarToggle onClick={openCvList} className="mr-auto -ml-1" />
+          {!embedded && <SidebarToggle onClick={openCvList} className="mr-auto -ml-1" />}
 
           {/* CENTER: the page-length coach (a draft) or the job title beside it (an
               application). A DRAFT SHOWS NO NAME HERE: you arrived by picking this CV out

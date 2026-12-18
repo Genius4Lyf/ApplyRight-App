@@ -45,7 +45,9 @@ import { homePathFor } from '../../lib/home';
 // `surface` says which room this rail is standing in: 'studio' shows Aria call minutes,
 // anything else shows interview minutes. Defaulted rather than required so no existing
 // mount changes behaviour by accident.
-const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep' }) => {
+// `hideCvStudio`: Aria Studio on a phone, where the bottom nav's Studio tab is the way
+// into the CV Studio. Two doors to one room, one of them in a drawer, is the clutter.
+const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', hideCvStudio = false }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -119,7 +121,7 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep' }) => {
             {t('nav.ariaStudio')}
           </button>
         )}
-        {!inCvStudio && (
+        {!inCvStudio && !hideCvStudio && (
           <button type="button" onClick={() => navigate('/cv-studio')} className={rowClass}>
             <LayoutTemplate className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
             {t('workspace.cvStudio.title')}
