@@ -64,21 +64,17 @@ describe('StudioSidebarNav — which doors a surface offers', () => {
     });
   });
 
-  it('offers CV Studio everywhere except inside it', () => {
-    // It was once held out on the grounds that the dashboard carried it. It doesn't —
-    // there is no dashboard — and /cv-studio had exactly one inbound link in the whole
-    // app, on the page that was deleted. This nav is the only index there is now.
-    mountAt('/aria-studio');
-    expect(row('CV Studio')).toBeTruthy();
-    cleanup();
-
-    // /cv-studio is the list frame and /resume/:id is the studio itself: ONE workspace at
-    // two addresses, so the row hides at both.
-    ['/cv-studio', '/resume/abc'].forEach((path) => {
-      mountAt(path);
-      expect(row('CV Studio')).toBeNull();
-      cleanup();
-    });
+  it('offers no CV Studio row on any surface', () => {
+    // GENIUS asked for the CV Studio link to go from every sidebar (Dec 2026). On a
+    // phone the bottom nav's Studio tab is the way in; elsewhere it is a finished CV's
+    // own "Open in CV Studio" button.
+    ['/aria-studio', '/cv-builder/abc/history', '/cv-studio', '/resume/abc', '/credits'].forEach(
+      (path) => {
+        mountAt(path);
+        expect(row('CV Studio')).toBeNull();
+        cleanup();
+      }
+    );
   });
 
   it('offers no My CVs row on any surface', () => {
@@ -105,7 +101,6 @@ describe('StudioSidebarNav — which doors a surface offers', () => {
     ['/credits'].forEach((path) => {
       mountAt(path);
       expect(row('Aria Studio')).toBeTruthy();
-      expect(row('CV Studio')).toBeTruthy();
       cleanup();
     });
   });
