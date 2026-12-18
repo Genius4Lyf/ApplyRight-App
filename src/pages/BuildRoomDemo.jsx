@@ -9,7 +9,7 @@ import AriaCard from '../components/ariaStudio/AriaCard';
 // spending ARIA credits.
 const ROLE = {
   _sortId: 'demo-1',
-  entryType: 'employment',
+  entryType: 'job',
   title: 'Accounting Intern',
   company: 'SLB',
   startDate: 'March 2022',
