@@ -42,7 +42,6 @@ vi.mock('../../services/cv.service', () => ({
     analyzeFit: vi.fn(),
     getApplication: vi.fn(),
     generateCoverLetter: vi.fn(),
-    generateInterviewPrep: vi.fn(),
   },
 }));
 

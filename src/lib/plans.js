@@ -25,7 +25,6 @@ export const FREE_TIER = {
   period: 'forever',
   periodKey: 'billing.common.periods.forever',
   featureKeys: [
-    'billing.plans.free.features.0',
     'billing.plans.free.features.1',
     'billing.plans.free.features.2',
     'billing.plans.free.features.3',

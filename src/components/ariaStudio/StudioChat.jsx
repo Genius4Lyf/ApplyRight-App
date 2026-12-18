@@ -49,7 +49,6 @@ import { useAriaStudio } from '../../context/AriaStudioContext';
 import { toast } from 'sonner';
 import api from '../../services/api';
 import CVService from '../../services/cv.service';
-import { getPrepId, mergeInterviewPrepResponse } from '../../utils/interviewPrep';
 import { decodeEntities } from '../../lib/decodeEntities';
 import AriaComposer from '../cv/AriaComposer';
 import AriaOrbit from '../cv/AriaOrbit';
@@ -412,7 +411,6 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
   const [restoringPrep, setRestoringPrep] = useState(() => !!restoreTarget.id);
   const [prepApp, setPrepApp] = useState(null);
   const [generatingCoverLetter, setGeneratingCoverLetter] = useState(false);
-  const [generatingPrep, setGeneratingPrep] = useState(false);
   const [coverLetterFreeRemaining, setCoverLetterFreeRemaining] = useState(0);
   // ─── Auto re-score plumbing (the silent path) ───
   //
@@ -1478,41 +1476,9 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
     }
   };
 
-  // 3. Interview prep. The prep dashboard is a destination in its own right, so this one
-  //    generates here and opens there.
-  const prepInterviewPrep = async () => {
-    const id = prepApp?.applicationId;
-    if (!id || generatingPrep) return;
-    setGeneratingPrep(true);
-    try {
-      const data = await CVService.generateInterviewPrep(id);
-      const merged = mergeInterviewPrepResponse(prepApp, data);
-      setPrepApp(merged);
-      if (typeof data.remainingCredits === 'number') {
-        window.dispatchEvent(new CustomEvent('credit_updated', { detail: data.remainingCredits }));
-      }
-      const prepId = getPrepId(merged);
-      if (prepId) onNavigate?.(`/interview-prep/${prepId}`);
-    } catch (err) {
-      const code = err?.response?.data?.code;
-      toast.error(
-        code === 'INSUFFICIENT_CREDITS'
-          ? t('ariaStudio.chat.prep.insufficientCredits')
-          : t('dashboard.toasts.interviewPrepFailed')
-      );
-    } finally {
-      setGeneratingPrep(false);
-    }
-  };
-
   const viewCoverLetter = () => {
     const id = prepApp?.applicationId;
     if (id) onNavigate?.(`/resume/${id}?tab=cover-letter`);
-  };
-
-  const viewInterviewPrep = () => {
-    const prepId = getPrepId(prepApp);
-    if (prepId) onNavigate?.(`/interview-prep/${prepId}`);
   };
 
   // Putting an analysis back on screen — see `restoreTarget` above for which one and why.
@@ -4885,10 +4851,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
                   company={latestPrepResult?.company || ''}
                   onCoverLetter={prepCoverLetter}
                   onViewCoverLetter={viewCoverLetter}
-                  onInterviewPrep={prepInterviewPrep}
-                  onViewInterviewPrep={viewInterviewPrep}
                   generatingCoverLetter={generatingCoverLetter}
-                  generatingPrep={generatingPrep}
                   coverLetterFreeRemaining={coverLetterFreeRemaining}
                   genModelId={genModelId}
                   onGenModel={setGenModelId}

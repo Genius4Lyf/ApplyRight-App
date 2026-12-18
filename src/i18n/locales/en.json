@@ -174,7 +174,6 @@
     "earnings": "Earnings",
     "myCvs": "My CVs",
     "myApplications": "My Applications",
-    "interviewPrep": "Interview Prep",
     "pricing": "Pricing",
     "account": {
       "defaultUser": "User",
@@ -619,7 +618,7 @@
     "giveFeedback": "Give Feedback",
     "builtFor": "Built for job seekers everywhere.",
     "disclaimerLabel": "Disclaimer:",
-    "disclaimerBody": "ApplyRight is an interview preparation tool. All mock sessions, voice conversations, and generated questions are designed solely for practice and confidence-building purposes. The questions simulated in our application are illustrative and do not guarantee the actual questions that will be encountered in your live hiring process."
+    "disclaimerBody": "ApplyRight is a CV and job application tool. Fit scores, suggestions and generated content are guidance to help you apply with confidence. They do not guarantee an interview or a job offer."
   },
   "onboarding": {
     "step1": {
@@ -889,7 +888,6 @@
         "label": "Free",
         "tagline": "Build, share and prep — free forever.",
         "features": {
-          "0": "Interview prep: practice questions, STAR stories and readiness tracking",
           "1": "ARIA Studio — build a CV in a conversation, with or without a job in mind",
           "2": "Ask ARIA in the CV Builder — build it with her, section by section",
           "3": "Live CV Health & Role Match — free, always",
@@ -986,7 +984,7 @@
       "payg": {
         "features": {
           "0": "Credits never expire",
-          "1": "Use them for CV writing, cover letters, premium templates and interview prep"
+          "1": "Use them for CV writing, cover letters and premium templates"
         }
       },
       "cvDownload": {
@@ -1094,7 +1092,7 @@
     "pricing": {
       "eyebrow": "Pricing · one-time · no auto-renewal",
       "headingSeeker": "Pay only for what you use",
-      "subcopySeeker": "No subscription. Buy <strong>AI credits</strong> when you need them for your CV, cover letters and interview prep, and pay per CV download.",
+      "subcopySeeker": "No subscription. Buy <strong>AI credits</strong> when you need them for your CV and cover letters, and pay per CV download.",
       "forJobSeekers": "For job seekers",
       "forCvAgents": "For CV agents",
       "getStarted": "Get started",
@@ -4241,16 +4239,9 @@
       "indexTitle": "Your finished CVs",
       "indexBlurb": "Pick one from the sidebar to design and download it."
     },
-    "prep": {
-      "title": "Interview prep",
-      "indexTitle": "Your interviews",
-      "indexBlurb": "Pick one from the sidebar to carry on, or analyse a job to start a new one.",
-      "listLabel": "Applications",
-      "empty": "No interview prep yet. Run a job analysis in Aria Studio and it'll appear here."
-    },
     "interview": {
-      "label": "Prepare me for an interview",
-      "short": "Prep me"
+      "label": "Check my CV against a job",
+      "short": "Check a job"
     }
   },
   "ariaStudio": {
@@ -4668,7 +4659,7 @@
       "deleteEntirely": "Delete CV entirely",
       "deleteOnly": "Delete",
       "deleteThisAnalysis": "Delete this analysis?",
-      "applicationBody": "This removes the analysis for <b>{{name}}</b>, along with any cover letter and interview prep saved with it. Running it again costs credits."
+      "applicationBody": "This removes the analysis for <b>{{name}}</b>, along with any cover letter saved with it. Running it again costs credits."
     },
     "entryPicker": {
       "whichOne": "Which one should we sharpen?",
@@ -4749,8 +4740,8 @@
       "buildStepThree": "Review a polished CV live",
       "buildCta": "Start creating my CV",
       "buildNote": "Complete your CV, edit, and return whenever you need.",
-      "prepTitle": "Prepare me for an interview",
-      "prepBody": "Check a CV you already have against a job, and get what you need to apply."
+      "prepTitle": "Check my CV against a job",
+      "prepBody": "See how a CV you already have fits a job, and get a cover letter to apply."
     },
     "roleBrief": {
       "ariasRead": "ARIA's read",
@@ -4876,7 +4867,7 @@
       "removeOrDeleteCv": "Remove or delete this CV",
       "deleteTailoring": "Delete this tailoring",
       "deleteAria": "Delete {{heading}}",
-      "newPrep": "Prepare for an interview",
+      "newPrep": "Check a CV against a job",
       "newPrepShort": "Interview",
       "cvTag": "CV",
       "applicationTag": "Analysis",
@@ -5608,10 +5599,7 @@
       "whatNextBodyCompany": "Two things worth doing about {{jobTitle}} at {{company}}.",
       "coverLetterTitle": "Cover letter",
       "coverLetterBody": "Written from your CV and this job description.",
-      "interviewPrepTitle": "Interview prep",
-      "interviewPrepBody": "The questions this role is likely to ask, and how to answer them.",
       "viewAndDownload": "View & download",
-      "view": "View",
       "analyzeCta": "Analyze · {{cost}} cr",
       "analyzing": {
         "readingCv": "Reading your CV…",

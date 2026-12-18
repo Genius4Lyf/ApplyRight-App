@@ -5,7 +5,7 @@ import WorkspaceShell from '../components/workspace/WorkspaceShell';
 import SidebarToggle from '../components/workspace/SidebarToggle';
 
 // The CV Studio with no CV open — the address the studio needs in order to be LINKABLE,
-// and the third of the same shape as /cv-builder and /interview-prep.
+// and the counterpart of /cv-builder.
 //
 // The studio itself is /resume/:id: it is a document surface, so until now it had no
 // address that did not already name a document. That is why nothing on the dashboard

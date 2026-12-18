@@ -4,7 +4,6 @@ import {
   useLocation,
   useOutlet,
   Navigate,
-  useParams,
 } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { cloneElement, Suspense, useEffect } from 'react';
@@ -324,28 +323,6 @@ const Onboarding = lazyWithRetry(() => import('./pages/Onboarding'), 'Onboarding
 const ForgotPassword = lazyWithRetry(() => import('./pages/ForgotPassword'), 'ForgotPassword');
 const JobSearch = lazyWithRetry(() => import('./pages/JobSearch'), 'JobSearch');
 
-// Live interview — the heaviest surfaces in the app, and reached from a prep page.
-const InterviewPrepDetail = lazyWithRetry(
-  () => import('./pages/InterviewPrepDetail'),
-  'InterviewPrepDetail'
-);
-const InterviewPracticePage = lazyWithRetry(
-  () => import('./pages/InterviewPracticePage'),
-  'InterviewPracticePage'
-);
-const PreCallBrief = lazyWithRetry(() => import('./pages/PreCallBrief'), 'PreCallBrief');
-// The live voice mock interview (/interview-prep/:id/mock) was removed on 2026-12-17.
-// Its address is kept as a redirect to the question-by-question practice runner: it is
-// in bookmarks and in the back stack of the installed Android app.
-const MockInterviewRedirect = () => {
-  const { applicationId } = useParams();
-  return <Navigate to={`/interview-prep/${applicationId}/practice`} replace />;
-};
-const InterviewPrepIndex = lazyWithRetry(
-  () => import('./pages/InterviewPrepIndex'),
-  'InterviewPrepIndex'
-);
-
 // The CV workspaces. Big, and entered from the dashboard — never before it.
 const ResumeReview = lazyWithRetry(() => import('./pages/ResumeReview'), 'ResumeReview');
 const AriaStudio = lazyWithRetry(() => import('./pages/AriaStudio/AriaStudio'), 'AriaStudio');
@@ -595,63 +572,14 @@ const router = createBrowserRouter([
         path: '/interview/start',
         element: <Navigate to="/aria-studio" state={{ start: 'prep' }} replace />,
       },
-      // Interview prep with nothing open — the counterpart of /cv-builder, and the
-      // address the prep sidebar's nav row points at. It briefly redirected to Aria
-      // Studio, which was fine while nothing linked here and wrong the moment something
-      // did: a row that returns you to the page you are on reads as broken.
-      {
-        path: '/interview-prep',
-        element: (
-          <MaintenanceGuard>
-            <ProtectedRoute>
-              <InterviewPrepIndex />
-            </ProtectedRoute>
-          </MaintenanceGuard>
-        ),
-      },
-      {
-        path: '/interview-prep/:applicationId',
-        element: (
-          <MaintenanceGuard>
-            <ProtectedRoute>
-              <InterviewPrepDetail />
-            </ProtectedRoute>
-          </MaintenanceGuard>
-        ),
-      },
-      {
-        path: '/interview-prep/:applicationId/practice',
-        element: (
-          <MaintenanceGuard>
-            <ProtectedRoute>
-              <InterviewPracticePage />
-            </ProtectedRoute>
-          </MaintenanceGuard>
-        ),
-      },
-      {
-        path: '/interview-prep/:applicationId/brief',
-        element: (
-          <MaintenanceGuard>
-            <ProtectedRoute>
-              <PreCallBrief />
-            </ProtectedRoute>
-          </MaintenanceGuard>
-        ),
-      },
-      {
-        path: '/interview-prep/:applicationId/mock',
-        element: (
-          <MaintenanceGuard>
-            <ProtectedRoute>
-              <MockInterviewRedirect />
-            </ProtectedRoute>
-          </MaintenanceGuard>
-        ),
-      },
+      // The interview prep area (list, prep pages, practice, pre-call brief) was removed
+      // on 2026-12-18. Old addresses live in bookmarks and the installed app's back
+      // stack, so they land in Aria Studio rather than on a blank page.
+      { path: '/interview-prep', element: <Navigate to="/aria-studio" replace /> },
+      { path: '/interview-prep/*', element: <Navigate to="/aria-studio" replace /> },
       // The studio with no document open. /resume/:id is the studio ITSELF, which means
       // it had no address that did not already name a CV — so nothing could link to it.
-      // Same shape as /cv-builder and /interview-prep.
+      // Same shape as /cv-builder.
       {
         path: '/cv-studio',
         element: (

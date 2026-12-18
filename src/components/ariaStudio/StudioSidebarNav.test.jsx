@@ -48,19 +48,20 @@ describe('StudioSidebarNav — which doors a surface offers', () => {
   it('offers no Aria Studio row inside Aria Studio', () => {
     mountAt('/aria-studio');
     expect(row('Aria Studio')).toBeNull();
-    expect(row('Interview Prep')).toBeTruthy();
   });
 
-  it('offers no Interview Prep row inside interview prep', () => {
-    mountAt('/interview-prep/app-1');
-    expect(row('Interview Prep')).toBeNull();
-    expect(row('Aria Studio')).toBeTruthy();
-  });
-
-  it('offers both studios from the CV workspace', () => {
+  it('offers Aria Studio from the CV workspace', () => {
     mountAt('/cv-builder/abc/history');
     expect(row('Aria Studio')).toBeTruthy();
-    expect(row('Interview Prep')).toBeTruthy();
+  });
+
+  it('offers no Interview Prep row on any surface', () => {
+    // The interview prep area was removed on 2026-12-18, so its row went with it.
+    ['/aria-studio', '/cv-builder/abc/history', '/cv-studio', '/credits'].forEach((path) => {
+      mountAt(path);
+      expect(row('Interview Prep')).toBeNull();
+      cleanup();
+    });
   });
 
   it('offers CV Studio everywhere except inside it', () => {
@@ -89,7 +90,6 @@ describe('StudioSidebarNav — which doors a surface offers', () => {
       '/cv-builder/abc/history',
       '/cv-studio',
       '/resume/abc',
-      '/interview-prep/app-1',
       '/credits',
       '/profile',
       '/upgrade',
@@ -100,9 +100,9 @@ describe('StudioSidebarNav — which doors a surface offers', () => {
     });
   });
 
-  it('still offers the other doors from interview prep and the account pages', () => {
+  it('still offers the other doors from the account pages', () => {
     // Removing a row, not thinning the nav down to the wallet.
-    ['/interview-prep/app-1', '/credits'].forEach((path) => {
+    ['/credits'].forEach((path) => {
       mountAt(path);
       expect(row('Aria Studio')).toBeTruthy();
       expect(row('CV Studio')).toBeTruthy();
@@ -170,9 +170,8 @@ describe('StudioSidebarNav — the wallet at empty', () => {
   });
 });
 
-// Aria call minutes are spent in the Studio, so only the Studio rail shows them. The live
-// voice interview was removed on 2026-12-17, so Interview Prep (and any mount that names no
-// surface) shows no minutes at all — only credits.
+// Aria call minutes are spent in the Studio, so only the Studio rail shows them. Every
+// other surface (and any mount that names no surface) shows no minutes at all — only credits.
 describe('StudioSidebarNav — minutes only where they can be spent', () => {
   const mountSurface = (surface) => {
     localStorage.setItem('token', 't');
@@ -200,8 +199,8 @@ describe('StudioSidebarNav — minutes only where they can be spent', () => {
     expect(screen.queryByText(/20 min/i)).toBeNull();
   });
 
-  it('shows no interview minutes in Interview Prep', () => {
-    mountSurface('prep');
+  it('shows no interview minutes outside the Studio', () => {
+    mountSurface('builder');
     expect(screen.queryByText(/interview minutes/i)).toBeNull();
     expect(screen.queryByText(/20 min/i)).toBeNull();
     expect(screen.queryByRole('button', { name: /get minutes/i })).toBeNull();

@@ -1,6 +1,5 @@
 import { formatRelative } from './relativeDate';
 import { getCompletionStatus, cvBand } from './cvCompleteness';
-import { computeReadiness } from '../utils/interviewPrep';
 
 // Two different records — a CV draft and a job application — flattened into the ONE row
 // shape the workspace sidebar draws.
@@ -32,36 +31,5 @@ export const toCvRow = (draft, t) => {
     // are edited in that same form). See CvOriginIcon for why every list shows it, not
     // just the one list that holds both.
     origin: draft?.studioKind ? 'aria' : 'builder',
-  };
-};
-
-// Readiness → the editorial band vocabulary. Unprepped items read as neutral slate
-// rather than alarming red: nothing has gone WRONG, there is simply nothing scored yet.
-const readinessBand = (score, total) => {
-  if (!total) return 'neutral';
-  if (score >= 70) return 'ok';
-  if (score >= 40) return 'warn';
-  return 'bad';
-};
-
-/** One application (with its interview prep) → a sidebar row. */
-export const toPrepRow = (app, t) => {
-  const job = app?.jobId || {};
-  const { score, total } = computeReadiness(app);
-  // Practised beats saved beats updated — the most recent thing you actually did to it.
-  const dateRef =
-    app?.interviewPrep?.lastInterviewSession?.completedAt ||
-    app?.interviewPrep?.savedAt ||
-    app?.updatedAt;
-  return {
-    id: app?._id,
-    heading: job.title || app?.jobTitle || t('ariaStudio.deleteSession.untitledSession'),
-    meta: [job.company || app?.jobCompany, dateRef ? formatRelative(new Date(dateRef)) : '']
-      .filter(Boolean)
-      .join(' · '),
-    // No rated questions yet means no readiness to report — a bare "0%" would read as a
-    // bad score rather than an absent one.
-    value: total ? `${score}%` : '',
-    band: readinessBand(score, total),
   };
 };
