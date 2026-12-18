@@ -4152,7 +4152,7 @@ const StudioChat = ({
         </AnimatePresence>
         <div
           ref={chatRef}
-          className="absolute inset-0 chat-scroll flex flex-col gap-5 pt-16 pb-12 sm:pb-14"
+          className="absolute inset-0 chat-scroll flex flex-col gap-5 pt-28 pb-12 sm:pb-14"
         >
           {/* The role being built — pinned to the top of the SCROLL AREA, so it holds
               position as the conversation grows beneath it. Rendered from the draft

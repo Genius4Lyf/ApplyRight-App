@@ -13,7 +13,7 @@ import SessionRail from './SessionRail';
 
 // The rail's nav + profile blocks fetch a wallet and read the router; neither is what
 // this suite is about.
-vi.mock('./StudioSidebarNav', () => ({ default: () => null }));
+vi.mock('./StudioSidebarNav', () => ({ default: () => null, SidebarWallet: () => null }));
 vi.mock('./StudioSidebarProfile', () => ({ default: () => null }));
 
 const BUILD = { _id: 'd1', kind: 'build', title: 'Untitled CV', updatedAt: '2026-08-20' };
@@ -91,34 +91,17 @@ describe('SessionRail — an analysis row', () => {
 });
 
 describe('SessionRail — the ways to start', () => {
-  it('offers both build paths behind New CV, and Interview beside it', () => {
+  it('starts a new CV with Aria in one tap, with no builder menu and no Check a job', () => {
     const onNewCv = vi.fn();
-    const onNewBuilderCv = vi.fn();
-    const onNewPrep = vi.fn();
-    mount({ onNewCv, onNewBuilderCv, onNewPrep });
-
-    // The trigger is named by its aria-label, not its visible text: "New CV" is ALSO the
-    // tag on a build row, and a loose match would find that row instead.
-    fireEvent.click(screen.getByRole('button', { name: /start a new cv/i }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /build with aria/i }));
-    expect(onNewCv).toHaveBeenCalled();
-    expect(onNewBuilderCv).not.toHaveBeenCalled();
+    mount({ onNewCv });
 
     fireEvent.click(screen.getByRole('button', { name: /start a new cv/i }));
-    // "Build with CV BUILDER". It read "Build with CV Studio" until 2026-09-08, which
-    // named a different workspace that genuinely exists — the one where a finished CV is
-    // designed and downloaded — while sending you to the step-by-step wizard instead.
-    // Matched exactly rather than loosely, because /cv studio/i would pass for the wrong
-    // word and that is the whole mistake being guarded against.
-    fireEvent.click(screen.getByRole('menuitem', { name: /build with cv builder/i }));
-    expect(onNewBuilderCv).toHaveBeenCalled();
+    expect(onNewCv).toHaveBeenCalledTimes(1);
 
-    // Two labels are in the markup — the short one for the phone row, the full one for
-    // desk width — and only one is displayed at a time. jsdom applies no CSS, so both sit
-    // in the accessible name here; matched loosely rather than pinning a name that only
-    // ever appears in a test.
-    fireEvent.click(screen.getByRole('button', { name: /check my cv against a job/i }));
-    expect(onNewPrep).toHaveBeenCalled();
+    // Both were taken out of the drawer on 2026-12-18.
+    expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
+    expect(screen.queryByText(/cv builder/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /check my cv against a job/i })).toBeNull();
   });
 });
 
@@ -173,32 +156,17 @@ describe('SessionRail — the Recents filter', () => {
 });
 
 describe('SessionRail — telling the two kinds apart', () => {
-  // Scoped to the rows: "New CV" is also the label on the button above the list.
-  const tagIn = (heading, label) =>
-    within(screen.getByText(heading).closest('li')).getByText(label);
-
-  it('carries its colour on the text, with nothing behind it', () => {
-    // A filled pill around two words inside a line of plain text reads as a control you
-    // could press — the same reason the analysis card's verdicts lost their borders.
+  it('tags only the analysis; a CV row needs no tag, since every row is a CV unless told', () => {
     mount();
-    [tagIn('Rig Electrician', 'Analysis'), tagIn('Untitled CV', 'CV')].forEach((tag) => {
-      expect(tag.className).not.toMatch(/(^|s)bg-/);
-      expect(tag.className).not.toMatch(/rounded|ring-|border/);
-    });
-  });
+    const cvRow = screen.getByText('Untitled CV').closest('li');
+    expect(within(cvRow).queryByText('CV')).toBeNull();
 
-  it('gives each kind its own colour, and neither one a band colour', () => {
-    // Identical grey tags meant telling a CV from an analysis required READING the row.
-    mount();
-    const analysis = tagIn('Rig Electrician', 'Analysis').className;
-    const cv = tagIn('Untitled CV', 'CV').className;
-
-    expect(analysis).not.toBe(cv);
-    // No band colours, and no green or indigo either: green read as a verdict, and indigo
-    // is being retired across the product.
-    [analysis, cv].forEach((tone) => {
-      expect(tone).not.toMatch(/emerald|amber|rose|green|teal|indigo/);
-    });
+    const tag = within(screen.getByText('Rig Electrician').closest('li')).getByText('Analysis');
+    // Type alone: a filled pill inside a line of text reads as something to press.
+    expect(tag.className).not.toMatch(/(^|\s)bg-/);
+    expect(tag.className).not.toMatch(/rounded|ring-|border/);
+    // ...and never a band colour, which would look like it grades the row.
+    expect(tag.className).not.toMatch(/emerald|amber|rose|green|teal|indigo/);
   });
 
   it('joins the tag to the score with a dash a screen reader never hears', () => {

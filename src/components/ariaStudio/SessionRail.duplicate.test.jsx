@@ -15,7 +15,7 @@ import { MemoryRouter } from 'react-router-dom';
 import '../../i18n';
 import SessionRail from './SessionRail';
 
-vi.mock('./StudioSidebarNav', () => ({ default: () => null }));
+vi.mock('./StudioSidebarNav', () => ({ default: () => null, SidebarWallet: () => null }));
 vi.mock('./StudioSidebarProfile', () => ({ default: () => null }));
 
 const FINISHED = {

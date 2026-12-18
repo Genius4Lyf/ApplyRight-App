@@ -168,7 +168,6 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
     onSelect: openRow,
     onDelete: deleteRow,
     onBuildWithAria: () => navigate('/aria-studio', { state: { start: 'build' } }),
-    onBuildWithBuilder: () => navigate('/cv-builder/new'),
     onInterview: () => navigate('/aria-studio', { state: { start: 'prep' } }),
     // Which minutes the account block should name. Every workspace surface here is a CV
     // list rather than the Studio itself, so none of them spend Aria call minutes; the

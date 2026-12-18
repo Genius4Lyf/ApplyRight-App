@@ -46,7 +46,6 @@ const WorkspaceSidebar = ({
   onDelete,
   onClose,
   onBuildWithAria,
-  onBuildWithBuilder,
   onInterview,
   inline = false,
   // Passed straight through to the account block so it names the right minute balance.
@@ -84,11 +83,7 @@ const WorkspaceSidebar = ({
       </div>
 
       <div className="shrink-0 px-3 pt-2.5 pb-2">
-        <NewCvMenu
-          onBuildWithAria={onBuildWithAria}
-          onBuildWithBuilder={onBuildWithBuilder}
-          onInterview={onInterview}
-        />
+        <NewCvMenu onBuildWithAria={onBuildWithAria} onInterview={onInterview} />
       </div>
 
       <StudioSidebarNav surface={surface} />

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check, ListFilter } from 'lucide-react';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -13,7 +13,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 //
 // Dismissal mirrors SessionRail's row-action menu (pointerdown + Escape) rather than
 // inventing a third convention for the same gesture in the same component.
-const RailFilter = ({ value, onChange, options, ariaLabel }) => {
+// variant 'icon' is the quiet form Aria Studio's sidebar uses: a filter glyph at the end
+// of the list heading, the way a calm app's sidebar does it, with the current slice named
+// only when it ISN'T "all" (a dot on the glyph says a filter is on).
+const RailFilter = ({ value, onChange, options, ariaLabel, variant = 'text' }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const triggerRef = useRef(null);
@@ -41,22 +44,43 @@ const RailFilter = ({ value, onChange, options, ariaLabel }) => {
 
   return (
     <div ref={ref} className="relative">
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={ariaLabel}
-        className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 transition-colors hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:text-slate-500 dark:hover:text-slate-200 dark:focus-visible:ring-slate-100"
-      >
-        {selected?.label}
-        <ChevronDown
-          className={`h-3 w-3 shrink-0 transition-transform duration-200 ${
-            open ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
+      {variant === 'icon' ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={ariaLabel}
+          title={selected?.label}
+          className="relative flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 dark:focus-visible:ring-slate-100"
+        >
+          <ListFilter className="h-[18px] w-[18px] sm:h-4 sm:w-4" />
+          {value !== options[0]?.key && (
+            <span
+              aria-hidden="true"
+              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-slate-900 dark:bg-white"
+            />
+          )}
+        </button>
+      ) : (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={ariaLabel}
+          className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 transition-colors hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:text-slate-500 dark:hover:text-slate-200 dark:focus-visible:ring-slate-100"
+        >
+          {selected?.label}
+          <ChevronDown
+            className={`h-3 w-3 shrink-0 transition-transform duration-200 ${
+              open ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+      )}
 
       <AnimatePresence>
         {open && (
@@ -66,7 +90,7 @@ const RailFilter = ({ value, onChange, options, ariaLabel }) => {
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.12 }}
             role="listbox"
-            className="absolute left-0 top-6 z-30 w-40 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/30"
+            className={`absolute ${variant === 'icon' ? 'right-0 top-9' : 'left-0 top-6'} z-30 w-40 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/30`}
           >
             {options.map((o) => {
               const active = o.key === value;

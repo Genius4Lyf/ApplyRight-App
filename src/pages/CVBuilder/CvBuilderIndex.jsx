@@ -46,7 +46,6 @@ const CvBuilderIndex = () => {
           <div className="mt-6">
             <NewCvMenu
               onBuildWithAria={() => navigate('/aria-studio', { state: { start: 'build' } })}
-              onBuildWithBuilder={() => navigate('/cv-builder/new')}
               onInterview={() => navigate('/aria-studio', { state: { start: 'prep' } })}
             />
           </div>
