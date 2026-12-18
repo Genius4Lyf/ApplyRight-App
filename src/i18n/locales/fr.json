@@ -1008,12 +1008,12 @@
           "4": "Choisissez votre modèle IA : GPT-4o mini, GPT-5.6 ou Claude Sonnet 5",
           "5": "CV Studio — mettez en forme votre CV : couleur, espacement, polices, coach de longueur",
           "6": "Des crédits IA offerts pour démarrer (gagnez-en plus par parrainage et publicités)",
-          "7": "2 modèles pour démarrer",
+          "7": "Tous les modèles de CV, gratuits",
           "8": "Premier téléchargement de CV offert, puis {{price}} l’unité"
         }
       },
       "paidCvFeatures": {
-        "0": "Les 17 modèles de CV premium débloqués",
+        "0": "Tous les modèles de CV, gratuits pour tous",
         "1": "Téléchargements de CV illimités et sans filigrane",
         "2": "Bilan IA complet après chaque entretien en direct",
         "3": "Notation IA des réponses et des anecdotes, plus des relances adaptatives",
@@ -1098,7 +1098,7 @@
       "payg": {
         "features": {
           "0": "Les crédits n’expirent jamais",
-          "1": "Utilisez-les pour la rédaction de CV, les lettres de motivation et les modèles premium"
+          "1": "Utilisez-les pour la rédaction de CV et les lettres de motivation"
         }
       },
       "cvDownload": {
@@ -1126,7 +1126,7 @@
       "ariaCallEyebrow": "Minutes d'appel Aria",
       "ariaCallTitle": "Racontez votre CV à voix haute",
       "ariaCallSubtitle": "Pour les postes et projets que vous savez décrire mais pas rédiger.",
-      "subtitle": "Gagnez des crédits gratuitement ou rechargez en un instant. Les crédits alimentent la rédaction de CV par IA, les lettres de motivation, l’analyse de poste et les modèles premium.",
+      "subtitle": "Gagnez des crédits gratuitement ou rechargez en un instant. Les crédits alimentent la rédaction de CV par IA, les lettres de motivation et l’analyse de poste.",
       "yourCredits": "Vos crédits IA",
       "fromPlanWallet": "{{plan}} inclus dans la formule · {{wallet}} dans le portefeuille",
       "planLabel": "Formule {{plan}}",
@@ -1161,7 +1161,7 @@
       "perCreditUsd": "{{n}} $ par crédit",
       "goUnlimitedEyebrow": "Idéal pour une recherche active",
       "goUnlimitedTitle": "Prenez une formule",
-      "goUnlimitedSubtitle": "Les formules donnent accès aux minutes d’entretien en direct et au bilan noté, ainsi qu’à tous les modèles premium et aux téléchargements illimités.",
+      "goUnlimitedSubtitle": "Les formules donnent accès aux minutes d’entretien en direct et au bilan noté, ainsi qu’aux téléchargements illimités.",
       "creditsPlusMinutes": "<b>{{credits}} crédits</b> + {{minutes}} min d’entretien en direct",
       "moreMinutesPrompt": "Besoin de quelques minutes d’entretien supplémentaires ?",
       "seeMinuteTopups": "Voir les recharges de minutes →",
