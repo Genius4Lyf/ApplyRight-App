@@ -32,6 +32,7 @@ import StudioWelcomeGuide from '../../components/ariaStudio/StudioWelcomeGuide';
 import EditModeUnlockedGuide from '../../components/ariaStudio/EditModeUnlockedGuide';
 import TargetJobStrip from '../../components/ariaStudio/TargetJobStrip';
 import StudioBottomNav from '../../components/ariaStudio/StudioBottomNav';
+import ThemePickerCard from '../../components/ariaStudio/ThemePickerCard';
 import AriaLoader from '../../components/ui/AriaLoader';
 import usePhoneKeyboard from '../../hooks/usePhoneKeyboard';
 import { signalReady } from '../../utils/splash';
@@ -144,6 +145,8 @@ const StudioDesk = () => {
   // rather than making another), but the cheapest place to stop a double-click is here.
   const [duplicatingId, setDuplicatingId] = useState(null);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
+  // The floating theme picker over the chat (opened from the sidebar's Theme row).
+  const [showThemePicker, setShowThemePicker] = useState(false);
   // The one-time teaching moment, and the lightweight recurring one. They are
   // deliberately exclusive: the modal IS the notification the first time, so firing the
   // pill underneath it would be the same news told twice.
@@ -449,6 +452,13 @@ const StudioDesk = () => {
     duplicatingId,
     onNewTailoring: () => startSession('tailor'),
     onNewCv: () => startSession('build'),
+    onOpenThemes: () => {
+      // The picker floats over the CHAT, so the drawer gets out of the way and a phone
+      // on the Edit or Studio page comes back to the conversation first.
+      layout.setRailOverlay(false);
+      if (phonePage) goToPhoneTab('chat');
+      setShowThemePicker(true);
+    },
     onOpenGuide: () => {
       // A guide is a foreground surface; on a phone it must replace, not sit beside,
       // the sessions drawer that launched it.
@@ -673,6 +683,11 @@ const StudioDesk = () => {
               smeared the line scrolling under it, a gradient only fades it out. Top only;
               the composer at the bottom keeps a clean edge. `pointer-events-none` on the
               row so the gaps between pills don't swallow taps meant for the chat. */}
+          <AnimatePresence>
+            {showThemePicker && (
+              <ThemePickerCard key="theme-picker" onClose={() => setShowThemePicker(false)} />
+            )}
+          </AnimatePresence>
           <div
             aria-hidden="true"
             className="studio-top-fade pointer-events-none absolute inset-x-0 top-0 z-10 h-28"
