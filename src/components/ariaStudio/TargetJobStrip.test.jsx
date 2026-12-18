@@ -100,3 +100,30 @@ describe('TargetJobStrip', () => {
     }
   );
 });
+
+describe('TargetJobStrip as the header pill', () => {
+  it('opens the job description in a full-screen viewer when there is one', () => {
+    render(<TargetJobStrip variant="pill" model="gpt-4o-mini" />);
+    fireEvent.click(screen.getByRole('button', { name: /read the job description/i }));
+    const room = document.querySelector('[data-focus-room]');
+    expect(room).not.toBeNull();
+    expect(room.textContent).toContain('Prepare equipment and support safe wireline operations');
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    expect(document.querySelector('[data-focus-room]')).toBeNull();
+  });
+
+  it('shrinks to an icon while a role is being built, and still opens the viewer', () => {
+    render(<TargetJobStrip variant="pill" compact model="gpt-4o-mini" />);
+    expect(screen.queryByText('Wireline Field Operator')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open the job description' }));
+    expect(document.querySelector('[data-focus-room]')).not.toBeNull();
+  });
+
+  it('opens the editor instead when no job description has been added', () => {
+    mockCvData = { _id: 'draft-1', targetJob: { title: 'Wireline Field Operator' } };
+    render(<TargetJobStrip variant="pill" model="gpt-4o-mini" />);
+    fireEvent.click(screen.getByRole('button', { name: /wireline field operator/i }));
+    expect(document.querySelector('[data-focus-room]')).toBeNull();
+    expect(screen.getByLabelText('Target role')).toBeTruthy();
+  });
+});

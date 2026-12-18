@@ -4407,7 +4407,9 @@
       "editField": "Edit {{field}}",
       "achievementsList": "Achievements",
       "detailsPanel": "Entry details",
-      "saveField": "Save"
+      "saveField": "Save",
+      "progress": "{{done}} of {{total}} done",
+      "openRoom": "Open {{title}}"
     },
     "jobTarget": {
       "eyebrow": "What this job asks for",
@@ -4683,7 +4685,9 @@
       "saveAndReread": "Save and reread",
       "rereading": "Rereading job…",
       "updatedNotice": "Target job updated. Future guidance will use the new job description.",
-      "noChanges": "Your target job is already up to date."
+      "noChanges": "Your target job is already up to date.",
+      "viewAria": "Target job: {{role}}. Tap to read the job description.",
+      "iconAria": "Open the job description"
     },
     "jobCapture": {
       "theJob": "The job you're going for",
@@ -5280,7 +5284,8 @@
         "divider": "Analysis · {{jobTitle}}",
         "dividerWithCompany": "Analysis · {{jobTitle}} at {{company}}"
       },
-      "replyUnreadable": "That answer came back garbled — ask me that again and I'll retry."
+      "replyUnreadable": "That answer came back garbled — ask me that again and I'll retry.",
+      "starterBlank": "blank to fill in"
     },
     "ariaLive": {
       "talkInstead": "Talk it through instead",

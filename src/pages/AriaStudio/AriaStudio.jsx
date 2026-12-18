@@ -61,6 +61,9 @@ const FLOATING_PILL =
 const StudioDesk = () => {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
+  // The header slot the building pill is portalled into, and whether it is showing.
+  const [buildSlot, setBuildSlot] = useState(null);
+  const [buildPillUp, setBuildPillUp] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const {
@@ -704,8 +707,13 @@ const StudioDesk = () => {
                 grey band under the header; as a pill it costs no height, and tapping it
                 opens the same job editor the band's Edit did. Renders nothing before a
                 job is captured, leaving this as the spacer it always was. */}
-            <div className="min-w-0 flex-1 flex sm:justify-center">
-              <TargetJobStrip variant="pill" model={modelId} />
+            {/* THE TOP ROW'S CENTRE: the job, and the role being built.
+                With no build on, the job pill is the centre. While a role or project is
+                being built, its pill (portalled in by StudioChat) takes the centre and the
+                job steps back to its icon beside it. The slot hides itself while empty. */}
+            <div className="min-w-0 flex-1 flex items-center gap-2 sm:justify-center">
+              <TargetJobStrip variant="pill" compact={buildPillUp} model={modelId} />
+              <div ref={setBuildSlot} className="flex min-w-0 flex-1 empty:hidden sm:flex-none" />
             </div>
 
             {/* Every action on the right shares ONE floating pill, so score, JD, Edit and
@@ -855,6 +863,8 @@ const StudioDesk = () => {
                and could disagree with the panel about the same word on the same screen. */
             jobCoverage={jobCoverage}
             jobKeywords={jobKeywords}
+            buildSlot={buildSlot}
+            onBuildPillChange={setBuildPillUp}
           />
         </div>
 

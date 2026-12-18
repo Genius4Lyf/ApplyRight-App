@@ -4403,7 +4403,9 @@
       "editField": "Modifier {{field}}",
       "achievementsList": "Réalisations",
       "detailsPanel": "Détails de l'entrée",
-      "saveField": "Enregistrer"
+      "saveField": "Enregistrer",
+      "progress": "{{done}} sur {{total}} faits",
+      "openRoom": "Ouvrir {{title}}"
     },
     "jobTarget": {
       "eyebrow": "Ce que ce poste demande",
@@ -4679,7 +4681,9 @@
       "saveAndReread": "Enregistrer et relire",
       "rereading": "Relecture du poste…",
       "updatedNotice": "Poste cible mis à jour. Les prochains conseils utiliseront la nouvelle offre.",
-      "noChanges": "Votre poste cible est déjà à jour."
+      "noChanges": "Votre poste cible est déjà à jour.",
+      "viewAria": "Poste cible : {{role}}. Touchez pour lire l’offre.",
+      "iconAria": "Ouvrir l’offre"
     },
     "jobCapture": {
       "theJob": "Le poste que vous visez",
@@ -5276,7 +5280,8 @@
         "divider": "Analyse · {{jobTitle}}",
         "dividerWithCompany": "Analyse · {{jobTitle}} chez {{company}}"
       },
-      "replyUnreadable": "Cette réponse est revenue illisible — reposez-moi la question et je réessaierai."
+      "replyUnreadable": "Cette réponse est revenue illisible — reposez-moi la question et je réessaierai.",
+      "starterBlank": "espace à compléter"
     },
     "ariaLive": {
       "talkInstead": "En parler plutôt",

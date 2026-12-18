@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 // `motion` is used only via <motion.div> in JSX; this eslint config lacks
 // jsx-uses-vars so it reads as unused — suppress the false positive.
 // eslint-disable-next-line no-unused-vars
@@ -171,6 +172,10 @@ const StudioChat = ({
   hidePrintSurface = false,
   jobCoverage,
   jobKeywords,
+  // The Studio header's slot for the building pill (a DOM node), and the callback that
+  // tells the header when that pill is showing. Both optional.
+  buildSlot = null,
+  onBuildPillChange,
 }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
@@ -4083,6 +4088,33 @@ const StudioChat = ({
     !roleBusy &&
     !transitionLabel;
 
+  // WHERE THE ROLE BEING BUILT SHOWS. With a slot in the Studio's top row it is a round
+  // pill up there (tapping it opens the role full screen); without one — a test, or any
+  // other host — it keeps its old place, pinned at the top of the conversation.
+  const placePinned = (node) =>
+    buildSlot ? (
+      createPortal(node, buildSlot)
+    ) : (
+      <div
+        className={`sticky top-14 w-full sm:w-[94%] mx-auto pb-1.5 pt-0.5 ${
+          // Above the backdrop when this card is the one open; under it when the
+          // requirement bar is, because then this card is part of what you are
+          // reading past.
+          pinOpen ? 'z-40' : 'z-20'
+        }`}
+      >
+        {node}
+      </div>
+    );
+
+  // Tell the header whether a build pill is up, so the job pill beside it can step back
+  // to its icon and give the role the centre.
+  const buildPillUp = !!buildSlot && showPinnedEntryCard;
+  useEffect(() => {
+    onBuildPillChange?.(buildPillUp);
+  }, [buildPillUp, onBuildPillChange]);
+  useEffect(() => () => onBuildPillChange?.(false), [onBuildPillChange]);
+
   return (
     <div className="flex-1 min-h-0 w-full max-w-[760px] mx-auto flex flex-col px-4 pb-4 pt-0 bg-white dark:bg-slate-900">
       <div className="flex-1 min-h-0 relative">
@@ -4159,16 +4191,10 @@ const StudioChat = ({
               entry, so free chat, an Aria turn, or a refresh all leave it untouched.
               Always starts collapsed so it remains a glanceable status bar and never
               competes with the active question. The user controls when it opens. */}
-          {showPinnedEntryCard && (
-            <div
-              className={`sticky top-14 w-full sm:w-[94%] mx-auto pb-1.5 pt-0.5 ${
-                // Above the backdrop when this card is the one open; under it when the
-                // requirement bar is, because then this card is part of what you are
-                // reading past.
-                pinOpen ? 'z-40' : 'z-20'
-              }`}
-            >
+          {showPinnedEntryCard &&
+            placePinned(
               <PinnedEntryCard
+                variant={buildSlot ? 'pill' : 'card'}
                 key={pinnedEntry._sortId}
                 entry={pinnedEntry}
                 onOpen={closeRequirementBar}
@@ -4254,8 +4280,7 @@ const StudioChat = ({
                   return r;
                 }}
               />
-            </div>
-          )}
+            )}
 
           <AnimatePresence>
             {appliedReceipt && (
