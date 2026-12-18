@@ -3,6 +3,7 @@ import { Loader2, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAriaStudio } from '../../context/AriaStudioContext';
+import { PREVIEW_FIELD, PREVIEW_FIELD_LABEL } from '../../lib/previewControls';
 
 // Edit one Live Preview entry MANUALLY, in place on the sheet.
 //
@@ -98,19 +99,12 @@ const normalizeLink = (value) => {
   return `https://${trimmed}`;
 };
 
-const FIELD =
-  'w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/40 ' +
-  'px-2.5 py-1.5 text-[12.5px] text-slate-800 dark:text-slate-100 ' +
-  'placeholder-slate-300 dark:placeholder-slate-600 outline-none ' +
-  'focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 ' +
-  'dark:focus:border-white dark:focus:ring-white/15 transition-colors ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed';
+const FIELD = PREVIEW_FIELD;
 
 // Field NAMES, not placeholder ghosts. A placeholder-only form loses every label the
 // moment it has content in it, which on a four-field education entry means four boxes of
 // text and no way to tell which one is the grade.
-const FIELD_LABEL =
-  'mb-1 block font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500';
+const FIELD_LABEL = PREVIEW_FIELD_LABEL;
 
 const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
   const { t } = useTranslation();
@@ -321,23 +315,23 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
   const datesLabel = t('ariaStudio.studioFlow.fields.experience.dates');
 
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-300 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_10px_24px_-18px_rgba(15,23,42,0.35)] dark:border-slate-600 dark:bg-slate-900 dark:shadow-[0_18px_38px_-24px_rgba(0,0,0,.6)]">
+    <div className="overflow-hidden rounded-2xl border border-slate-900 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_12px_28px_-18px_rgba(15,23,42,0.3)] dark:border-slate-300 dark:bg-slate-900 dark:shadow-[0_18px_38px_-24px_rgba(0,0,0,.6)]">
       {/* A header strip, so an open editor reads as ONE object inside the document rather
           than as a loose stack of boxes where a row used to be. */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-950/40">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-          <Pencil size={11} aria-hidden="true" className="text-slate-400 dark:text-slate-500" />
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-3 sm:py-2 dark:border-slate-800">
+        <span className="inline-flex items-center gap-2 text-[14px] sm:text-[11.5px] font-semibold text-slate-900 dark:text-white">
+          <Pencil size={13} aria-hidden="true" />
           {t('ariaStudio.livePreview.editorEyebrow')}
         </span>
-        <span className="hidden font-mono text-[9px] uppercase tracking-[0.1em] text-slate-400 dark:text-slate-500 sm:inline">
+        <span className="hidden text-[10.5px] text-slate-400 dark:text-slate-500 sm:inline">
           {t('ariaStudio.livePreview.editorKeyHint')}
         </span>
       </div>
 
-      <div className="space-y-2.5 p-2.5">
+      <div className="space-y-4 p-4 sm:space-y-2.5 sm:p-3">
         {/* Two across where there is room. Education's four fields pair up the same way
             (qualification/school, then finished/grade), which is how they read on paper. */}
-        <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-3 gap-y-4 sm:grid-cols-2 sm:gap-y-2.5">
           {spec.lines.map((f, i) => (
             <div key={f.key}>
               <label className={FIELD_LABEL} htmlFor={fieldId(f.key)}>
@@ -367,7 +361,7 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
                 placeholder={datesLabel}
                 className={`${FIELD} w-auto min-w-0 flex-1 basis-24`}
               />
-              <span aria-hidden="true" className="font-mono text-[11px] text-slate-400">
+              <span aria-hidden="true" className="text-[13px] text-slate-400">
                 –
               </span>
               <input
@@ -382,7 +376,7 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
                 placeholder={form.isCurrent ? t('ariaStudio.pinnedEntry.present') : ''}
                 className={`${FIELD} w-auto min-w-0 flex-1 basis-24`}
               />
-              <label className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 px-2 py-1 text-[11.5px] text-slate-600 transition-colors hover:border-slate-400 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500">
+              <label className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 px-3 py-2 sm:px-2 sm:py-1 text-[14px] sm:text-[11.5px] text-slate-600 transition-colors hover:border-slate-400 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500">
                 <input
                   type="checkbox"
                   checked={form.isCurrent}
@@ -396,7 +390,7 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
                   }}
                   onKeyDown={escapeCloses}
                   disabled={saving}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900/20 dark:border-slate-600 dark:text-white dark:focus:ring-white/20"
+                  className="h-4 w-4 sm:h-3.5 sm:w-3.5 rounded border-slate-300 text-slate-900 accent-slate-900 focus:ring-slate-900/20 dark:border-slate-600 dark:text-white dark:focus:ring-white/20"
                 />
                 {t('ariaStudio.livePreview.currentRole')}
               </label>
@@ -405,12 +399,12 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
         )}
 
         <div>
-          <div className="mb-1 flex items-baseline justify-between gap-2">
+          <div className="mb-1.5 flex items-baseline justify-between gap-2">
             <label className={`${FIELD_LABEL} mb-0`} htmlFor={descriptionId}>
               {t(spec.descriptionLabelKey)}
             </label>
             {bulleted && (
-              <span className="text-[10px] text-slate-400 dark:text-slate-500">
+              <span className="text-[12px] sm:text-[10px] text-slate-400 dark:text-slate-500">
                 {t('ariaStudio.livePreview.bulletsHint')}
               </span>
             )}
@@ -431,13 +425,13 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-2.5 py-2 dark:border-slate-700 dark:bg-slate-950/40">
+      <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-4 py-3 sm:px-3 sm:py-2 dark:border-slate-800">
         <button
           type="button"
           onClick={() => onClose?.()}
           onKeyDown={escapeCloses}
           disabled={saving}
-          className="rounded px-2 py-1 text-[11.5px] font-semibold text-slate-500 transition-colors hover:text-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:text-slate-100"
+          className="rounded-full px-4 py-2.5 sm:px-2 sm:py-1 text-[14.5px] sm:text-[11.5px] font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:text-slate-100"
         >
           {t('common.cancel')}
         </button>
@@ -446,7 +440,7 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
           onClick={save}
           onKeyDown={escapeCloses}
           disabled={saving}
-          className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px] disabled:opacity-50"
+          className="btn-primary inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 sm:px-3.5 sm:py-1.5 text-[14.5px] sm:text-[11.5px] disabled:opacity-50"
         >
           {saving && <Loader2 size={12} aria-hidden="true" className="animate-spin" />}
           {t('ariaStudio.livePreview.saveEdit')}

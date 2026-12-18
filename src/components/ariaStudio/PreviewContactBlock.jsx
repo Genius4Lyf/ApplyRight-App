@@ -5,6 +5,13 @@ import { useAriaStudio } from '../../context/AriaStudioContext';
 import { loadPhoto, PHOTO_ACCEPT_ATTR } from '../../utils/cvPhoto';
 import PhotoFramer from './PhotoFramer';
 import HintedLabel from '../HintedLabel';
+import {
+  PREVIEW_FIELD,
+  PREVIEW_FIELD_LABEL,
+  PREVIEW_SUBHEAD,
+  ROW_CONTROL,
+  PREVIEW_PILL,
+} from '../../lib/previewControls';
 
 // The Live Preview's CONTACT HEADER, editable in place.
 //
@@ -56,12 +63,9 @@ const TITLE_FIELD = 'currentJobTitle';
 // The same reveal PreviewEntryRow, the skills pills and the summary block use: hidden
 // until hover/focus on a device that HAS hover, permanently visible on touch (where
 // there is no hover to reveal it with).
-const revealOnHover =
-  'opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100';
-const quietButton =
-  'inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2 py-0.5 text-[11.5px] font-medium text-slate-500 transition-[opacity,color,border-color] hover:border-slate-300 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100';
-const field =
-  'w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-2 py-1 text-[12px] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900/20 dark:focus:border-white dark:focus:ring-white/20 transition-colors disabled:opacity-50';
+const revealOnHover = ROW_CONTROL;
+const quietButton = PREVIEW_PILL;
+const field = PREVIEW_FIELD;
 
 // `readOnly` is the parent's completeness lock: an incomplete BUILD session shows its
 // document but hands out no affordances. The name and the joined contact line still
@@ -195,7 +199,7 @@ const PreviewContactBlock = ({ readOnly = false }) => {
           <HintedLabel
             htmlFor="studio-preview-contact-currentJobTitle"
             hint={t('ariaStudio.livePreview.jobTitleHint')}
-            className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400"
+            className={PREVIEW_FIELD_LABEL}
           >
             {t('ariaStudio.livePreview.jobTitleLabel')}
           </HintedLabel>
@@ -215,10 +219,7 @@ const PreviewContactBlock = ({ readOnly = false }) => {
               {/* Labelled by the FIELD name, placeholdered by the example — the same
                   split ContactConfirmCard uses, so a screen reader hears "Email"
                   rather than "you@example.com". */}
-              <label
-                htmlFor={`studio-preview-contact-${key}`}
-                className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400"
-              >
+              <label htmlFor={`studio-preview-contact-${key}`} className={PREVIEW_FIELD_LABEL}>
                 {t(`ariaStudio.contactConfirm.fields.${key}.label`)}
               </label>
               <input
@@ -237,10 +238,8 @@ const PreviewContactBlock = ({ readOnly = false }) => {
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-2 dark:border-slate-800">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-              {t('ariaStudio.contactConfirm.fields.photo.label')}
-            </p>
-            <p className="mt-0.5 text-[9.5px] leading-relaxed text-slate-400 dark:text-slate-500">
+            <p className={PREVIEW_SUBHEAD}>{t('ariaStudio.contactConfirm.fields.photo.label')}</p>
+            <p className="mt-0.5 text-[12.5px] sm:text-[10.5px] leading-relaxed text-slate-400 dark:text-slate-500">
               {t('ariaStudio.contactConfirm.photoGuidance')}
             </p>
           </div>
@@ -254,7 +253,7 @@ const PreviewContactBlock = ({ readOnly = false }) => {
             )}
             <label
               htmlFor="studio-preview-contact-photo"
-              className="cursor-pointer rounded-md border border-slate-200 px-2 py-1 text-[10.5px] font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
+              className="cursor-pointer rounded-full border border-slate-200 px-3 py-1.5 sm:px-2 sm:py-1 text-[13px] sm:text-[10.5px] font-semibold text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
             >
               {form.photoUrl
                 ? t('ariaStudio.contactConfirm.replacePhoto')
@@ -274,7 +273,7 @@ const PreviewContactBlock = ({ readOnly = false }) => {
                 type="button"
                 onClick={() => setForm((prev) => ({ ...prev, photoUrl: '' }))}
                 disabled={saving}
-                className="text-[9.5px] font-semibold text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400"
+                className="text-[12.5px] sm:text-[10.5px] font-semibold text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400"
               >
                 {t('ariaStudio.contactConfirm.removePhoto')}
               </button>
@@ -305,7 +304,7 @@ const PreviewContactBlock = ({ readOnly = false }) => {
             onClick={save}
             onKeyDown={keyDown}
             disabled={saving}
-            className="btn-primary px-3 py-1 text-[11px] disabled:opacity-50"
+            className="btn-primary rounded-full px-5 py-2 sm:px-3 sm:py-1 text-[14px] sm:text-[11px] disabled:opacity-50"
           >
             {t('ariaStudio.livePreview.saveEdit')}
           </button>
@@ -314,7 +313,7 @@ const PreviewContactBlock = ({ readOnly = false }) => {
             onClick={closeEdit}
             onKeyDown={keyDown}
             disabled={saving}
-            className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-1.5 py-1 rounded transition-colors disabled:opacity-50"
+            className="text-[14px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-3 py-2 sm:px-1.5 sm:py-1 rounded-full transition-colors disabled:opacity-50"
           >
             {t('common.cancel')}
           </button>
@@ -335,16 +334,16 @@ const PreviewContactBlock = ({ readOnly = false }) => {
           />
         )}
         <div className="min-w-0">
-          <p className="text-lg font-bold leading-tight text-slate-900 dark:text-slate-100">
+          <p className="text-[20px] sm:text-lg font-bold leading-tight text-slate-900 dark:text-slate-100">
             {(info.fullName || '').trim() || t('ariaStudio.livePreview.yourName')}
           </p>
           {(info[TITLE_FIELD] || '').trim() && (
-            <p className="mt-0.5 text-[12.5px] font-medium text-slate-600 dark:text-slate-300">
+            <p className="mt-0.5 text-[14.5px] sm:text-[12.5px] font-medium text-slate-600 dark:text-slate-300">
               {info[TITLE_FIELD].trim()}
             </p>
           )}
           {contactLine && (
-            <p className="mt-1 break-words text-[12px] text-slate-500 dark:text-slate-400">
+            <p className="mt-1 break-words text-[14px] sm:text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
               {contactLine}
             </p>
           )}

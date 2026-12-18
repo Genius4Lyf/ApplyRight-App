@@ -3,7 +3,12 @@ import { PencilLine } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAriaStudio } from '../../context/AriaStudioContext';
 import AriaOrbit from '../cv/AriaOrbit';
-import { PREVIEW_PILL, ROW_CONTROL } from '../../lib/previewControls';
+import {
+  PREVIEW_PILL,
+  ROW_CONTROL,
+  PREVIEW_FIELD,
+  PREVIEW_SUBHEAD,
+} from '../../lib/previewControls';
 
 // The Live Preview's SUMMARY section, editable in place.
 //
@@ -31,8 +36,7 @@ import { PREVIEW_PILL, ROW_CONTROL } from '../../lib/previewControls';
 
 const revealOnHover = ROW_CONTROL;
 const quietButton = PREVIEW_PILL;
-const field =
-  'w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-2 py-1 text-[12.5px] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900/20 dark:focus:border-white dark:focus:ring-white/20 transition-colors disabled:opacity-50';
+const field = PREVIEW_FIELD;
 
 // `readOnly` is the parent's completeness lock: an incomplete BUILD session shows its
 // document but hands out no affordances. Only the two triggers go — the paragraph (and
@@ -115,7 +119,7 @@ const PreviewSummaryBlock = ({ onDraftWithAria, readOnly = false, locked = false
             onClick={save}
             onKeyDown={keyDown}
             disabled={saving}
-            className="btn-primary px-3 py-1 text-[11px] disabled:opacity-50"
+            className="btn-primary rounded-full px-5 py-2 sm:px-3 sm:py-1 text-[14px] sm:text-[11px] disabled:opacity-50"
           >
             {t('ariaStudio.livePreview.saveEdit')}
           </button>
@@ -124,7 +128,7 @@ const PreviewSummaryBlock = ({ onDraftWithAria, readOnly = false, locked = false
             onClick={closeEdit}
             onKeyDown={keyDown}
             disabled={saving}
-            className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-1.5 py-1 rounded transition-colors disabled:opacity-50"
+            className="text-[14px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-3 py-2 sm:px-1.5 sm:py-1 rounded-full transition-colors disabled:opacity-50"
           >
             {t('common.cancel')}
           </button>
@@ -136,11 +140,11 @@ const PreviewSummaryBlock = ({ onDraftWithAria, readOnly = false, locked = false
   return (
     <div className="group">
       {summary ? (
-        <p className="text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-[15px] sm:text-[12.5px] leading-relaxed text-slate-700 dark:text-slate-300">
           {summary}
         </p>
       ) : (
-        <p className="text-[12px] italic text-slate-400 dark:text-slate-500">
+        <p className="text-[14px] sm:text-[12px] italic text-slate-400 dark:text-slate-500">
           {t('ariaStudio.livePreview.noSummaryYet')}
         </p>
       )}

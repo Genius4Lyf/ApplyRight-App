@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAriaStudio } from '../../context/AriaStudioContext';
 import { LANGUAGE_LEVELS, levelI18nKey, levelLabel } from '../../lib/languageLevels';
+import { PREVIEW_FIELD_INLINE, PREVIEW_SUBHEAD, ROW_CONTROL } from '../../lib/previewControls';
 
 // The Live Preview's LANGUAGES sub-block, editable in place.
 //
@@ -30,12 +31,10 @@ import { LANGUAGE_LEVELS, levelI18nKey, levelLabel } from '../../lib/languageLev
 // nothing reaches scoreSignature either — the scan does not read languages, so adding one
 // must not fire a charged re-score.
 
-const field =
-  'min-w-0 flex-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-2 py-1 text-[12px] text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900/20 dark:focus:border-white dark:focus:ring-white/20 transition-colors disabled:opacity-50';
+const field = PREVIEW_FIELD_INLINE;
 // The same reveal PreviewEntryRow, the certs lines and the skill pills use: hidden until
 // hover/focus on a device that HAS hover, permanently visible on touch.
-const revealOnHover =
-  'opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100';
+const revealOnHover = ROW_CONTROL;
 
 const emptyForm = { name: '', level: '' };
 
@@ -126,9 +125,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
     <div className="pt-1">
       {/* The same mono micro-label the other sub-headings on the sheet use, so the
           languages read as part of the document rather than as a control. */}
-      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
-        {t('ariaStudio.livePreview.languages')}
-      </p>
+      <p className={PREVIEW_SUBHEAD}>{t('ariaStudio.livePreview.languages')}</p>
 
       {languages.length > 0 && (
         <div className="mt-1 space-y-1">
@@ -138,7 +135,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
               key={`${language.name}-${index}`}
               className="group flex items-center gap-1.5"
             >
-              <p className="min-w-0 flex-1 text-[12px] text-slate-600 dark:text-slate-300">
+              <p className="min-w-0 flex-1 text-[14.5px] sm:text-[12px] text-slate-700 dark:text-slate-300">
                 {language.name}
                 {language.level ? ` · ${levelLabel(language.level, t)}` : ''}
               </p>
@@ -196,7 +193,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
             type="button"
             onClick={submit}
             disabled={busy || !canAdd}
-            className="shrink-0 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+            className="shrink-0 rounded-full bg-slate-900 px-4 py-2 sm:px-2.5 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
           >
             {t('ariaStudio.certifications.add')}
           </button>
@@ -204,7 +201,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
             type="button"
             onClick={closeAdd}
             disabled={busy}
-            className="shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-100"
+            className="shrink-0 rounded-full px-3 py-2 sm:px-2 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-100"
           >
             {t('common.cancel')}
           </button>
@@ -213,7 +210,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
         <button
           type="button"
           onClick={openAdd}
-          className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-[11.5px] font-medium text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100"
+          className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-dashed border-slate-300 px-3.5 py-2 sm:px-2 sm:py-0.5 text-[13.5px] sm:text-[11.5px] font-medium text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100"
         >
           <Plus className="h-3 w-3" aria-hidden="true" />
           {t('ariaStudio.livePreview.addLanguage')}
