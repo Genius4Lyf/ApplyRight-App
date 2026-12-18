@@ -1119,14 +1119,14 @@ const SectionCoach = ({
                 <button
                   type="button"
                   onClick={() => onGetMinutes?.()}
-                  className="btn-primary w-full px-3 py-2 text-[13px] sm:w-auto"
+                  className="btn-primary aria-keep-size h-11 w-full rounded-xl px-4 py-0 text-[15px] sm:h-10 sm:w-auto sm:text-[14px]"
                 >
                   {t('ariaStudio.ariaLive.getMinutes')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCallOutOfMinutes(false)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-[13px] font-semibold text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800 sm:w-auto"
+                  className="aria-keep-size inline-flex h-11 items-center justify-center sm:h-10 w-full rounded-xl border border-slate-300 px-4 text-[15px] font-semibold sm:w-auto sm:text-[14px] text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800 sm:w-auto"
                 >
                   {t('ariaStudio.ariaLive.keepTyping')}
                 </button>
@@ -1258,7 +1258,7 @@ const SectionCoach = ({
           way, and the interview is identical if it is ignored. */}
       {phase === 'chat' && !thinking && !call && !turnsTaken && preflightRows.length > 0 && (
         <AriaCard cardKey="preflight">
-          <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <CardEyebrow>{t('ariaStudio.chat.preflight.eyebrow')}</CardEyebrow>
             <p className="mt-2 text-[13px] text-slate-600 dark:text-slate-300">
               {t('ariaStudio.chat.preflight.lead', { count: preflightRows.length })}
@@ -1338,11 +1338,14 @@ const SectionCoach = ({
         {/* Count picker — the first point anything costs, priced before the click. */}
         {phase === 'picking' && (
           <AriaCard cardKey="picking" key="picking">
-            <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            {/* Duet-style (GENIUS, Dec 2026): one white card, the question and its note up
+                top, the count as one row of equal tiles, the model as its own row, and the
+                two actions along the bottom edge. */}
+            <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
               {/* A refused generation, named, above the picker it came from. The count controls
                   stay usable underneath — a smaller number may well be affordable. */}
               {generateFailed && (
-                <div className="mb-4">
+                <div className="px-4 pt-4">
                   <CallRecoveryCard
                     reason={generateFailed}
                     busy={thinking}
@@ -1355,39 +1358,53 @@ const SectionCoach = ({
                   />
                 </div>
               )}
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                {t('cvBuilder.askAria.howManyBullets')}
-              </p>
-              <div className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
-                {[3, 4, 5, 6, 8].map((n) => {
-                  const active = count === n;
-                  return (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setCount(n)}
-                      className={`relative flex flex-col items-center gap-0.5 rounded-xl border px-2 py-2.5 transition-colors ${
-                        active
-                          ? 'border-slate-900 dark:border-white ring-1 ring-slate-900 dark:ring-white bg-slate-50 dark:bg-slate-800'
-                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
-                      }`}
-                    >
-                      <span className="text-base font-bold text-slate-900 dark:text-slate-100">
-                        {n}
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
-                        {n * per} cr
-                      </span>
-                      {n === REC && (
-                        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-full border border-emerald-300 dark:border-emerald-700 bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-200 font-mono text-[9px] uppercase tracking-wide px-1.5 py-0.5">
-                          {t('cvBuilder.askAria.bestFit')}
+              <div className="px-4 pb-4 pt-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+                  {t('cvBuilder.askAria.howManyBullets')}
+                </p>
+                <p className="aria-keep-size mt-1.5 text-[15px] leading-snug text-slate-600 dark:text-slate-300 sm:text-[14px]">
+                  {isProject
+                    ? t('cvBuilder.askAria.pickerNoteProject')
+                    : t('cvBuilder.askAria.pickerNoteRole')}
+                </p>
+                <div className="mt-5 grid grid-cols-5 gap-2">
+                  {[3, 4, 5, 6, 8].map((n) => {
+                    const active = count === n;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setCount(n)}
+                        className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl border py-2.5 transition-colors ${
+                          active
+                            ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
+                            : 'border-slate-200 text-slate-900 hover:border-slate-400 dark:border-slate-700 dark:text-slate-100'
+                        }`}
+                      >
+                        <span className="aria-keep-size text-[18px] font-bold leading-none tabular-nums">
+                          {n}
                         </span>
-                      )}
-                    </button>
-                  );
-                })}
+                        <span
+                          className={`font-mono text-[10px] ${
+                            active
+                              ? 'text-white/70 dark:text-slate-900/60'
+                              : 'text-slate-400 dark:text-slate-500'
+                          }`}
+                        >
+                          {n * per} cr
+                        </span>
+                        {n === REC && (
+                          <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-slate-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300">
+                            {t('cvBuilder.askAria.bestFit')}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="border-t border-slate-200 dark:border-slate-800 pt-3 mt-3">
+              <div className="border-t border-slate-100 px-4 py-3 dark:border-slate-800">
                 <GenerationModelRow
                   action={isProject ? 'project' : 'experience'}
                   value={genModelId}
@@ -1396,23 +1413,18 @@ const SectionCoach = ({
                   unit="each"
                 />
               </div>
-              <p className="mt-3 text-[12px] text-slate-500 dark:text-slate-400">
-                {isProject
-                  ? t('cvBuilder.askAria.pickerNoteProject')
-                  : t('cvBuilder.askAria.pickerNoteRole')}
-              </p>
-              <div className="mt-4 flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-3 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setPhase('chat')}
-                  className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-2 py-1.5 rounded-lg transition-colors"
+                  className="aria-keep-size rounded-lg px-2 py-1.5 text-[14px] font-semibold text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
                 >
                   {t('common.back')}
                 </button>
                 <button
                   type="button"
                   onClick={() => generate(false)}
-                  className="btn-primary px-5 py-2 text-sm"
+                  className="btn-primary aria-keep-size h-10 rounded-full px-5 py-0 text-[15px] sm:text-[14px]"
                 >
                   {t('ariaStudio.sectionCoach.draftCount', { n: count, cr: count * per })}
                 </button>
@@ -1434,13 +1446,13 @@ const SectionCoach = ({
                 hairlines, and the actions along the bottom edge. */}
             <div
               data-bullet-results=""
-              className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:border-slate-800 dark:bg-slate-900"
+              className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
             >
-              <div className="flex items-baseline justify-between gap-3 px-5 pb-3 pt-4">
-                <p className="text-[15px] font-semibold text-slate-900 dark:text-white">
+              <div className="flex items-baseline justify-between gap-3 px-4 pb-3 pt-4">
+                <p className="aria-keep-size text-[16px] font-semibold text-slate-900 dark:text-white sm:text-[15px]">
                   {t('ariaStudio.sectionCoach.pickWhatsTrue')}
                 </p>
-                <span className="shrink-0 text-[12.5px] text-slate-400 dark:text-slate-500">
+                <span className="aria-keep-size shrink-0 text-[13px] tabular-nums text-slate-400 dark:text-slate-500">
                   {t('ariaStudio.sectionCoach.pickedCount', {
                     n: selected.size,
                     total: bullets.length,
@@ -1448,7 +1460,7 @@ const SectionCoach = ({
                 </span>
               </div>
               {rerollNote && (
-                <p className="-mt-1 px-5 pb-3 text-[12.5px] text-emerald-600 dark:text-emerald-400">
+                <p className="aria-keep-size -mt-1 px-4 pb-3 text-[13px] text-slate-500 dark:text-slate-400">
                   {rerollNote}
                 </p>
               )}
@@ -1462,14 +1474,16 @@ const SectionCoach = ({
                         type="button"
                         aria-pressed={on}
                         onClick={() => toggle(i)}
-                        className={`w-full text-left flex items-start gap-3 px-5 py-3.5 transition-[background-color,opacity] hover:bg-slate-50/70 dark:hover:bg-white/[0.04] ${
+                        className={`w-full text-left flex items-start gap-3 px-4 py-3.5 transition-[background-color,opacity] hover:bg-slate-50/70 dark:hover:bg-white/[0.04] ${
                           on ? '' : 'opacity-55'
                         }`}
                       >
                         <span
                           className={`shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                            // Neutral, like every other pick and edit (GENIUS: no green while
+                            // editing); green stays for a finished thing.
                             on
-                              ? 'bg-emerald-500 text-white'
+                              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                               : 'border-[1.5px] border-slate-300 dark:border-slate-600 text-transparent'
                           }`}
                         >
@@ -1520,7 +1534,7 @@ const SectionCoach = ({
                   type="button"
                   onClick={() => generate(true)}
                   disabled={applying}
-                  className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-2 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                  className="aria-keep-size text-[14px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-2 py-1.5 rounded-lg transition-colors disabled:opacity-50"
                 >
                   {t('ariaStudio.sectionCoach.tryAnotherAngle')}
                 </button>
@@ -1528,7 +1542,7 @@ const SectionCoach = ({
                   type="button"
                   onClick={apply}
                   disabled={applying || selected.size === 0}
-                  className="btn-primary rounded-full px-5 py-2 text-sm disabled:opacity-50"
+                  className="btn-primary aria-keep-size h-10 rounded-full px-5 py-0 text-[15px] disabled:opacity-50 sm:text-[14px]"
                 >
                   {applying
                     ? t('cvBuilder.askAria.applying')

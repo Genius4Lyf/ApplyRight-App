@@ -14,7 +14,7 @@ const HuntOfferCard = ({ name, onAccept, onDecline, busy }) => {
   const { t } = useTranslation();
   return (
     <AriaCard cardKey={`huntoffer-${name}`}>
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
           {t('ariaStudio.chat.huntOffer.eyebrow')}
         </p>
@@ -26,7 +26,7 @@ const HuntOfferCard = ({ name, onAccept, onDecline, busy }) => {
             type="button"
             disabled={busy}
             onClick={onAccept}
-            className="rounded-xl bg-slate-900 dark:bg-white px-3.5 py-2 text-[13px] font-semibold text-white dark:text-slate-900 transition-opacity hover:opacity-90 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
+            className="aria-keep-size inline-flex h-11 items-center justify-center rounded-xl bg-slate-900 dark:bg-white px-4 text-[15px] font-semibold sm:h-10 sm:text-[14px] text-white dark:text-slate-900 transition-opacity hover:opacity-90 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
           >
             {t('ariaStudio.chat.huntOffer.accept')}
           </button>
@@ -34,7 +34,7 @@ const HuntOfferCard = ({ name, onAccept, onDecline, busy }) => {
             type="button"
             disabled={busy}
             onClick={onDecline}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-[13px] text-slate-600 dark:text-slate-300 transition-colors hover:border-slate-900 dark:hover:border-white disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
+            className="aria-keep-size inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 dark:border-slate-600 px-4 text-[15px] font-semibold text-slate-600 sm:h-10 sm:text-[14px] dark:text-slate-300 transition-colors hover:border-slate-900 dark:hover:border-white disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
           >
             {t('ariaStudio.chat.huntOffer.decline')}
           </button>

@@ -108,7 +108,7 @@ const SkillsBuildCard = ({
 
   return (
     <AriaCard cardKey="skillsconsent">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <div className="flex items-start justify-between gap-3">
           <CardEyebrow
             icon={
@@ -117,7 +117,7 @@ const SkillsBuildCard = ({
           >
             {t('ariaStudio.studioFlow.sections.skills')}
           </CardEyebrow>
-          <span className="shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span className="shrink-0 rounded-md border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             −{cost} cr
           </span>
         </div>
@@ -140,7 +140,7 @@ const SkillsBuildCard = ({
           type="button"
           onClick={onGenerate}
           disabled={busy}
-          className="btn-primary w-full mt-3 py-2 text-[16px] disabled:opacity-50"
+          className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] w-full mt-3 disabled:opacity-50"
         >
           {busy
             ? t('ariaStudio.skillsBuild.readingCv')
@@ -199,7 +199,7 @@ const SkillsBuildCard = ({
               disabled={
                 !manualName.trim() || (creatingNewCategory && !newCategoryName.trim()) || busy
               }
-              className="shrink-0 text-[14px] font-semibold px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+              className="aria-keep-size inline-flex h-11 items-center justify-center sm:h-10 shrink-0 text-[15px] font-semibold px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
             >
               {t('ariaStudio.jobCapture.add')}
             </button>

@@ -39,7 +39,7 @@ const ContactSaveCard = ({ rows = [], onSave, onDismiss, onNeverAsk, saving = fa
 
   return (
     <AriaCard cardKey="contactsave">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <CardEyebrow icon="📇">{t('ariaStudio.contactSave.eyebrow')}</CardEyebrow>
         <p className="mt-2 text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
           {t('ariaStudio.contactSave.body')}
@@ -78,7 +78,7 @@ const ContactSaveCard = ({ rows = [], onSave, onDismiss, onNeverAsk, saving = fa
           type="button"
           onClick={() => onSave?.(chosen)}
           disabled={saving || chosen.length === 0}
-          className="btn-primary w-full mt-3 py-2 text-sm disabled:opacity-50"
+          className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] w-full mt-3 disabled:opacity-50"
         >
           {saving ? t('ariaStudio.contactSave.saving') : t('ariaStudio.contactSave.save')}
         </button>
