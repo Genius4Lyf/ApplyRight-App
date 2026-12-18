@@ -100,7 +100,7 @@ const HowATSRecruitersWork = () => {
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-24 lg:pt-48 lg:pb-32 overflow-hidden bg-slate-50">
+      <section className="pub-hero pub-hero--cream pub-curve-bottom pt-32 pb-24 lg:pt-48 lg:pb-32">
         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
           <motion.div initial="hidden" animate="visible" variants={fadeIn}>
             <span className="block font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-900 mb-5">
@@ -171,7 +171,7 @@ const HowATSRecruitersWork = () => {
       </section>
 
       {/* What actually happens — numbered editorial sequence */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 pub-bg-cream">
         <div className="max-w-3xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -240,7 +240,7 @@ const HowATSRecruitersWork = () => {
       </section>
 
       {/* The honest playbook — alternating editorial rows */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 pub-bg-cream">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -296,9 +296,7 @@ const HowATSRecruitersWork = () => {
                           </p>
                           <div className="flex items-center gap-2">
                             <ArrowRight className="text-slate-900 shrink-0" size={16} />
-                            <p className="font-semibold text-slate-900">
-                              “stakeholder management”
-                            </p>
+                            <p className="font-semibold text-slate-900">“stakeholder management”</p>
                           </div>
                         </div>
                       )}
@@ -336,7 +334,7 @@ const HowATSRecruitersWork = () => {
       </section>
 
       {/* CTA — flat ink band with Aria's orbit mark on the right */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -359,10 +357,7 @@ const HowATSRecruitersWork = () => {
                 reframe your real experience in their language — quantified, ATS-clean, and 100%
                 truthful. No fabrication, no stuffing.
               </p>
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white py-4 px-8 rounded-md shadow-sm font-semibold transition-colors"
-              >
+              <Link to="/register" className="pub-btn pub-btn-gold">
                 Build an ATS-ready CV free
                 <ArrowRight size={20} />
               </Link>
