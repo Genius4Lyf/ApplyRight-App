@@ -21,9 +21,9 @@ describe('Studio transcript events', () => {
     // nothing about the behaviour it is named for. What the test actually means by
     // 'the regular response bubble' is that a guided choice gets no special treatment:
     // same side, same shape, same padding as anything the user typed themselves.
-    expect(selection?.className).toContain('rounded-[28px]');
-    expect(selection?.className).toContain('px-7');
-    expect(selection?.className).toContain('py-5');
+    expect(selection?.className).toContain('rounded-[22px]');
+    expect(selection?.className).toContain('px-[18px]');
+    expect(selection?.className).toContain('py-3');
     expect(screen.getByText('Responded to ARIA interview')).toBeTruthy();
   });
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion } from 'framer-motion';
-import { BriefcaseBusiness, PencilLine, X } from 'lucide-react';
+import { BriefcaseBusiness, ChevronDown, PencilLine, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAriaStudio } from '../../context/AriaStudioContext';
@@ -11,7 +11,9 @@ const MIN_JD_LENGTH = 25;
 // Permanent document context: this is intentionally a thin status line, not another
 // card in the conversation. It distinguishes the job this CV targets from whichever
 // past role Aria is currently interviewing the user about.
-const TargetJobStrip = ({ model }) => {
+// `variant="pill"` draws it as the Studio header's floating title (role over employer,
+// tap to open the job editor). The default band is kept for any other caller.
+const TargetJobStrip = ({ model, variant = 'strip' }) => {
   const { t } = useTranslation();
   const { cvData, draftId, studioPhase, updateTargetJob } = useAriaStudio();
   const targetJob = cvData?.targetJob || {};
@@ -43,6 +45,8 @@ const TargetJobStrip = ({ model }) => {
   const hasJd = Boolean(String(targetJob.description || '').trim());
   const role = targetJob.brief?.role || targetJob.title || t('ariaStudio.targetJobStrip.noRole');
   const canSave = title.trim() && description.trim().length >= MIN_JD_LENGTH && !saving;
+  const company = String(targetJob.brief?.company || '').trim();
+  const repeatsCompany = !!company && role.toLowerCase().includes(company.toLowerCase());
 
   const save = async () => {
     if (!canSave) return;
@@ -62,40 +66,80 @@ const TargetJobStrip = ({ model }) => {
     );
   };
 
-  return (
-    <>
-      <motion.div
-        initial={{ opacity: 0, y: -3 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.18 }}
-        className="relative z-[5] flex shrink-0 items-center gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/35 sm:px-4"
-      >
-        <BriefcaseBusiness
-          className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500"
-          aria-hidden="true"
-        />
-        <span className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500 sm:inline">
-          {t('ariaStudio.targetJobStrip.label')}
-        </span>
-        <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-slate-700 dark:text-slate-200">
+  const pill = (
+    <motion.button
+      type="button"
+      onClick={openEditor}
+      initial={{ opacity: 0, y: -3 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18 }}
+      aria-label={t('ariaStudio.targetJobStrip.pillAria', { role })}
+      title={role}
+      className="pointer-events-auto flex h-11 w-full min-w-0 max-w-full items-center sm:w-auto sm:max-w-[420px] gap-1.5 rounded-full border border-slate-200/80 bg-white pl-3.5 pr-2.5 text-left shadow-[0_2px_10px_rgba(15,23,42,0.08)] transition-colors hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-black/30 dark:hover:bg-slate-800"
+    >
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[14px] font-bold leading-[18px] text-slate-900 dark:text-white">
           {role}
         </span>
         <span
-          className={`hidden shrink-0 text-[10px] sm:inline ${
-            hasJd ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+          className={`truncate text-[11.5px] leading-[15px] ${
+            hasJd ? 'text-slate-500 dark:text-slate-400' : 'text-amber-700 dark:text-amber-400'
           }`}
         >
-          {hasJd ? t('ariaStudio.targetJobStrip.jdAdded') : t('ariaStudio.targetJobStrip.noJd')}
+          {company && !repeatsCompany
+            ? company
+            : hasJd
+              ? t('ariaStudio.targetJobStrip.jdAdded')
+              : t('ariaStudio.targetJobStrip.noJd')}
         </span>
-        <button
-          type="button"
-          onClick={openEditor}
-          className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-semibold text-slate-500 transition-colors hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      </span>
+      <ChevronDown
+        className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"
+        aria-hidden="true"
+      />
+    </motion.button>
+  );
+
+  return (
+    <>
+      {variant === 'pill' ? (
+        pill
+      ) : (
+        <motion.div
+          initial={{ opacity: 0, y: -3 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18 }}
+          className="relative z-[5] flex shrink-0 items-center gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2 dark:border-slate-800 dark:bg-slate-950/35 sm:px-4"
         >
-          <PencilLine className="h-3 w-3" aria-hidden="true" />
-          {hasJd ? t('ariaStudio.targetJobStrip.edit') : t('ariaStudio.targetJobStrip.add')}
-        </button>
-      </motion.div>
+          <BriefcaseBusiness
+            className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500"
+            aria-hidden="true"
+          />
+          <span className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500 sm:inline">
+            {t('ariaStudio.targetJobStrip.label')}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-slate-700 dark:text-slate-200">
+            {role}
+          </span>
+          <span
+            className={`hidden shrink-0 text-[10px] sm:inline ${
+              hasJd
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : 'text-amber-600 dark:text-amber-400'
+            }`}
+          >
+            {hasJd ? t('ariaStudio.targetJobStrip.jdAdded') : t('ariaStudio.targetJobStrip.noJd')}
+          </span>
+          <button
+            type="button"
+            onClick={openEditor}
+            className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[10.5px] font-semibold text-slate-500 transition-colors hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
+            <PencilLine className="h-3 w-3" aria-hidden="true" />
+            {hasJd ? t('ariaStudio.targetJobStrip.edit') : t('ariaStudio.targetJobStrip.add')}
+          </button>
+        </motion.div>
+      )}
 
       <AnimatePresence>
         {open && (

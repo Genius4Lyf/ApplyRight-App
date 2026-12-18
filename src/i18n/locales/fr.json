@@ -4669,6 +4669,7 @@
       "noRole": "Aucun poste cible",
       "jdAdded": "Offre ajoutée",
       "noJd": "Aucune description de poste",
+      "pillAria": "Poste cible : {{role}}. Touchez pour modifier le poste ou l’offre.",
       "edit": "Modifier",
       "add": "Ajouter l'offre",
       "editorTitleEdit": "Modifier le poste cible",

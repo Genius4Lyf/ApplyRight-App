@@ -4673,6 +4673,7 @@
       "noRole": "No target job yet",
       "jdAdded": "JD added",
       "noJd": "No job description",
+      "pillAria": "Target job: {{role}}. Tap to edit the role or job description.",
       "edit": "Edit",
       "add": "Add JD",
       "editorTitleEdit": "Edit target job",

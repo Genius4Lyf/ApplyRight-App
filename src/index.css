@@ -1123,11 +1123,33 @@
   flex-grow: 1;
 }
 
+/* The Studio header floats over the transcript, and this band fades the lines that scroll
+   up under it. It is a plain colour gradient on purpose, with no backdrop blur: the blurred
+   version removed in Aug 2026 smeared text. Solid for the first ~45% (behind the pills),
+   then eases out. Top only: the composer gets no fade. */
+.studio-top-fade {
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255) 0%,
+    rgb(255 255 255) 45%,
+    rgb(255 255 255 / 0.85) 67%,
+    rgb(255 255 255 / 0) 100%
+  );
+}
+.dark .studio-top-fade {
+  background: linear-gradient(
+    to bottom,
+    rgb(15 23 42) 0%,
+    rgb(15 23 42) 45%,
+    rgb(15 23 42 / 0.85) 67%,
+    rgb(15 23 42 / 0) 100%
+  );
+}
+
 @media (max-width: 639px) {
-  /* NO fade under the mobile header. It used to bleed a blurred white gradient 16px into
-     the transcript, which smeared whatever line happened to be scrolling under it —
-     softening a message is not the same as showing there is more above it, and on a phone
-     the header already reads as a header without help. Plain edges, plain scroll. */
+  /* No BLURRED fade under the mobile header: the old one smeared whatever line was
+     scrolling under it. The floating header now uses .studio-top-fade (plain gradient,
+     no blur) instead. */
 
   /* The Studio picker is a reading/control surface on mobile: its selected model,
      options, and explainer all share the same 17px text scale. */

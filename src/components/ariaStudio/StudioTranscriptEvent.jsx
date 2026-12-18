@@ -3,6 +3,7 @@ import React from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Check } from 'lucide-react';
 import { bubbleAnim } from '../../lib/ariaMotion';
 
 export const SelectedAnswerBubble = ({ children, eyebrow, reduce = false }) => {
@@ -11,10 +12,11 @@ export const SelectedAnswerBubble = ({ children, eyebrow, reduce = false }) => {
   return (
     <motion.div
       data-transcript-kind="selection"
-      className="self-end max-w-[92%] rounded-[28px] bg-[rgb(242,240,240)] text-[rgb(31,31,31)] dark:bg-slate-800 dark:text-slate-50 px-7 py-5"
+      className="self-end max-w-[92%] rounded-[22px] bg-[rgb(242,240,240)] text-[rgb(31,31,31)] dark:bg-slate-800 dark:text-slate-50 px-[18px] py-3"
       {...bubbleAnim('user', reduce)}
     >
-      <span className="mb-1 block font-mono text-[9px] font-semibold uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
+      <span className="mb-1 flex items-center gap-1 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">
+        <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {/* Defaults to the system wording, because most of these bubbles ARE a
             recorded interview answer. A caller that knows better — the requirement
             tap, where the user asked rather than answered — says so. */}
@@ -71,7 +73,7 @@ export const StudioPhaseDivider = ({ children, reduce = false }) => (
         then stretched the whole page sideways. `title` keeps the full text reachable. */}
     <span
       title={typeof children === 'string' ? children : undefined}
-      className="min-w-0 truncate text-[10px] font-semibold text-slate-500 dark:text-slate-400"
+      className="min-w-0 truncate text-[12px] font-semibold text-slate-500 dark:text-slate-400"
     >
       ✓ {children}
     </span>
