@@ -4990,7 +4990,8 @@
         "applications": "Candidatures"
       },
       "noCvsYet": "Aucun CV ici pour l'instant.",
-      "noApplicationsYet": "Aucune analyse de poste ici pour l'instant."
+      "noApplicationsYet": "Aucune analyse de poste ici pour l'instant.",
+      "theme": "Thème"
     },
     "skillsBuild": {
       "bodyWithJob": "Je vais lire les postes et projets que vous venez de décrire et en tirer les compétences techniques que vous pouvez réellement justifier, en priorisant ce que ce poste demande. Puis je vous interrogerai sur celles que vos postes impliquent d’ordinaire mais que l’on pense rarement à noter. Vous choisissez lesquelles ajouter.",
@@ -5741,6 +5742,12 @@
       "chat": "Discussion",
       "edit": "Modifier",
       "studio": "Studio CV"
+    },
+    "themePicker": {
+      "title": "Thème",
+      "hint": "Touchez une couleur pour voir l'appli changer.",
+      "close": "Fermer",
+      "done": "Terminé"
     }
   },
   "seo": {

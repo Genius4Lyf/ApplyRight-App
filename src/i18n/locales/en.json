@@ -4994,7 +4994,8 @@
         "applications": "Applications"
       },
       "noCvsYet": "No CVs here yet.",
-      "noApplicationsYet": "No job analyses here yet."
+      "noApplicationsYet": "No job analyses here yet.",
+      "theme": "Theme"
     },
     "skillsBuild": {
       "bodyWithJob": "I'll read the roles and projects you just described and pull out the hard skills you can actually back up, weighted toward what this job asks for. Then I'll ask about the ones your roles usually involve but people rarely think to write down. You pick which ones go in.",
@@ -5745,6 +5746,12 @@
       "chat": "Chat",
       "edit": "Edit",
       "studio": "Studio"
+    },
+    "themePicker": {
+      "title": "Theme",
+      "hint": "Tap a colour to see the app change.",
+      "close": "Close",
+      "done": "Done"
     }
   },
   "seo": {

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { formatRelative } from '../../lib/relativeDate';
-import { Plus, Trash2, Pencil, Copy, MoreHorizontal } from 'lucide-react';
+import { Plus, Trash2, Pencil, Copy, MoreHorizontal, Palette } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { bandOf } from '../../lib/applicationInsights';
 import { BAND_TEXT, TAG_TONE } from '../../lib/noteStyles';
@@ -49,6 +49,7 @@ const SessionRail = ({
   duplicatingId,
   onNewTailoring,
   onNewCv,
+  onOpenThemes,
   onOpenGuide,
   onBeforeCreditStore,
 }) => {
@@ -165,6 +166,16 @@ const SessionRail = ({
           </span>
           {t('workspace.newCv.label')}
         </button>
+        {/* Theme sits right under New CV (GENIUS, 2026-12-18): it opens a picker that
+          floats over the chat, so the whole screen changes as a colour is tapped. */}
+        {onOpenThemes && (
+          <button type="button" onClick={onOpenThemes} className={ACTION_ROW}>
+            <span className={ACTION_ICON}>
+              <Palette className="h-4 w-4" />
+            </span>
+            {t('ariaStudio.sessionRail.theme')}
+          </button>
+        )}
       </div>
 
       <StudioSidebarNav
