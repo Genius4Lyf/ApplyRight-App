@@ -41,10 +41,13 @@ const Reveal = ({ children, delay = 0, className = '', as = 'div' }) => {
   const Tag = Motion[as] || Motion.div;
   return (
     <Tag
-      initial={{ opacity: 0, y: 28 }}
+      // Starts BEFORE the block scrolls into view (the 160px bottom margin) and needs
+      // only a sliver of it on screen, so a phone never scrolls onto an empty section
+      // waiting for 20% of a tall block to show. (Reported on iPhone, Dec 18.)
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0, margin: '0px 0px 160px 0px' }}
+      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
