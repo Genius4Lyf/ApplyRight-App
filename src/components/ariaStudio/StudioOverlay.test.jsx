@@ -135,6 +135,40 @@ describe('StudioOverlay — the working panel is a side sheet, not a bottom one'
     expect(classesOf(panel())).not.toContain('w-full');
   });
 
+  it('uses a neutral off-white, with no blue tint', () => {
+    // Matched to Claude Duet's drawer, which GENIUS asked for by name.
+    historyStateIs(null);
+    mount(true);
+    expect(classesOf(panel())).toContain('bg-[#f9f9f9]');
+    expect(classesOf(panel())).not.toContain('bg-slate-50');
+  });
+
+  it('leaves the dimming to a page that pushes itself aside', () => {
+    // Aria Studio slides its page aside as a dimmed, rounded card. Its corners only read
+    // if the space around the card is the drawer's own white, so the scrim must not
+    // darken it, and the drawer drops its shadow. The scrim still closes the drawer.
+    historyStateIs(null);
+    const onClose = vi.fn();
+    render(
+      <StudioOverlay open onClose={onClose} side="left" pushesPage label="Sessions">
+        <p>rail</p>
+      </StudioOverlay>
+    );
+    const scrim = document.querySelector('[role="dialog"] > div:first-child');
+    expect(classesOf(scrim).some((c) => c.startsWith('bg-'))).toBe(false);
+    expect(classesOf(panel())).not.toContain('shadow-xl');
+    fireEvent.click(scrim);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('keeps its own scrim and shadow otherwise', () => {
+    historyStateIs(null);
+    mount(true);
+    const scrim = document.querySelector('[role="dialog"] > div:first-child');
+    expect(classesOf(scrim)).toContain('bg-slate-900/50');
+    expect(classesOf(panel())).toContain('shadow-xl');
+  });
+
   it('keeps the way out that full width removes', () => {
     // Edge to edge means there is no scrim left to tap, so Escape and the pushed history
     // entry stop being conveniences and become the exits. Escape is asserted here; the

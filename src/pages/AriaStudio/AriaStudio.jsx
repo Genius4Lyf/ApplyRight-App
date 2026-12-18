@@ -1,11 +1,13 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { trashFlash } from '../../lib/trashFlash';
 import { useTranslation } from 'react-i18next';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { PanelLeft, Briefcase, Heart } from 'lucide-react';
+import { Briefcase, Heart } from 'lucide-react';
+import DrawerMenuIcon from '../../components/workspace/DrawerMenuIcon';
 import { AriaStudioProvider, useAriaStudio } from '../../context/AriaStudioContext';
 import { useStudioLayout, studioMainAttrs } from '../../hooks/useStudioLayout';
 import { editorUnlocked, editorJustUnlocked, finishableNow } from '../../lib/studioFlow';
@@ -93,8 +95,12 @@ const StudioDesk = () => {
   // screen: the CV Studio included, which opens here rather than on its own route, so
   // the chat is one tap away and never reloads. Health is not a page; it stays the
   // heart at the top right and opens as a sheet over whichever page is showing. Before a
-  // CV exists there is nothing to switch to, so the bar stays away.
+  // CV exists there is nothing to switch to, but the bar still shows from the first
+  // moment on a phone (GENIUS noticed it missing on first entry), with Edit and Studio
+  // greyed out until there is a CV to open in them. `usePhoneNav` keeps meaning "the
+  // pages can be switched"; `showPhoneBar` is only whether the bar is on screen.
   const usePhoneNav = layout.isMobile && !!cvData?._id;
+  const showPhoneBar = layout.isMobile;
   const [phoneTab, setPhoneTab] = useState('chat');
   // Each visit to the Studio tab mounts the Studio afresh, so it always opens on what
   // the chat just wrote rather than on what it read last time.
@@ -102,7 +108,7 @@ const StudioDesk = () => {
   const chatColRef = useRef(null);
   // The bar steps aside while the keyboard is up, and comes back when it goes down, even
   // if the message box keeps focus (phones often dismiss the keyboard without a blur).
-  const keyboardUp = usePhoneKeyboard({ enabled: usePhoneNav, containerRef: chatColRef });
+  const keyboardUp = usePhoneKeyboard({ enabled: showPhoneBar, containerRef: chatColRef });
   // A new session, or a width that no longer has the bar, starts back on the chat.
   useEffect(() => {
     setPhoneTab('chat');
@@ -603,14 +609,28 @@ const StudioDesk = () => {
         layout.railOverlay
           ? {
               transform: `translateX(${LEFT_DRAWER_WIDTH}) scale(0.96)`,
-              borderRadius: 28,
+              borderRadius: 32,
             }
           : undefined
       }
       // The bottom nav takes over the home-indicator inset, so the composer above it
       // drops its own (see .studio-composer-dock in index.css).
-      data-phone-nav={usePhoneNav && !keyboardUp ? 'on' : undefined}
+      data-phone-nav={showPhoneBar && !keyboardUp ? 'on' : undefined}
     >
+      {/* What shows around the page while it is pushed aside: the drawer's own off-white,
+          so the card's rounded corners read against it, as in Claude Duet. Portalled
+          under everything (-z-10) because it must not move with the page. */}
+      {createPortal(
+        <div aria-hidden="true" className="fixed inset-0 -z-10 bg-[#f9f9f9] dark:bg-slate-900" />,
+        document.body
+      )}
+      {/* The pushed-aside card's own dim. It fades with the slide and never takes taps:
+          the drawer's scrim above it is what closes the drawer. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[100] bg-black/40 transition-opacity duration-300 ease-out motion-reduce:transition-none"
+        style={{ opacity: layout.railOverlay ? 1 : 0 }}
+      />
       <main
         className="studio-main flex-1 min-h-0 w-full flex min-w-0"
         {...studioMainAttrs({
@@ -668,7 +688,7 @@ const StudioDesk = () => {
               }
               className={`pointer-events-auto shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors ${FLOATING_PILL}`}
             >
-              <PanelLeft className="w-5 h-5" />
+              <DrawerMenuIcon className="w-5 h-5" />
             </button>
 
             {/* A SPACER, and deliberately nothing else.
@@ -907,11 +927,12 @@ const StudioDesk = () => {
       </main>
 
       <AnimatePresence initial={false}>
-        {usePhoneNav && !keyboardUp && (
+        {showPhoneBar && !keyboardUp && (
           <StudioBottomNav
             key="studio-bottom-nav"
             tab={phonePage || 'chat'}
             onSelect={goToPhoneTab}
+            canSwitch={usePhoneNav}
             editorReady={editorReady}
           />
         )}
@@ -922,6 +943,7 @@ const StudioDesk = () => {
         open={layout.railOverlay}
         onClose={() => layout.setRailOverlay(false)}
         side="left"
+        pushesPage
         label={t('ariaStudio.desk.studioSessions')}
       >
         <SessionRail {...railProps} />

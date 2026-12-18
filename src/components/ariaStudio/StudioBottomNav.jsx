@@ -31,7 +31,9 @@ const TABS = [
   { id: 'studio', Icon: LayoutTemplate, labelKey: 'ariaStudio.bottomNav.studio' },
 ];
 
-const StudioBottomNav = ({ tab, onSelect, editorReady = false }) => {
+// `canSwitch` is false before there is a CV: the bar still shows, so the screen looks the
+// same from the first visit, but Edit and Studio are greyed out and do nothing yet.
+const StudioBottomNav = ({ tab, onSelect, editorReady = false, canSwitch = true }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
 
@@ -56,13 +58,15 @@ const StudioBottomNav = ({ tab, onSelect, editorReady = false }) => {
         {/* eslint-disable-next-line no-unused-vars */}
         {TABS.map(({ id, Icon, labelKey }) => {
           const active = tab === id;
+          const locked = !canSwitch && id !== 'chat';
           return (
             <button
               key={id}
               type="button"
               onClick={() => onSelect(id)}
+              disabled={locked}
               aria-current={active ? 'page' : undefined}
-              className={item(active)}
+              className={`${item(active)} ${locked ? 'opacity-40 pointer-events-none' : ''}`}
             >
               <span className="relative inline-flex">
                 <Icon

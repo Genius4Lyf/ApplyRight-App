@@ -85,7 +85,7 @@ const StudioSidebarNav = ({
   const inCvStudio = at('/cv-studio') || at('/resume');
 
   const rowClass =
-    'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-[16px] sm:text-[13.5px] text-slate-700 dark:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/60 transition-colors text-left';
+    'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-[16px] sm:text-[13.5px] text-slate-700 dark:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-slate-800/60 transition-colors text-left';
 
   if (!isAuthenticated) return null;
 
@@ -197,7 +197,7 @@ export const SidebarWallet = ({ surface = 'prep', onBeforeNavigate, className = 
             the way to add credits reads as a control rather than a line of text. */}
         <span
           aria-hidden="true"
-          className="flex h-7 w-7 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-slate-200/70 text-slate-700 transition-colors group-hover:bg-slate-300/70 dark:bg-slate-800 dark:text-slate-200 dark:group-hover:bg-slate-700"
+          className="flex h-7 w-7 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-black/[0.09] text-slate-700 transition-colors group-hover:bg-black/[0.13] dark:bg-slate-800 dark:text-slate-200 dark:group-hover:bg-slate-700"
         >
           <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
         </span>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { PanelLeft } from 'lucide-react';
+import DrawerMenuIcon from './DrawerMenuIcon';
 import { useTranslation } from 'react-i18next';
 
 // One affordance, four headers. The workspace sidebar is drawn OVER the page rather than
@@ -22,7 +22,7 @@ const SidebarToggle = ({ onClick, className = '' }) => {
       title={label}
       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 dark:focus-visible:ring-slate-100 ${className}`}
     >
-      <PanelLeft className="h-4 w-4" />
+      <DrawerMenuIcon className="h-4 w-4" />
     </button>
   );
 };
