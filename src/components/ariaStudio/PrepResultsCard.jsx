@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mail, MessageSquare } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import AriaCard from './AriaCard';
 import FitScoreCard from '../FitScoreCard';
 import GenerationModelRow from '../cv/GenerationModelRow';
@@ -8,7 +8,6 @@ import CreditGate from '../CreditGate';
 import { ReadyChip, GhostButton, InkButton } from '../ui/ToolkitButtons';
 import { CREDIT_COSTS } from '../../lib/credits';
 import { costForActionTier, tierOf } from '../../lib/models';
-import { hasInterviewPrep } from '../../utils/interviewPrep';
 import { decodeEntities } from '../../lib/decodeEntities';
 
 // One row of the "what next" list. The two actions differ in what they produce, not in
@@ -47,6 +46,7 @@ const ActionRow = ({ icon: Icon, title, body, children, extra }) => (
 // possible next steps and offering all of them is how a result becomes a menu nobody
 // reads; these are the ones that produce something you can send or use.
 //
+// The interview prep row was removed with the interview prep area on 2026-12-18.
 // "Build a CV for this role" used to lead this list and was removed: an analysis is a
 // verdict on a CV that already exists, so offering to start a NEW one from it read as a
 // non-sequitur. Starting a build belongs where a build starts, not at the end of a
@@ -57,10 +57,7 @@ const PrepResultsCard = ({
   company,
   onCoverLetter,
   onViewCoverLetter,
-  onInterviewPrep,
-  onViewInterviewPrep,
   generatingCoverLetter,
-  generatingPrep,
   coverLetterFreeRemaining = 0,
   genModelId,
   onGenModel,
@@ -78,9 +75,6 @@ const PrepResultsCard = ({
   // The free daily letter is a STANDARD letter — the server refuses to spend it on a Pro
   // one, so the chip must not promise it either.
   const letterIsFree = letterTier !== 'flagship' && coverLetterFreeRemaining > 0;
-
-  const prepCost = CREDIT_COSTS.GENERATE_INTERVIEW;
-  const prepReady = hasInterviewPrep(application);
 
   // Scraped titles routinely carry the company already ("… at Starsight Energy Nigeria
   // 2026"), and appending it again produced "… at Starsight Energy Nigeria 2026 at
@@ -150,28 +144,6 @@ const PrepResultsCard = ({
                   disabled={generatingCoverLetter}
                   cost={letterCost}
                   freeLabel={letterIsFree ? t('dashboard.toolkit.freeToday') : null}
-                />
-              </CreditGate>
-            )}
-          </ActionRow>
-
-          <ActionRow
-            icon={MessageSquare}
-            title={t('ariaStudio.prep.interviewPrepTitle')}
-            body={t('ariaStudio.prep.interviewPrepBody')}
-          >
-            {prepReady ? (
-              <>
-                <ReadyChip />
-                <GhostButton onClick={onViewInterviewPrep}>{t('ariaStudio.prep.view')}</GhostButton>
-              </>
-            ) : (
-              <CreditGate cost={prepCost}>
-                <InkButton
-                  onClick={onInterviewPrep}
-                  generating={generatingPrep}
-                  disabled={generatingPrep}
-                  cost={prepCost}
                 />
               </CreditGate>
             )}

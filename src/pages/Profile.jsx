@@ -483,10 +483,10 @@ const Profile = () => {
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                          Interview Prep
+                          Check my CV against a job
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
-                          Questions, answers, talking points
+                          Fit score and a cover letter
                         </p>
                       </div>
                     </button>

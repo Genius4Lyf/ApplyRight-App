@@ -490,11 +490,6 @@ const CVService = {
     return res.data;
   },
 
-  generateInterviewPrep: async (applicationId) => {
-    const res = await api.post(`/analysis/${applicationId}/generate-interview`);
-    return res.data;
-  },
-
   // Generate a Word (.docx) from the CV data (server-side via the `docx` lib).
   // Mirrors generatePdf: same download paywall (402 → typed Error with
   // `.code === 'NEED_DOWNLOAD'`), and every other error status is decoded out of

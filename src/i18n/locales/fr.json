@@ -170,7 +170,6 @@
     "earnings": "Revenus",
     "myCvs": "Mes CV",
     "myApplications": "Mes candidatures",
-    "interviewPrep": "Préparation aux entretiens",
     "pricing": "Tarifs",
     "account": {
       "defaultUser": "Utilisateur",
@@ -615,7 +614,7 @@
     "giveFeedback": "Donner votre avis",
     "builtFor": "Conçu pour les candidats du monde entier.",
     "disclaimerLabel": "Avertissement :",
-    "disclaimerBody": "ApplyRight est un outil de préparation aux entretiens. Les simulations, conversations vocales et questions générées servent uniquement à s’entraîner et à gagner en confiance. Les questions simulées dans l’application sont données à titre d’exemple et ne préjugent pas des questions réellement posées lors de votre processus de recrutement."
+    "disclaimerBody": "ApplyRight est un outil de CV et de candidature. Les scores d’adéquation, suggestions et contenus générés sont des repères pour postuler en confiance. Ils ne garantissent ni un entretien ni une offre d’emploi."
   },
   "onboarding": {
     "step1": {
@@ -885,7 +884,6 @@
         "label": "Gratuit",
         "tagline": "Créez, partagez et préparez-vous — gratuit à vie.",
         "features": {
-          "0": "Préparation aux entretiens : questions d’entraînement, anecdotes STAR et suivi de votre préparation",
           "1": "Aria Studio — construisez un CV dans une conversation, avec ou sans offre en tête",
           "2": "Aria dans le créateur de CV — construisez-le avec elle, section par section",
           "3": "Santé du CV et Correspondance au poste en direct — gratuit, toujours",
@@ -982,7 +980,7 @@
       "payg": {
         "features": {
           "0": "Les crédits n’expirent jamais",
-          "1": "Utilisez-les pour la rédaction de CV, les lettres de motivation, les modèles premium et la préparation aux entretiens"
+          "1": "Utilisez-les pour la rédaction de CV, les lettres de motivation et les modèles premium"
         }
       },
       "cvDownload": {
@@ -1090,7 +1088,7 @@
     "pricing": {
       "eyebrow": "Tarifs · paiement unique · sans reconduction",
       "headingSeeker": "Ne payez que ce que vous utilisez",
-      "subcopySeeker": "Sans abonnement. Achetez des <strong>crédits IA</strong> quand vous en avez besoin pour votre CV, vos lettres de motivation et votre préparation aux entretiens, et payez chaque téléchargement de CV.",
+      "subcopySeeker": "Sans abonnement. Achetez des <strong>crédits IA</strong> quand vous en avez besoin pour votre CV et vos lettres de motivation, et payez chaque téléchargement de CV.",
       "forJobSeekers": "Pour les candidats",
       "forCvAgents": "Pour les rédacteurs de CV",
       "getStarted": "Commencer",
@@ -4237,16 +4235,9 @@
       "indexTitle": "Vos CV terminés",
       "indexBlurb": "Choisissez-en un dans la barre latérale pour le mettre en forme et le télécharger."
     },
-    "prep": {
-      "title": "Préparation d'entretien",
-      "indexTitle": "Vos entretiens",
-      "indexBlurb": "Choisissez-en un dans la barre latérale pour continuer, ou analysez un poste pour en démarrer un.",
-      "listLabel": "Candidatures",
-      "empty": "Aucune préparation d'entretien. Lancez une analyse de poste dans Aria Studio et elle apparaîtra ici."
-    },
     "interview": {
-      "label": "Préparez-moi à un entretien",
-      "short": "Préparez-moi"
+      "label": "Comparer mon CV à une offre",
+      "short": "Comparer"
     }
   },
   "ariaStudio": {
@@ -4664,7 +4655,7 @@
       "deleteEntirely": "Supprimer le CV entièrement",
       "deleteOnly": "Supprimer",
       "deleteThisAnalysis": "Supprimer cette analyse ?",
-      "applicationBody": "Cela supprime l'analyse pour <b>{{name}}</b>, ainsi que la lettre de motivation et la préparation d'entretien enregistrées avec elle. La relancer coûte des crédits."
+      "applicationBody": "Cela supprime l'analyse pour <b>{{name}}</b>, ainsi que la lettre de motivation enregistrée avec elle. La relancer coûte des crédits."
     },
     "entryPicker": {
       "whichOne": "Lequel devrions-nous affiner ?",
@@ -4745,8 +4736,8 @@
       "buildStepThree": "Consultez votre CV finalisé en direct",
       "buildCta": "Commencer mon CV",
       "buildNote": "Complétez votre CV, modifiez-le et revenez quand vous le souhaitez.",
-      "prepTitle": "Préparez-moi à un entretien",
-      "prepBody": "Comparez un CV que vous avez déjà à une offre, et repartez avec de quoi postuler."
+      "prepTitle": "Comparer mon CV à une offre",
+      "prepBody": "Voyez si un CV que vous avez déjà correspond à une offre, et obtenez une lettre de motivation pour postuler."
     },
     "roleBrief": {
       "ariasRead": "La lecture d'Aria",
@@ -4872,7 +4863,7 @@
       "removeOrDeleteCv": "Retirer ou supprimer ce CV",
       "deleteTailoring": "Supprimer cette adaptation",
       "deleteAria": "Supprimer {{heading}}",
-      "newPrep": "Préparer un entretien",
+      "newPrep": "Comparer un CV à une offre",
       "newPrepShort": "Entretien",
       "cvTag": "CV",
       "applicationTag": "Analyse",
@@ -5604,10 +5595,7 @@
       "whatNextBodyCompany": "Deux choses à faire pour {{jobTitle}} chez {{company}}.",
       "coverLetterTitle": "Lettre de motivation",
       "coverLetterBody": "Rédigée à partir de votre CV et de cette offre.",
-      "interviewPrepTitle": "Préparation à l'entretien",
-      "interviewPrepBody": "Les questions probables pour ce poste, et comment y répondre.",
       "viewAndDownload": "Voir et télécharger",
-      "view": "Voir",
       "analyzeCta": "Analyser · {{cost}} cr",
       "analyzing": {
         "readingCv": "Lecture de votre CV…",

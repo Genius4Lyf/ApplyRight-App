@@ -4,9 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { trashFlash } from '../lib/trashFlash';
 import CVService from '../services/cv.service';
-import InterviewPrepService from '../services/interviewPrep.service';
 import { getCompletionStatus } from '../lib/cvCompleteness';
-import { toCvRow, toPrepRow } from '../lib/workspaceRows';
+import { toCvRow } from '../lib/workspaceRows';
 import StudioOverlay from '../components/ariaStudio/StudioOverlay';
 import WorkspaceSidebar from '../components/workspace/WorkspaceSidebar';
 import { useWorkspaceLayout } from './useWorkspaceLayout';
@@ -20,7 +19,6 @@ import { useWorkspaceLayout } from './useWorkspaceLayout';
 //
 //   scope 'builder'  — CVs not born in Aria; a row resumes in the wizard
 //   scope 'cvStudio' — FINISHED CVs; a row opens in the document studio
-//   scope 'prep'     — applications with interview prep; a row opens its dashboard
 //   scope 'account'  — NO LIST. Profile, Upgrade and the credit store are account
 //                      surfaces: nothing about them is a collection you pick from, so
 //                      this scope carries only the nav, the wallet and the profile
@@ -42,7 +40,6 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('all');
 
-  const isPrep = scope === 'prep';
   const isStudio = scope === 'cvStudio';
   const isAccount = scope === 'account';
 
@@ -74,9 +71,7 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
     (async () => {
       if (rows === null) setLoading(true);
       try {
-        const data = isPrep
-          ? (await InterviewPrepService.list()).items || []
-          : await CVService.listCvs(scope === 'cvStudio' ? 'all' : 'builder');
+        const data = await CVService.listCvs(scope === 'cvStudio' ? 'all' : 'builder');
         if (alive) setRows(data);
       } catch {
         // A sidebar that cannot load its list still has to offer the way OUT of the page,
@@ -91,16 +86,13 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
       alive = false;
     };
     // `activeId` is a dep so an inline panel refreshes when you switch rows from it: the
-    // row you just left is stale the moment you leave it (a prep row carries a readiness
-    // score that the visit itself can move). `rows` is read to decide whether to show a
+    // row you just left is stale the moment you leave it. `rows` is read to decide whether to show a
     // loader, but must not retrigger the fetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listVisible, scope, isPrep, activeId]);
+  }, [listVisible, scope, activeId]);
 
   const visible = useMemo(() => {
     const list = rows || [];
-    if (isPrep) return list.map((app) => toPrepRow(app, t));
-
     // The studio is where a FINISHED CV goes: you pick a template, adjust the design and
     // download it. A half-written draft has no answer to any of those questions, so this
     // list is fixed to complete CVs rather than offering a filter nobody would move off
@@ -119,17 +111,16 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
         ? list
         : list.filter((cv) => getCompletionStatus(cv).isComplete === (filter === 'complete'));
     return filtered.map((cv) => toCvRow(cv, t));
-  }, [rows, filter, isPrep, isStudio, t]);
+  }, [rows, filter, isStudio, t]);
 
   const openRow = useCallback(
     (row) => {
       closeSidebar();
-      if (isPrep) return navigate(`/interview-prep/${row.id}`);
       // Each surface keeps you where you are: the builder resumes in the wizard, the
       // studio opens the document. Same CV, different question being asked of it.
       return navigate(scope === 'cvStudio' ? `/resume/${row.id}` : `/cv-builder/${row.id}`);
     },
-    [closeSidebar, isPrep, navigate, scope]
+    [closeSidebar, navigate, scope]
   );
 
   const deleteRow = useCallback(
@@ -148,7 +139,7 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
     [t]
   );
 
-  const copy = isAccount ? 'account' : isPrep ? 'prep' : isStudio ? 'cvStudio' : 'builder';
+  const copy = isAccount ? 'account' : isStudio ? 'cvStudio' : 'builder';
 
   // One definition for both presentations, so the inline panel and the drawer cannot
   // drift into being two different lists. Only `onClose` differs: inline it collapses the
@@ -160,32 +151,29 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
     activeId,
     filter,
     onFilterChange: setFilter,
-    filterOptions:
-      isPrep || isStudio
-        ? null
-        : [
-            { key: 'all', label: t('workspace.builder.filters.all') },
-            { key: 'inProgress', label: t('workspace.builder.filters.inProgress') },
-            { key: 'complete', label: t('workspace.builder.filters.complete') },
-          ],
+    filterOptions: isStudio
+      ? null
+      : [
+          { key: 'all', label: t('workspace.builder.filters.all') },
+          { key: 'inProgress', label: t('workspace.builder.filters.inProgress') },
+          { key: 'complete', label: t('workspace.builder.filters.complete') },
+        ],
     title: t(`workspace.${copy}.title`),
     listLabel: t(`workspace.${copy}.listLabel`),
-    emptyLabel: isPrep
-      ? t('workspace.prep.empty')
-      : isStudio
-        ? t('workspace.cvStudio.empty')
-        : filter === 'all'
-          ? t('workspace.builder.empty')
-          : t('workspace.builder.emptyFiltered'),
+    emptyLabel: isStudio
+      ? t('workspace.cvStudio.empty')
+      : filter === 'all'
+        ? t('workspace.builder.empty')
+        : t('workspace.builder.emptyFiltered'),
     onSelect: openRow,
-    onDelete: isPrep ? undefined : deleteRow,
+    onDelete: deleteRow,
     onBuildWithAria: () => navigate('/aria-studio', { state: { start: 'build' } }),
     onBuildWithBuilder: () => navigate('/cv-builder/new'),
     onInterview: () => navigate('/aria-studio', { state: { start: 'prep' } }),
-    // Which minutes the account block should name. Every workspace surface here is an
-    // interview-or-CV list rather than the Studio itself, so none of them spend Aria call
-    // minutes; the Studio passes its own 'studio' from SessionRail.
-    surface: 'prep',
+    // Which minutes the account block should name. Every workspace surface here is a CV
+    // list rather than the Studio itself, so none of them spend Aria call minutes; the
+    // Studio passes its own 'studio' from SessionRail.
+    surface: 'workspace',
   };
 
   const sidebar = (

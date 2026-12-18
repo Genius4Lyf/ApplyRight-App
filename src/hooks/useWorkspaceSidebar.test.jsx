@@ -25,9 +25,6 @@ vi.mock('sonner', () => {
 vi.mock('../services/cv.service', () => ({
   default: { listCvs: vi.fn().mockResolvedValue([]), deleteDraft: vi.fn().mockResolvedValue({}) },
 }));
-vi.mock('../services/interviewPrep.service', () => ({
-  default: { list: vi.fn().mockResolvedValue({ items: [] }) },
-}));
 
 // The nav + profile blocks fetch a wallet and read the router; neither is what this is
 // about.
@@ -35,7 +32,6 @@ vi.mock('../components/ariaStudio/StudioSidebarNav', () => ({ default: () => nul
 vi.mock('../components/ariaStudio/StudioSidebarProfile', () => ({ default: () => null }));
 
 import CVService from '../services/cv.service';
-import InterviewPrepService from '../services/interviewPrep.service';
 import { useWorkspaceSidebar } from './useWorkspaceSidebar';
 
 const COMPLETE_CV = {
@@ -69,12 +65,6 @@ const PARTIAL_CV = {
   skills: [],
 };
 
-const PREPPED_APPLICATION = {
-  _id: 'app-1',
-  jobId: { title: 'Rig Electrician', company: 'Seadrill' },
-  interviewPrep: { savedAt: '2026-08-20' },
-};
-
 const Host = ({ scope, activeId }) => {
   const { openSidebar, sidebar } = useWorkspaceSidebar({ scope, activeId });
   return (
@@ -93,7 +83,6 @@ const open = () => fireEvent.click(screen.getByRole('button', { name: 'open' }))
 beforeEach(() => {
   vi.clearAllMocks();
   CVService.listCvs.mockResolvedValue([COMPLETE_CV, ARIA_CV, PARTIAL_CV]);
-  InterviewPrepService.list.mockResolvedValue({ items: [PREPPED_APPLICATION] });
 });
 
 afterEach(() => cleanup());
@@ -119,14 +108,6 @@ describe('useWorkspaceSidebar — which list a surface gets', () => {
     open();
     await waitFor(() => expect(CVService.listCvs).toHaveBeenCalledWith('all'));
   });
-
-  it('asks the prep endpoint on a prep dashboard, not the CV one', async () => {
-    mount('prep');
-    open();
-    await waitFor(() => expect(InterviewPrepService.list).toHaveBeenCalled());
-    expect(CVService.listCvs).not.toHaveBeenCalled();
-    expect(await screen.findByText('Rig Electrician')).toBeTruthy();
-  });
 });
 
 describe('useWorkspaceSidebar — a row keeps you where you are', () => {
@@ -149,13 +130,6 @@ describe('useWorkspaceSidebar — a row keeps you where you are', () => {
     fireEvent.click(screen.getByText('Aria Draft'));
     expect(navigate).toHaveBeenCalledWith('/resume/cv-aria');
   });
-
-  it('opens the prep dashboard from a prep dashboard', async () => {
-    mount('prep');
-    open();
-    fireEvent.click(await screen.findByText('Rig Electrician'));
-    expect(navigate).toHaveBeenCalledWith('/interview-prep/app-1');
-  });
 });
 
 describe('useWorkspaceSidebar — what each scope offers', () => {
@@ -169,17 +143,6 @@ describe('useWorkspaceSidebar — what each scope offers', () => {
 
     expect(screen.getByText('Offshore Electrician')).toBeTruthy();
     expect(screen.queryByText('Graduate CV')).toBeNull();
-  });
-
-  it('offers no filter and no delete on a prep list', async () => {
-    // An application is not a document you own in the same way — there is nothing here to
-    // slice by, and deleting one would take an analysis with it.
-    mount('prep');
-    open();
-    await screen.findByText('Rig Electrician');
-
-    expect(screen.queryByRole('button', { name: /filter this list/i })).toBeNull();
-    expect(screen.queryByRole('button', { name: /delete/i })).toBeNull();
   });
 
   it('shows only FINISHED CVs in the studio, from both authors', async () => {
@@ -231,12 +194,12 @@ describe('useWorkspaceSidebar — what each scope offers', () => {
 
 // ── Persistent mode ──
 //
-// One surface (the interview prep dashboard) carries this list as a COLUMN of the page
+// A surface can carry this list as a COLUMN of the page
 // rather than a drawer over it. That flips two things that the drawer's whole design
 // depended on — the list is now always on screen, and "open" stops being a moment — so
 // the properties that survive the flip are pinned here.
 
-const PersistentHost = ({ scope = 'prep', activeId, persistent = true }) => {
+const PersistentHost = ({ scope = 'cvStudio', activeId, persistent = true }) => {
   const { sidebar, inlineSidebar, openSidebar } = useWorkspaceSidebar({
     scope,
     activeId,
@@ -274,22 +237,21 @@ describe('useWorkspaceSidebar — carried as a column', () => {
 
   it('fetches on MOUNT, because a panel that is always visible is never unasked-for', async () => {
     stubWide();
-    render(<PersistentHost activeId="app-1" />);
+    render(<PersistentHost activeId="cv-done" />);
     // No click. The list is on screen, so it has to have something in it.
-    await waitFor(() => expect(InterviewPrepService.list).toHaveBeenCalled());
-    expect(await screen.findByText('Rig Electrician')).toBeTruthy();
+    await waitFor(() => expect(CVService.listCvs).toHaveBeenCalled());
+    expect(await screen.findByText('Offshore Electrician')).toBeTruthy();
   });
 
   it('refreshes when you switch rows from it', async () => {
-    // The page stays MOUNTED across /interview-prep/:id changes, so without this the list
-    // would freeze at whatever it held on first load — the active marker sliding over
-    // stale rows and stale readiness scores.
+    // A host page can stay MOUNTED across row changes, so without this the list would
+    // freeze at whatever it held on first load — the active marker sliding over stale rows.
     stubWide();
-    const view = render(<PersistentHost activeId="app-1" />);
-    await waitFor(() => expect(InterviewPrepService.list).toHaveBeenCalledTimes(1));
+    const view = render(<PersistentHost activeId="cv-done" />);
+    await waitFor(() => expect(CVService.listCvs).toHaveBeenCalledTimes(1));
 
-    view.rerender(<PersistentHost activeId="app-2" />);
-    await waitFor(() => expect(InterviewPrepService.list).toHaveBeenCalledTimes(2));
+    view.rerender(<PersistentHost activeId="cv-aria" />);
+    await waitFor(() => expect(CVService.listCvs).toHaveBeenCalledTimes(2));
   });
 
   it('has no control to close it, because it is part of the page', async () => {
@@ -297,8 +259,8 @@ describe('useWorkspaceSidebar — carried as a column', () => {
     // back. A control to fold it away would be asking for a decision nobody wants to make
     // twice, in exchange for 248px on a screen that plainly had room.
     stubWide();
-    render(<PersistentHost activeId="app-1" />);
-    await screen.findByText('Rig Electrician');
+    render(<PersistentHost activeId="cv-done" />);
+    await screen.findByText('Offshore Electrician');
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('button', { name: /close|hide/i })).toBeNull();
@@ -306,8 +268,8 @@ describe('useWorkspaceSidebar — carried as a column', () => {
 
   it('writes no preference for a panel that cannot be collapsed', async () => {
     stubWide();
-    render(<PersistentHost activeId="app-1" />);
-    await screen.findByText('Rig Electrician');
+    render(<PersistentHost activeId="cv-done" />);
+    await screen.findByText('Offshore Electrician');
     expect(localStorage.length).toBe(0);
   });
 
@@ -340,7 +302,6 @@ describe('useWorkspaceSidebar — the account scope has no list', () => {
     render(<PersistentHost scope="account" persistent />);
     await waitFor(() => expect(screen.getAllByRole('complementary').length).toBe(1));
     expect(CVService.listCvs).not.toHaveBeenCalled();
-    expect(InterviewPrepService.list).not.toHaveBeenCalled();
 
     cleanup();
     vi.unstubAllGlobals();
@@ -353,7 +314,6 @@ describe('useWorkspaceSidebar — the account scope has no list', () => {
       expect(screen.getByRole('button', { name: /start a new cv/i })).toBeTruthy()
     );
     expect(CVService.listCvs).not.toHaveBeenCalled();
-    expect(InterviewPrepService.list).not.toHaveBeenCalled();
   });
 
   it('draws no list region and no filter, but keeps the ways out', async () => {

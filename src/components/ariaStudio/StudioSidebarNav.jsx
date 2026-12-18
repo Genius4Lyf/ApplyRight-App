@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, ClipboardCheck, Plus, LayoutTemplate } from 'lucide-react';
+import { Home, Plus, LayoutTemplate } from 'lucide-react';
 import AriaOrbit from '../cv/AriaOrbit';
 import { useTranslation } from 'react-i18next';
 import { useAccountWallet } from '../../hooks/useAccountWallet';
@@ -75,7 +75,6 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep' }) => {
 
   const at = (prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`);
   const inAriaStudio = at('/aria-studio');
-  const inPrep = at('/interview-prep');
   // Two addresses, one workspace: /cv-studio is the list frame, /resume/:id is the studio
   // itself. Standing in either one, a row pointing at the other reads as a door back into
   // the room you are in.
@@ -118,12 +117,6 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep' }) => {
           <button type="button" onClick={() => navigate('/aria-studio')} className={rowClass}>
             <AriaOrbit size={16} className="shrink-0" />
             {t('nav.ariaStudio')}
-          </button>
-        )}
-        {!isAgent && !inPrep && (
-          <button type="button" onClick={() => navigate('/interview-prep')} className={rowClass}>
-            <ClipboardCheck className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
-            {t('nav.interviewPrep')}
           </button>
         )}
         {!inCvStudio && (

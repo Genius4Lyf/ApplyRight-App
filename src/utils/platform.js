@@ -13,7 +13,7 @@ export const markOnboardingComplete = () => {
   localStorage.setItem(ONBOARDING_KEY, 'true');
 };
 
-// The four workspace surfaces — each carries the app sidebar, which holds its own
+// The workspace surfaces — each carries the app sidebar, which holds its own
 // destinations, wallet and account block.
 //
 // This list used to double as the "immersive" set: the pages where a bottom tab bar would
@@ -26,7 +26,6 @@ export const WORKSPACE_PREFIXES = [
   // The studio index. Separate from '/resume' because the studio's own address is
   // /resume/:id — this is the frame that holds its list when no document is open.
   '/cv-studio',
-  '/interview-prep',
   // The account surfaces. They were the last signed-in pages still wearing the navbar;
   // they carry the nav-only 'account' sidebar now (see AccountShell), so they belong on
   // this list for the same reason the workspaces do.
