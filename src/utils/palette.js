@@ -23,6 +23,9 @@ export const isPalette = (value) => PALETTES.includes(value);
 
 export function readStoredPalette() {
   try {
+    // SCREENSHOT HARNESS ONLY: ?palette= picks the palette on this never-merged branch.
+    const q = new URLSearchParams(window.location.search).get('palette');
+    if (isPalette(q)) return q;
     const stored = localStorage.getItem(PALETTE_STORAGE_KEY);
     if (isPalette(stored)) return stored;
   } catch {
