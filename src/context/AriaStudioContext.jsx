@@ -12,7 +12,7 @@ import { repairStudioThread } from '../lib/studioThread';
 // of the wizard machinery: no router, no STEPS, no step registration. The Studio is a
 // standalone chat surface, not a wizard — it owns whichever CV it's working on via
 // `cvData`, which stays null until Phase 1 clones/chooses one.
-const AriaStudioContext = createContext(null);
+export const AriaStudioContext = createContext(null);
 
 // The Studio has no :id in its URL, so the draft it's bound to is remembered here.
 // Without this a reload would orphan the tailored copy — and its transcript, which
