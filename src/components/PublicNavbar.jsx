@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import logoDark from '../assets/logo/applyright-icon-black.png';
-import logoLight from '../assets/logo/applyright-icon-white.png';
+import BrandMark from './BrandMark';
 import { useTranslation } from 'react-i18next';
 import '../styles/public.css';
 
@@ -42,8 +41,8 @@ const isDarkBehind = (x, y, navEl) => {
 
 /**
  * PublicNavbar — the floating pill navbar for logged-out pages (landing, pricing,
- * guides). Like iOS, it adapts to what is behind it: dark glass with the white logo
- * over the navy starfield sections, a white pill with the dark logo over light ones.
+ * guides). Like iOS, it adapts to what is behind it: dark glass with a white logo
+ * over the navy starfield sections, a white pill with a navy logo over light ones.
  * It samples the page at both edges of the bar (cards rarely reach the edges, so the
  * section's own ground decides) on scroll and resize.
  */
@@ -119,19 +118,11 @@ const PublicNavbar = ({ hidden = false }) => {
       >
         <div className="mx-auto flex h-full items-center justify-between gap-2 pl-4 pr-2.5 md:pl-6 md:pr-3">
           <Link to="/" className="flex min-w-0 items-center gap-2">
-            <span className="relative block h-7 w-7 shrink-0 sm:h-8 sm:w-8">
-              <img
-                src={logoDark}
-                alt={t('common.logoAlt')}
-                className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${onDark ? 'opacity-0' : 'opacity-100'}`}
-              />
-              <img
-                src={logoLight}
-                alt=""
-                aria-hidden="true"
-                className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${onDark ? 'opacity-100' : 'opacity-0'}`}
-              />
-            </span>
+            <BrandMark
+              color={onDark ? '#ffffff' : '#1c2a5e'}
+              label={t('common.logoAlt')}
+              className="h-7 w-7 sm:h-8 sm:w-8"
+            />
             <span
               className={`truncate font-brand text-lg font-semibold tracking-tight transition-colors duration-300 sm:text-xl ${onDark ? 'text-white' : 'text-[#0d1728]'}`}
             >

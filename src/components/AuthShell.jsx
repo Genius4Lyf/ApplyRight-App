@@ -1,10 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import BrandMark from './BrandMark';
 import { useTranslation } from 'react-i18next';
 import { Gauge, ShieldCheck, Zap, Check } from 'lucide-react';
-import logoBlack from '../assets/logo/applyright-icon-black.png';
-import logoWhite from '../assets/logo/applyright-icon-white.png';
 import LanguageSwitcher from './LanguageSwitcher';
 import '../styles/public.css';
 
@@ -96,7 +95,7 @@ const AuthShell = ({
         style={{ backgroundColor: PAGE_GROUND }}
       >
         <Link to="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
-          <img src={logoBlack} alt="ApplyRight" className="h-7 w-auto" />
+          <BrandMark color="#1c2a5e" className="h-7 w-7" />
           <span className="text-lg font-brand font-semibold tracking-tight text-slate-900">
             ApplyRight
           </span>
@@ -137,7 +136,7 @@ const AuthShell = ({
             to="/"
             className="inline-flex items-center gap-2.5 hover:opacity-90 transition-opacity"
           >
-            <img src={logoWhite} alt="ApplyRight" className="h-8 w-auto" />
+            <BrandMark color="#ffffff" className="h-8 w-8" />
             <span className="text-lg font-brand font-semibold tracking-tight">ApplyRight</span>
           </Link>
 

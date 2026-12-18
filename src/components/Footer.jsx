@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import logo from '../assets/logo/applyright-icon-white.png';
+import BrandMark from './BrandMark';
 import { useTranslation } from 'react-i18next';
 import '../styles/public.css';
 
@@ -60,7 +60,7 @@ const Footer = () => {
           {/* Brand block */}
           <div className="flex flex-col items-start gap-4">
             <Link to="/" className="flex items-center gap-2">
-              <img src={logo} alt={t('common.logoAlt')} className="h-7 w-auto" />
+              <BrandMark color="#ffffff" label={t('common.logoAlt')} className="h-7 w-7" />
               <span className="font-brand text-xl font-bold tracking-tight text-white">
                 ApplyRight
               </span>
