@@ -4409,7 +4409,10 @@
       "detailsPanel": "Entry details",
       "saveField": "Save",
       "progress": "{{done}} of {{total}} done",
-      "openRoom": "Open {{title}}"
+      "openRoom": "Open {{title}}",
+      "askingNow": "ARIA is asking about this now",
+      "stillToGo": "Still to go: {{fields}}",
+      "backToAria": "Back to ARIA"
     },
     "jobTarget": {
       "eyebrow": "What this job asks for",

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { ChevronDown, MessageSquare } from 'lucide-react';
+import { Check, ChevronDown, MessageSquare, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { entryProgress, bulletCount } from '../../lib/studioFlow';
 import SectionIcon from './SectionIcon';
@@ -50,13 +50,15 @@ const COPY = {
 const CARD_CHROME =
   'border border-slate-200 dark:border-slate-800 border-l-2 border-l-slate-900 dark:border-l-white bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-sm';
 
-// THE ROOM'S ROWS. Soft grey groups with hairlines between rows, the way a settings list
-// reads, instead of the mono-caps table the in-chat card uses at 9px. The room has the
-// whole screen, so the labels can be read rather than squinted at.
-const ROOMY_GROUP =
-  'divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f9f9f9] dark:divide-white/[0.06] dark:bg-slate-800/60';
-const ROOMY_ROW = 'flex min-w-0 items-center gap-3 px-4 py-3.5';
-const ROOMY_LABEL = 'w-28 shrink-0 text-[13px] text-slate-500 dark:text-slate-400';
+// THE ROOM'S ROWS. Plain rows on the room's own white, with hairlines between them and a
+// round check on the left that fills in as ARIA captures each field. No grey panel behind
+// them: on a phone a tinted box inside a white screen read as a form from another app.
+const ROOM_LIST = 'divide-y divide-slate-100 dark:divide-white/[0.06]';
+// The one box with a border in the room is the field being edited, so the eye goes to it.
+const ROOM_INPUT =
+  'h-12 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-[16px] text-slate-900 outline-none transition-shadow placeholder:text-slate-400 focus:border-slate-900 focus:ring-4 focus:ring-slate-900/[0.06] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-white dark:focus:ring-white/10';
+const ROOM_INPUT_LABEL =
+  'mb-1.5 block text-[12.5px] font-medium text-slate-500 dark:text-slate-400';
 // Same paper as the Studio's other floating header controls (see FLOATING_PILL in
 // AriaStudio), so the building pill sits in that row as one of the set.
 const PILL_CHROME =
@@ -331,21 +333,15 @@ const PinnedEntryCard = ({
     }
   };
 
-  // The captured fields, as rows. Shared by the in-chat card and the full-screen room,
-  // so a correction made in either is the same editor writing the same patch.
-  const renderFields = (roomy = false) =>
+  // The captured fields, as rows, for the in-chat card. The room has its own rows below;
+  // both write through the same submitEdit, so a correction is the same patch either way.
+  const renderFields = () =>
     fields.map((f) => {
       const value = valueFor(f.key);
       const editing = editingKey === f.key;
       return (
-        <div key={f.key} className={roomy ? ROOMY_ROW : 'flex items-baseline gap-2 min-w-0'}>
-          <dt
-            className={
-              roomy
-                ? ROOMY_LABEL
-                : 'shrink-0 w-24 font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500'
-            }
-          >
+        <div key={f.key} className="flex items-baseline gap-2 min-w-0">
+          <dt className="shrink-0 w-24 font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
             {t(f.labelKey)}
           </dt>
           {/* The dates editor is three controls, so the row it replaces stops
@@ -413,7 +409,7 @@ const PinnedEntryCard = ({
           ) : (
             <>
               <dd
-                className={`min-w-0 flex-1 ${roomy ? 'break-words' : 'truncate'} text-[16px] ${
+                className={`min-w-0 flex-1 truncate text-[16px] ${
                   f.done
                     ? 'text-slate-800 dark:text-slate-100'
                     : 'italic text-slate-400 dark:text-slate-500'
@@ -432,10 +428,190 @@ const PinnedEntryCard = ({
       );
     });
 
+  // ─── The room's rows ───
+  //
+  // Each captured field is one row: a round check that fills in once ARIA has it, the
+  // label above the value so a long role title wraps instead of being squeezed into half
+  // the width, and a pencil on the right where the thumb is. The first field ARIA hasn't
+  // got yet says that ARIA is on it, so the room also answers "what happens next".
+  //
+  // Tapping the pencil turns that one row into a small white card with a real input and
+  // round Save / Cancel buttons. It is the only bordered thing on the screen while it is
+  // open, which is what makes the edit feel like a moment and not another form.
+  const firstPendingKey = fields.find((f) => !f.done && !f.optional)?.key;
+
+  const roomActions = (f, valid) => (
+    <div className="mt-4 flex items-center justify-end gap-2">
+      <button
+        type="button"
+        onClick={cancelEditing}
+        disabled={saving}
+        className="h-10 rounded-full px-4 text-[14px] font-semibold text-slate-500 transition-colors hover:text-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:text-white"
+      >
+        {t('common.cancel')}
+      </button>
+      <button
+        type="button"
+        onClick={() => submitEdit(f)}
+        disabled={saving || !valid}
+        className="h-10 rounded-full bg-slate-900 px-5 text-[14px] font-semibold text-white transition-[opacity,transform] active:scale-[0.98] disabled:opacity-30 dark:bg-white dark:text-slate-900"
+      >
+        {saving ? t('ariaStudio.pinnedEntry.saving') : t('ariaStudio.pinnedEntry.saveField')}
+      </button>
+    </div>
+  );
+
+  const roomEditor = (f) => (
+    <div
+      data-room-editor=""
+      className="my-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.18)] dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/40"
+    >
+      <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-slate-900 dark:text-white">
+        <Pencil className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+        {t('ariaStudio.pinnedEntry.editField', { field: t(f.labelKey) })}
+      </p>
+      {f.key === 'dates' ? (
+        <>
+          <div className={`grid gap-3 ${draft.isCurrent ? 'grid-cols-1' : 'grid-cols-2'}`}>
+            <label className="block min-w-0">
+              <span className={ROOM_INPUT_LABEL}>{t('ariaStudio.roleCapture.started')}</span>
+              <input
+                type="text"
+                value={draft.start}
+                ref={editorInputRef}
+                onChange={(e) => setDraft((d) => ({ ...d, start: e.target.value }))}
+                onKeyDown={onEditorKeyDown(f, datesEditValid)}
+                placeholder={t('ariaStudio.roleCapture.startedPlaceholder')}
+                className={ROOM_INPUT}
+              />
+            </label>
+            {/* Hidden rather than disabled while current: there is no end date to
+                correct on a role that hasn't ended. */}
+            {!draft.isCurrent && (
+              <label className="block min-w-0">
+                <span className={ROOM_INPUT_LABEL}>{t('ariaStudio.roleCapture.ended')}</span>
+                <input
+                  type="text"
+                  value={draft.end}
+                  onChange={(e) => setDraft((d) => ({ ...d, end: e.target.value }))}
+                  onKeyDown={onEditorKeyDown(f, datesEditValid)}
+                  placeholder={t('ariaStudio.roleCapture.endedPlaceholder')}
+                  className={ROOM_INPUT}
+                />
+              </label>
+            )}
+          </div>
+          {/* A switch, drawn over a real checkbox so it still reads as one to a screen
+              reader and to the keyboard. */}
+          <label className="mt-4 flex cursor-pointer items-center justify-between gap-3">
+            <span className="text-[15px] text-slate-700 dark:text-slate-200">
+              {t('ariaStudio.roleCapture.stillWorkHere')}
+            </span>
+            <span className="relative inline-flex shrink-0">
+              <input
+                type="checkbox"
+                checked={draft.isCurrent}
+                onChange={(e) => setDraft((d) => ({ ...d, isCurrent: e.target.checked }))}
+                className="peer sr-only"
+              />
+              <span
+                className="h-7 w-12 rounded-full bg-slate-200 transition-colors peer-checked:bg-emerald-500 peer-focus-visible:ring-4 peer-focus-visible:ring-emerald-500/20 dark:bg-slate-700"
+                aria-hidden="true"
+              />
+              <span
+                className="pointer-events-none absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5"
+                aria-hidden="true"
+              />
+            </span>
+          </label>
+          {roomActions(f, datesEditValid)}
+        </>
+      ) : (
+        <>
+          <input
+            type="text"
+            value={draft.text}
+            ref={editorInputRef}
+            onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
+            onKeyDown={onEditorKeyDown(f, textEditValid(f.key))}
+            aria-label={t('ariaStudio.pinnedEntry.editField', { field: t(f.labelKey) })}
+            className={ROOM_INPUT}
+          />
+          {roomActions(f, textEditValid(f.key))}
+        </>
+      )}
+    </div>
+  );
+
+  const renderRoomFields = () =>
+    fields.map((f) => {
+      if (editingKey === f.key) return <div key={f.key}>{roomEditor(f)}</div>;
+      const value = valueFor(f.key);
+      const asking = f.key === firstPendingKey;
+      return (
+        <div key={f.key} data-room-row={f.key} className="flex items-center gap-3.5 py-4">
+          <span
+            aria-hidden="true"
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+              f.done
+                ? 'bg-emerald-500 text-white'
+                : asking
+                  ? 'border-[1.5px] border-emerald-500'
+                  : 'border-[1.5px] border-dashed border-slate-300 dark:border-slate-600'
+            }`}
+          >
+            {f.done ? (
+              <Check className="h-3.5 w-3.5" strokeWidth={3} />
+            ) : asking ? (
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />
+            ) : null}
+          </span>
+          <div className="min-w-0 flex-1">
+            <dt className="text-[12.5px] font-medium text-slate-500 dark:text-slate-400">
+              {t(f.labelKey)}
+            </dt>
+            <dd
+              className={`mt-0.5 break-words text-[16.5px] leading-snug ${
+                f.done
+                  ? 'text-slate-900 dark:text-white'
+                  : asking
+                    ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                    : 'text-slate-400 dark:text-slate-500'
+              }`}
+            >
+              {f.done && value
+                ? value
+                : asking
+                  ? t('ariaStudio.pinnedEntry.askingNow')
+                  : f.optional
+                    ? t('ariaStudio.pinnedEntry.optional')
+                    : t('ariaStudio.pinnedEntry.notYet')}
+            </dd>
+          </div>
+          {canEdit(f) && (
+            <button
+              type="button"
+              onClick={() => startEditing(f)}
+              aria-label={t('ariaStudio.pinnedEntry.editField', { field: t(f.labelKey) })}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      );
+    });
+
   if (variant === 'pill') {
     const place = entry.company || entry.school || '';
     const roomTitle = entry.title || entry.degree || t(copy.blankKey);
     const progressLine = t('ariaStudio.pinnedEntry.progress', { done, total });
+    const complete = done >= total;
+    const stillToGo = fields.filter((f) => !f.done && !f.optional).map((f) => t(f.labelKey));
+    const closeRoom = () => {
+      setEditingKey(null);
+      setOpen(false);
+    };
     return (
       <>
         <button
@@ -487,33 +663,45 @@ const PinnedEntryCard = ({
 
         <FocusRoom
           open={open}
-          onClose={() => setOpen(false)}
+          onClose={closeRoom}
           label={heading}
           eyebrow={t(copy.labelKey)}
-          icon={
-            <SectionIcon
-              section={section}
-              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-            />
-          }
+          icon={<SectionIcon section={section} className="h-3.5 w-3.5" />}
           title={roomTitle}
           subtitle={[place, progressLine].filter(Boolean).join(' · ')}
           footer={
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={onNextRole}
-                disabled={busy || done < total}
-                title={done < total ? t('ariaStudio.pinnedEntry.finishFirst') : undefined}
-                className="btn-primary h-12 w-full rounded-full text-[15px] disabled:opacity-40"
-              >
-                {busy === 'next' ? t('ariaStudio.pinnedEntry.saving') : t(copy.nextKey)}
-              </button>
+            <div className="flex flex-col gap-2.5">
+              {/* While a field is still missing there is no greyed-out "Next role" to
+                  stare at: the room says what's left and the main button takes you
+                  back to ARIA to answer it. Once everything is in, it becomes Next. */}
+              {!complete && stillToGo.length > 0 && (
+                <p className="px-1 text-center text-[13px] text-slate-500 dark:text-slate-400">
+                  {t('ariaStudio.pinnedEntry.stillToGo', { fields: stillToGo.join(', ') })}
+                </p>
+              )}
+              {complete ? (
+                <button
+                  type="button"
+                  onClick={onNextRole}
+                  disabled={busy}
+                  className="h-12 w-full rounded-full bg-slate-900 text-[15px] font-semibold text-white transition-transform active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-slate-900"
+                >
+                  {busy === 'next' ? t('ariaStudio.pinnedEntry.saving') : t(copy.nextKey)}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={closeRoom}
+                  className="h-12 w-full rounded-full bg-slate-900 text-[15px] font-semibold text-white transition-transform active:scale-[0.98] dark:bg-white dark:text-slate-900"
+                >
+                  {t('ariaStudio.pinnedEntry.backToAria')}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onDone}
                 disabled={busy}
-                className="h-12 w-full rounded-full border border-slate-200 text-[15px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="h-12 w-full rounded-full border border-slate-200 bg-white text-[15px] font-semibold text-slate-800 transition-colors hover:border-slate-300 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600"
               >
                 {busy === 'done' ? t('ariaStudio.pinnedEntry.finishing') : t(copy.doneKey)}
               </button>
@@ -522,7 +710,7 @@ const PinnedEntryCard = ({
                   type="button"
                   onClick={onCancel}
                   disabled={busy}
-                  className="mx-auto px-3 py-1.5 text-[13px] font-semibold text-rose-600 transition-colors hover:text-rose-700 disabled:opacity-50 dark:text-rose-400 dark:hover:text-rose-300"
+                  className="mx-auto px-3 py-1 text-[13px] font-medium text-slate-400 transition-colors hover:text-rose-600 disabled:opacity-50 dark:text-slate-500 dark:hover:text-rose-400"
                 >
                   {t('ariaStudio.pinnedEntry.cancel')}
                 </button>
@@ -530,42 +718,44 @@ const PinnedEntryCard = ({
             </div>
           }
         >
-          {/* How far along, as a bar as well as a count: the count alone is the one
-              thing on this screen that has to be read to be understood. */}
+          {/* How far along: one short segment per field, filled as ARIA captures it, so
+              it reads at a glance without counting. */}
           <div
-            className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]"
+            className="flex gap-1.5"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={done}
             aria-label={progressLine}
           >
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-[width] duration-500"
-              style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }}
-            />
+            {Array.from({ length: total }, (_, i) => (
+              <span
+                key={i}
+                className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${
+                  i < done ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'
+                }`}
+              />
+            ))}
           </div>
 
-          <dl
-            className={`mt-6 ${ROOMY_GROUP}`}
-            aria-label={t('ariaStudio.pinnedEntry.detailsPanel')}
-          >
-            {renderFields(true)}
+          <dl className={`mt-4 ${ROOM_LIST}`} aria-label={t('ariaStudio.pinnedEntry.detailsPanel')}>
+            {renderRoomFields()}
           </dl>
 
           {bullets.length > 0 && (
-            <section className="mt-7" aria-label={t('ariaStudio.pinnedEntry.achievementsList')}>
-              <h3 className="mb-2.5 px-1 text-[13px] font-semibold text-slate-500 dark:text-slate-400">
+            <section className="mt-8" aria-label={t('ariaStudio.pinnedEntry.achievementsList')}>
+              <h3 className="flex items-baseline gap-2 text-[17px] font-semibold text-slate-900 dark:text-white">
                 {t('ariaStudio.pinnedEntry.achievementsList')}
+                <span className="text-[13px] font-medium text-slate-400">{bullets.length}</span>
               </h3>
-              <ul className={ROOMY_GROUP}>
+              <ul className={`mt-2 ${ROOM_LIST}`}>
                 {bullets.map((b, i) => (
                   <li
                     key={i}
-                    className="flex gap-3 px-4 py-3.5 text-[15px] leading-relaxed text-slate-800 dark:text-slate-100"
+                    className="flex gap-3 py-3.5 text-[15.5px] leading-relaxed text-slate-800 dark:text-slate-100"
                   >
                     <span
-                      className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500"
+                      className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
                       aria-hidden="true"
                     />
                     <span className="min-w-0">{b}</span>
