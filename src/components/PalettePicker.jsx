@@ -41,7 +41,7 @@ const Swatch = ({ palette, selected, size }) => {
  * `variant="swatches"` is three round swatches for a tight menu; `variant="cards"`
  * names each one, for the profile page.
  */
-const PalettePicker = ({ variant = 'swatches' }) => {
+const PalettePicker = ({ variant = 'swatches', columns }) => {
   const { t } = useTranslation();
   const { palette, setPalette } = useTheme();
 
@@ -50,7 +50,7 @@ const PalettePicker = ({ variant = 'swatches' }) => {
       <div
         role="radiogroup"
         aria-label={t('nav.account.colours')}
-        className="grid grid-cols-3 gap-2 sm:grid-cols-4"
+        className={`grid gap-2 ${columns === 4 ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-4'}`}
       >
         {PALETTES.map((p) => {
           const selected = palette === p;

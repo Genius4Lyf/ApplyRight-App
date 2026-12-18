@@ -62,7 +62,7 @@ const ThemePickerCard = ({ onClose }) => {
             <X className="h-5 w-5" />
           </button>
         </div>
-        <PalettePicker variant="cards" />
+        <PalettePicker variant="cards" columns={4} />
         <div className="mt-3 flex justify-end">
           <button
             type="button"
