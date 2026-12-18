@@ -10,6 +10,8 @@ import { AriaStudioContext } from '../context/AriaStudioContext';
 import StudioArtifactPanel from '../components/ariaStudio/StudioArtifactPanel';
 import StudioLivePreview from '../components/ariaStudio/StudioLivePreview';
 import AriaCard from '../components/ariaStudio/AriaCard';
+import ThemePickerCard from '../components/ariaStudio/ThemePickerCard';
+import SessionRail from '../components/ariaStudio/SessionRail';
 
 // SCREENSHOT HARNESS — sample data only, never merged. Renders the Edit page, the CV
 // health panel and the bullet picker with a made-up CV, so they can be photographed on a
@@ -237,7 +239,10 @@ const PickCard = ({ picked, setPicked, t }) => (
 const ChatView = ({ t, picked, setPicked }) => {
   const [draft, setDraft] = useState('I also trained two new interns');
   return (
-    <div className="flex h-[100dvh] flex-col bg-white">
+    <div className="relative flex h-[100dvh] flex-col bg-white">
+      {new URLSearchParams(window.location.search).get('picker') && (
+        <ThemePickerCard onClose={() => {}} />
+      )}
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <button
           type="button"
@@ -303,6 +308,30 @@ const StudioDemo = () => {
   const [picked, setPicked] = useState(new Set([0, 1, 2]));
 
   if (view === 'chat') return <ChatView t={t} picked={picked} setPicked={setPicked} />;
+  if (view === 'drawer')
+    return (
+      <div className="h-[100dvh] w-[85vw] max-w-[340px] border-r border-slate-200 bg-white">
+        <SessionRail
+          sessions={[
+            {
+              _id: 'a',
+              kind: 'cv',
+              title: 'Graduate Trainee CV',
+              updatedAt: new Date().toISOString(),
+            },
+            {
+              _id: 'b',
+              kind: 'cv',
+              title: 'Maintenance Intern CV',
+              updatedAt: new Date(Date.now() - 864e5).toISOString(),
+            },
+          ]}
+          activeId="a"
+          onNewCv={() => {}}
+          onOpenThemes={() => {}}
+        />
+      </div>
+    );
 
   if (view === 'edit' || view === 'health' || view === 'health-partial' || view === 'health-scan') {
     const seed = view === 'health-partial' ? PARTIAL : view === 'health-scan' ? SCANNED : SAMPLE;
