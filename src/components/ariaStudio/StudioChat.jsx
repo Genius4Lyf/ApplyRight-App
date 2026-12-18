@@ -159,7 +159,19 @@ const loadSession = () => {
 // been generated, but it does not know how this app moves between pages — and reaching
 // for a router hook in here would put a Router requirement on a component that is
 // otherwise pure conversation.
-const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywords }) => {
+// `onOpenStudio`, when given, opens the CV Studio in place (the phone's Studio tab)
+// instead of in a new browser tab. `hidePrintSurface` takes the off-screen print copy out
+// while that Studio is on screen: both carry #resume-content, and a download there must
+// find the Studio's own copy, not this hidden one.
+const StudioChat = ({
+  onPaywall,
+  onNavigate,
+  onOpenPanel,
+  onOpenStudio,
+  hidePrintSurface = false,
+  jobCoverage,
+  jobKeywords,
+}) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const {
@@ -5091,7 +5103,9 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
                     skills: (cvData?.skills || []).length,
                   }}
                   draftId={draftId}
-                  onOpenEditor={() => window.open(`/resume/${draftId}`, '_blank', 'noopener')}
+                  onOpenEditor={
+                    onOpenStudio || (() => window.open(`/resume/${draftId}`, '_blank', 'noopener'))
+                  }
                   onOpenPanel={onOpenPanel}
                   onTailor={tailorThisCv}
                   // Only offered when a job was actually supplied at build-start —
@@ -5303,7 +5317,9 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
                   key="finish"
                   scan={{ ...scan, title: cvData?.title }}
                   draftId={draftId}
-                  onOpenEditor={() => window.open(`/resume/${draftId}`, '_blank', 'noopener')}
+                  onOpenEditor={
+                    onOpenStudio || (() => window.open(`/resume/${draftId}`, '_blank', 'noopener'))
+                  }
                   onOpenPanel={onOpenPanel}
                 />
               )}
@@ -5681,7 +5697,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
 
       {/* Off-screen CV — the PDF path serialises a real DOM node, and a chat has none.
           Mounted only once there's something to print. */}
-      {phase === 'results' && scan && (
+      {phase === 'results' && scan && !hidePrintSurface && (
         <StudioPrintSurface application={printApplication} userProfile={cvData?.personalInfo} />
       )}
     </div>

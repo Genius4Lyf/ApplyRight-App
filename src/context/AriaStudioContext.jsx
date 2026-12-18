@@ -598,6 +598,41 @@ export const AriaStudioProvider = ({ children }) => {
     });
   }, []);
 
+  // The CV Studio now opens INSIDE Aria Studio on a phone (the bottom nav's Studio tab),
+  // so this provider stays mounted while the Studio writes to the same draft: its
+  // template and design, the CV's language, a trimmed summary, trimmed roles. Before, the
+  // Studio was another route and coming back remounted this provider, which re-read the
+  // draft. Now nothing would, and the chat, the Edit page and the PDF would keep the copy
+  // from before the trip. This re-reads exactly what the Studio can change, and nothing
+  // else: the transcript and everything Aria is mid-way through stay as they are.
+  const STUDIO_FIELDS = [
+    'templateId',
+    'design',
+    'outputLang',
+    'professionalSummary',
+    'experience',
+    'optimizedCV',
+  ];
+  const syncFromStudio = useCallback(async () => {
+    const id = draftId;
+    if (!id) return;
+    try {
+      const fresh = await CVService.getDraftById(id);
+      if (!fresh?._id || fresh._id !== id) return;
+      const patch = {};
+      STUDIO_FIELDS.forEach((key) => {
+        if (key in fresh) patch[key] = fresh[key];
+      });
+      // A different session may have been opened while the fetch was out.
+      setCvDataRaw((prev) => (prev?._id === id ? { ...prev, ...patch } : prev));
+      setExternalEditNonce((n) => n + 1);
+    } catch (error) {
+      // Not worth a toast: the next load of this session reads the draft anyway.
+      console.error('Failed to re-read the CV after the Studio', error);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftId]);
+
   // Template choice is a document preference, not a transient preview preference.
   // Keep it on the draft so Studio's final preview, PDF download and CV Studio all
   // open on the same design. This is deliberately a narrow write: changing a template
@@ -1171,6 +1206,7 @@ export const AriaStudioProvider = ({ children }) => {
     draftId,
     updateCvData,
     selectTemplate,
+    syncFromStudio,
     renameCv,
     ensureDraft,
     applyRoleEdit,

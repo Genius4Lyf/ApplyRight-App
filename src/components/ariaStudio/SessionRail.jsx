@@ -48,6 +48,7 @@ const SessionRail = ({
   onNewPrep,
   onOpenGuide,
   onBeforeCreditStore,
+  hideCvStudio = false,
 }) => {
   const { t } = useTranslation();
   const orbitSize = useOrbitSize(44);
@@ -161,7 +162,11 @@ const SessionRail = ({
         />
       </div>
 
-      <StudioSidebarNav onBeforeNavigate={onBeforeCreditStore} surface="studio" />
+      <StudioSidebarNav
+        onBeforeNavigate={onBeforeCreditStore}
+        surface="studio"
+        hideCvStudio={hideCvStudio}
+      />
 
       {/* The list header: what this region holds, and which slice of it you're reading.
         The icon takes over from the word "Recents" once there is something to filter —

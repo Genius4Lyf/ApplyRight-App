@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// The phone's bottom nav: Chat / Edit / Health as pages, Studio as a way out.
+// The phone's bottom nav: Chat / Edit / Studio, each a page of the same screen.
 import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -21,18 +21,18 @@ describe('the Studio bottom nav', () => {
 
     fireEvent.click(screen.getByRole('button', { name: t('ariaStudio.bottomNav.edit') }));
     expect(onSelect).toHaveBeenCalledWith('preview');
-    fireEvent.click(screen.getByRole('button', { name: t('ariaStudio.bottomNav.health') }));
-    expect(onSelect).toHaveBeenCalledWith('insights');
+    fireEvent.click(screen.getByRole('button', { name: t('ariaStudio.bottomNav.studio') }));
+    expect(onSelect).toHaveBeenCalledWith('studio');
   });
 
-  it('offers the CV Studio only when there is somewhere to go', () => {
-    const { rerender } = render(<StudioBottomNav tab="chat" onSelect={vi.fn()} />);
-    expect(screen.queryByRole('button', { name: t('ariaStudio.bottomNav.studioAria') })).toBeNull();
-
-    const onOpenStudio = vi.fn();
-    rerender(<StudioBottomNav tab="chat" onSelect={vi.fn()} onOpenStudio={onOpenStudio} />);
-    fireEvent.click(screen.getByRole('button', { name: t('ariaStudio.bottomNav.studioAria') }));
-    expect(onOpenStudio).toHaveBeenCalled();
+  it('has no Health tab: CV health stays in the header', () => {
+    render(<StudioBottomNav tab="studio" onSelect={vi.fn()} />);
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+    expect(
+      screen
+        .getByRole('button', { name: t('ariaStudio.bottomNav.studio') })
+        .getAttribute('aria-current')
+    ).toBe('page');
   });
 
   it('shows the editor-ready dot on Edit', () => {

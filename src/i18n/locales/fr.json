@@ -5623,9 +5623,7 @@
       "label": "Pages du Studio",
       "chat": "Discussion",
       "edit": "Modifier",
-      "health": "Santé",
-      "studio": "Studio CV",
-      "studioAria": "Ouvrir ce CV dans le Studio CV"
+      "studio": "Studio CV"
     }
   },
   "seo": {

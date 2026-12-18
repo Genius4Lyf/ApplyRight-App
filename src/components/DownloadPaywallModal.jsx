@@ -14,7 +14,10 @@ import useBillingRegion from '../hooks/useBillingRegion';
 //   - any paid subscription (unlimited downloads)
 // The copy sells the real PDF over a screenshot: ATS-readable selectable text,
 // crisp print quality, exact template formatting.
-const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf' }) => {
+// `returnPath`: where checkout comes back to, when that is not the page this modal is on.
+// The CV Studio can be open inside Aria Studio on a phone, and the auto-download on return
+// lives on the Studio's own page, /resume/:id.
+const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf', returnPath }) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const { currency: regionCurrency, showToggle, resolved, overrideToNigeria } = useBillingRegion();
@@ -51,7 +54,7 @@ const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf' }) => 
       // always fired the PDF, and a pass bought to get a Word file was spent on a PDF —
       // the backend charges a download unit per request, in either format.
       try {
-        localStorage.setItem('arPostCheckout', window.location.pathname);
+        localStorage.setItem('arPostCheckout', returnPath || window.location.pathname);
         localStorage.setItem('arCheckoutIntent', 'download');
         localStorage.setItem('arCheckoutOrigin', window.location.pathname);
         stashCheckoutFormat(format);

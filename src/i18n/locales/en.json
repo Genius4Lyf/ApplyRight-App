@@ -5627,9 +5627,7 @@
       "label": "Studio pages",
       "chat": "Chat",
       "edit": "Edit",
-      "health": "Health",
-      "studio": "Studio",
-      "studioAria": "Open this CV in the CV Studio"
+      "studio": "Studio"
     }
   },
   "seo": {
