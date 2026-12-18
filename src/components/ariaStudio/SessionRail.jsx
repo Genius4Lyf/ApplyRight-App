@@ -176,8 +176,8 @@ const SessionRail = ({
       />
 
       {/* The list heading: a plain word, and the filter as a glyph at its end. */}
-      <div className="shrink-0 flex items-center justify-between gap-2 pl-4 pr-2 pt-2 pb-1">
-        <span className="text-[15px] sm:text-[12.5px] font-medium text-slate-500 dark:text-slate-400">
+      <div className="shrink-0 flex items-center justify-between gap-2 pl-4 pr-2 pt-3 pb-2">
+        <span className="text-[22px] sm:text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-100">
           {t('ariaStudio.sessionRail.recents')}
         </span>
         {sessions.length > 0 && (

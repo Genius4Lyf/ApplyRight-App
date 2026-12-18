@@ -16,9 +16,6 @@ const { toggleTheme } = vi.hoisted(() => ({ toggleTheme: vi.fn() }));
 vi.mock('../../context/ThemeContext', () => ({
   useTheme: () => ({ theme: 'light', toggleTheme }),
 }));
-vi.mock('../../hooks/useAccountWallet', () => ({
-  useAccountWallet: () => ({ entitlement: null, isPaid: false }),
-}));
 
 const mount = () => {
   localStorage.setItem('token', 't');
@@ -60,5 +57,13 @@ describe('StudioSidebarProfile — dark mode', () => {
     fireEvent.click(toggle);
     expect(toggleTheme).toHaveBeenCalled();
     expect(screen.getByRole('menuitemcheckbox', { name: /dark mode/i })).toBeTruthy();
+  });
+});
+
+describe('StudioSidebarProfile — no plan tag', () => {
+  it('shows the name with no plan line under it, since plans are gone', () => {
+    mount();
+    expect(screen.getByText('Daniel Udofia')).toBeTruthy();
+    expect(screen.queryByText(/free plan/i)).toBeNull();
   });
 });

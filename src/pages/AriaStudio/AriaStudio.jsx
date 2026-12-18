@@ -24,7 +24,7 @@ import StudioArtifactPanel from '../../components/ariaStudio/StudioArtifactPanel
 import JobTargetPanel from '../../components/ariaStudio/JobTargetPanel';
 import StudioLivePreview from '../../components/ariaStudio/StudioLivePreview';
 import SessionRail from '../../components/ariaStudio/SessionRail';
-import StudioOverlay from '../../components/ariaStudio/StudioOverlay';
+import StudioOverlay, { LEFT_DRAWER_WIDTH } from '../../components/ariaStudio/StudioOverlay';
 import DeleteSessionModal from '../../components/ariaStudio/DeleteSessionModal';
 import StudioWelcomeGuide from '../../components/ariaStudio/StudioWelcomeGuide';
 import EditModeUnlockedGuide from '../../components/ariaStudio/EditModeUnlockedGuide';
@@ -596,7 +596,17 @@ const StudioDesk = () => {
 
   return (
     <div
-      className="fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950"
+      className="fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950 origin-left transition-[transform,border-radius] duration-300 ease-out motion-reduce:transition-none"
+      // While the sessions drawer is open on a phone, the page slides aside as a rounded
+      // card, the way Claude Duet's does, so the drawer covers it instead of sitting on top.
+      style={
+        layout.railOverlay
+          ? {
+              transform: `translateX(${LEFT_DRAWER_WIDTH}) scale(0.96)`,
+              borderRadius: 28,
+            }
+          : undefined
+      }
       // The bottom nav takes over the home-indicator inset, so the composer above it
       // drops its own (see .studio-composer-dock in index.css).
       data-phone-nav={usePhoneNav && !keyboardUp ? 'on' : undefined}
