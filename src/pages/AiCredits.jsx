@@ -41,7 +41,10 @@ const AiCredits = () => {
       ? null
       : currency === 'NGN'
         ? formatNgn(item.priceNgn)
-        : formatUsd(item.priceUsd);
+        : // $1.50, not $1.5: money reads with both cents digits.
+          Number.isInteger(item.priceUsd)
+          ? formatUsd(item.priceUsd)
+          : `$${item.priceUsd.toFixed(2)}`;
 
   const isAuthed = !!localStorage.getItem('token');
   // Signed-in visitors go straight to the store; everyone else signs up first.
