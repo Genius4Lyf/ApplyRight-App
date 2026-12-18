@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { formatRelative } from '../../lib/relativeDate';
-import { Plus, Trash2, Pencil, Copy, MoreHorizontal, FileText } from 'lucide-react';
+import { Plus, Trash2, Pencil, Copy, MoreHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { bandOf } from '../../lib/applicationInsights';
 import { BAND_TEXT, TAG_TONE } from '../../lib/noteStyles';
@@ -8,11 +8,9 @@ import { STUDIO_TAILORING_ENABLED } from '../../lib/studioFeatures';
 import { CREDIT_COSTS } from '../../lib/credits';
 import AriaOrbit from '../cv/AriaOrbit';
 import useOrbitSize from '../../hooks/useOrbitSize';
-import StudioSidebarNav from './StudioSidebarNav';
+import StudioSidebarNav, { SidebarWallet } from './StudioSidebarNav';
 import StudioSidebarProfile from './StudioSidebarProfile';
 import RailFilter from '../workspace/RailFilter';
-import CvOriginIcon from '../workspace/CvOriginIcon';
-import NewCvMenu from '../workspace/NewCvMenu';
 
 // The Studio sidebar, top to bottom: the ARIA mark, new-session actions, destinations +
 // wallet, the scrolling session list, and the pinned profile row. Recents is the ONLY
@@ -31,7 +29,14 @@ import NewCvMenu from '../workspace/NewCvMenu';
 // mobile drawer without a second implementation.
 // The tag's SHAPE, shared by both kinds; only the colour differs (TAG_TONE). Type alone —
 // no fill, no padding, no radius. See TAG_TONE for why.
-const TAG = 'shrink-0 font-mono text-[9px] font-bold uppercase tracking-wider';
+const TAG = 'shrink-0 text-[12px] sm:text-[10.5px] font-medium';
+
+// A start-something row, the way a calm sidebar draws one: a soft round glyph, then the
+// word. Shared by New CV and (when enabled) New tailoring.
+const ACTION_ROW =
+  'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-[16px] sm:text-[13.5px] font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/60 transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100';
+const ACTION_ICON =
+  'flex h-7 w-7 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-slate-200/70 text-slate-700 dark:bg-slate-700 dark:text-slate-200';
 
 const SessionRail = ({
   sessions = [],
@@ -44,8 +49,6 @@ const SessionRail = ({
   duplicatingId,
   onNewTailoring,
   onNewCv,
-  onNewBuilderCv,
-  onNewPrep,
   onOpenGuide,
   onBeforeCreditStore,
   hideCvStudio = false,
@@ -131,62 +134,60 @@ const SessionRail = ({
 
   return (
     <div className="h-full min-h-0 flex flex-col">
-      {/* ARIA mark + wordmark, left-aligned — the rail's only branding now that the
-        chat's own top bar dropped its editable title. */}
-      <div className="shrink-0 flex items-center gap-2 px-3 pt-3">
-        <AriaOrbit size={18} className="shrink-0" />
-        <span className="font-mono text-[17px] sm:text-[13px] font-semibold tracking-[0.08em] text-slate-700 dark:text-slate-200">
+      {/* ARIA mark + wordmark — the rail's only branding. Plain sans, sentence weight:
+        the calm a sidebar gets from type that doesn't shout. */}
+      <div className="shrink-0 flex items-center gap-2.5 px-4 pt-4 pb-2">
+        <AriaOrbit size={20} className="shrink-0" />
+        <span className="text-[18px] sm:text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
           {t('ariaStudio.desk.title')}
         </span>
       </div>
 
-      {/* The ways to start something. New CV is a MENU — there are genuinely two ways
-        to build one, and which you want is a real choice; see NewCvMenu. */}
-      <div className="shrink-0 px-3 pt-2.5 pb-2 space-y-2">
+      {/* The one way to start something: a quiet row, not a filled button. The old CV
+        builder and "Check a job" were taken out of here on 2026-12-18 — a new CV is
+        built with Aria, full stop. */}
+      <div className="shrink-0 px-2 pt-1 pb-1 space-y-0.5">
         {STUDIO_TAILORING_ENABLED && (
-          <button
-            type="button"
-            onClick={onNewTailoring}
-            className="btn-primary w-full gap-2 px-3 py-2 text-[15px] sm:text-[13px] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100"
-          >
-            <Plus className="w-4 h-4 shrink-0" /> {t('ariaStudio.sessionRail.newTailoring')}
+          <button type="button" onClick={onNewTailoring} className={ACTION_ROW}>
+            <span className={ACTION_ICON}>
+              <Plus className="h-4 w-4" />
+            </span>
+            {t('ariaStudio.sessionRail.newTailoring')}
           </button>
         )}
-        {/* With tailoring hidden, New CV is the rail's primary — the region would
-          otherwise have none. */}
-        <NewCvMenu
-          onBuildWithAria={onNewCv}
-          onBuildWithBuilder={onNewBuilderCv}
-          onInterview={onNewPrep}
-          newCvPrimary={!STUDIO_TAILORING_ENABLED}
-        />
+        <button
+          type="button"
+          onClick={onNewCv}
+          aria-label={t('workspace.newCv.aria')}
+          className={ACTION_ROW}
+        >
+          <span className={ACTION_ICON}>
+            <Plus className="h-4 w-4" />
+          </span>
+          {t('workspace.newCv.label')}
+        </button>
       </div>
 
       <StudioSidebarNav
         onBeforeNavigate={onBeforeCreditStore}
         surface="studio"
         hideCvStudio={hideCvStudio}
+        showWallet={false}
       />
 
-      {/* The list header: what this region holds, and which slice of it you're reading.
-        The icon takes over from the word "Recents" once there is something to filter —
-        a label AND a picker is one more thing than a 248px row can carry. */}
-      <div className="shrink-0 flex items-center gap-2 px-3 pb-1.5">
-        <FileText
-          aria-hidden="true"
-          className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500"
-        />
-        {sessions.length > 0 ? (
+      {/* The list heading: a plain word, and the filter as a glyph at its end. */}
+      <div className="shrink-0 flex items-center justify-between gap-2 pl-4 pr-2 pt-2 pb-1">
+        <span className="text-[15px] sm:text-[12.5px] font-medium text-slate-500 dark:text-slate-400">
+          {t('ariaStudio.sessionRail.recents')}
+        </span>
+        {sessions.length > 0 && (
           <RailFilter
+            variant="icon"
             value={filter}
             onChange={setFilter}
             options={filterOptions}
             ariaLabel={t('ariaStudio.sessionRail.filterAria')}
           />
-        ) : (
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-            {t('ariaStudio.sessionRail.recents')}
-          </span>
         )}
       </div>
 
@@ -229,7 +230,7 @@ const SessionRail = ({
         )}
 
         {visible.length > 0 && (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800">
+          <ul className="px-2 space-y-0.5">
             {visible.map((s) => {
               const active = s._id === activeId;
               const isBuild = s.kind === 'build';
@@ -259,15 +260,8 @@ const SessionRail = ({
 
               return (
                 <li key={s._id} className="group relative">
-                  {/* Active marker — a rule, not a fill. */}
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 inset-y-0 w-0.5 bg-slate-900 dark:bg-white"
-                    />
-                  )}
                   {isRenaming ? (
-                    <div className="pl-4 pr-4 py-2.5">
+                    <div className="rounded-xl bg-slate-200/60 px-3 py-2.5 dark:bg-slate-800">
                       <input
                         ref={renameInputRef}
                         type="text"
@@ -283,7 +277,7 @@ const SessionRail = ({
                           }
                         }}
                         aria-label={t('ariaStudio.desk.cvName')}
-                        className="w-full text-[17px] sm:text-[13px] font-semibold text-slate-900 dark:text-slate-50 leading-tight bg-transparent border-0 outline-none p-0"
+                        className="w-full text-[16px] sm:text-[13.5px] text-slate-900 dark:text-slate-50 leading-tight bg-transparent border-0 outline-none p-0"
                       />
                     </div>
                   ) : (
@@ -291,8 +285,10 @@ const SessionRail = ({
                       type="button"
                       onClick={() => onSelect?.(s)}
                       aria-current={active ? 'true' : undefined}
-                      className={`w-full text-left pl-4 pr-10 py-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100 ${
-                        active ? 'bg-transparent' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                      className={`w-full text-left rounded-xl pl-3 pr-10 py-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100 ${
+                        active
+                          ? 'bg-slate-200/60 dark:bg-slate-800'
+                          : 'hover:bg-slate-200/40 dark:hover:bg-slate-800/50'
                       }`}
                     >
                       {/* gap-1.5, not 2: the tag, the dash and the score read as one
@@ -300,66 +296,46 @@ const SessionRail = ({
                         into three separate marks. */}
                       <span className="flex items-baseline gap-1.5">
                         <span
-                          className={`min-w-0 flex-1 truncate text-[17px] sm:text-[13px] ${
+                          className={`min-w-0 flex-1 truncate text-[16px] sm:text-[13.5px] ${
                             active
-                              ? 'font-semibold text-slate-900 dark:text-slate-50'
-                              : 'font-medium text-slate-700 dark:text-slate-300'
+                              ? 'font-medium text-slate-900 dark:text-slate-50'
+                              : 'text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           {heading}
                         </span>
 
-                        {/* A build session has no fit score to show — it isn't aimed at a
-                        job yet. An analysis gets BOTH: the tag says what kind of thing it
-                        is, and the score is the number people come back for.
-
-                        The tags carry a SOLID colour of their own now (see TAG_TONE).
-                        They used
-                        to be identical grey, which meant telling two kinds of row apart
-                        required READING them — and the whole job of a tag in a list this
-                        dense is to be recognised before it is read. The hues stay clear of
-                        the band palette so the tag never looks like it is grading the row
-                        the score is grading. */}
+                        {/* Every row is a CV unless tagged otherwise, so only an analysis carries a tag,
+                        with its fit score beside it. */}
                         {isApplication && (
                           <span className={`${TAG} ${TAG_TONE.analysis}`}>
                             {t('ariaStudio.sessionRail.applicationTag')}
                           </span>
                         )}
-                        {isBuild ? (
-                          // "CV", not "New CV" — the row is not new, and the button above
-                          // the list already owns that word. The orbit beside it says WHO
-                          // wrote it, which is the thing the CV Studio's mixed list needs
-                          // and which is learned here.
-                          <span className={`${TAG} ${TAG_TONE.cv} inline-flex items-center gap-1`}>
-                            <CvOriginIcon origin="aria" size={11} />
-                            {t('ariaStudio.sessionRail.cvTag')}
-                          </span>
-                        ) : (
-                          s.fitScore != null && (
-                            <>
-                              {/* Separator, not decoration — and aria-hidden, so a screen
+                        {!isBuild && s.fitScore != null && (
+                          <>
+                            {/* Separator, not decoration — and aria-hidden, so a screen
                                 reader hears "Analysis 63" as one phrase rather than
                                 spelling out a dash between them. Only when there IS a tag
                                 in front of it to separate from. */}
-                              {isApplication && (
-                                <span
-                                  aria-hidden="true"
-                                  className="shrink-0 text-slate-300 dark:text-slate-600"
-                                >
-                                  –
-                                </span>
-                              )}
+                            {isApplication && (
                               <span
-                                className={`shrink-0 font-mono text-[11px] font-bold tabular-nums ${BAND_TEXT[band]}`}
+                                aria-hidden="true"
+                                className="shrink-0 text-slate-300 dark:text-slate-600"
                               >
-                                {s.fitScore}
+                                –
                               </span>
-                            </>
-                          )
+                            )}
+                            <span
+                              className={`shrink-0 text-[12px] sm:text-[10.5px] font-semibold tabular-nums ${BAND_TEXT[band]}`}
+                            >
+                              {s.fitScore}
+                            </span>
+                          </>
                         )}
                       </span>
                       {meta && (
-                        <span className="mt-0.5 block truncate font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                        <span className="mt-0.5 block truncate text-[13px] sm:text-[11.5px] text-slate-500 dark:text-slate-400">
                           {meta}
                         </span>
                       )}
@@ -371,7 +347,7 @@ const SessionRail = ({
                   {!isRenaming && (canRename || showDuplicate || onDelete) && (
                     <div
                       ref={openActionId === s._id ? actionMenuRef : undefined}
-                      className="absolute right-1 top-1.5 z-20"
+                      className="absolute right-1 top-2 z-20"
                     >
                       <button
                         ref={(node) => {
@@ -484,6 +460,11 @@ const SessionRail = ({
         )}
       </div>
 
+      <SidebarWallet
+        surface="studio"
+        onBeforeNavigate={onBeforeCreditStore}
+        className="pb-3 pt-1 px-4"
+      />
       <StudioSidebarProfile onOpenGuide={onOpenGuide} onBeforeNavigate={onBeforeCreditStore} />
     </div>
   );

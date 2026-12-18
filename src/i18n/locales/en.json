@@ -4184,11 +4184,7 @@
   "workspace": {
     "newCv": {
       "label": "New CV",
-      "aria": "Start a new CV",
-      "withAria": "Build with Aria",
-      "withAriaHint": "A conversation that writes it with you",
-      "withBuilder": "Build with CV Builder",
-      "withBuilderHint": "The step-by-step form"
+      "aria": "Start a new CV"
     },
     "untitledCv": "Untitled CV",
     "openSidebar": "Open the sidebar",

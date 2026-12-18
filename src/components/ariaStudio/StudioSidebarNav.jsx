@@ -47,7 +47,14 @@ import { homePathFor } from '../../lib/home';
 // mount changes behaviour by accident.
 // `hideCvStudio`: Aria Studio on a phone, where the bottom nav's Studio tab is the way
 // into the CV Studio. Two doors to one room, one of them in a drawer, is the clutter.
-const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', hideCvStudio = false }) => {
+// `showWallet`: Aria Studio's sidebar renders the wallet itself, low in the panel above
+// the profile row (see SidebarWallet below), so its nav is destinations only.
+const StudioSidebarNav = ({
+  onBeforeNavigate,
+  surface = 'prep',
+  hideCvStudio = false,
+  showWallet = true,
+}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -62,8 +69,6 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', hideCvStudio = f
   const isAgent = user?.role === 'agent';
   const homePath = homePathFor(user);
 
-  const { displayCredits, ariaMinutesLeft } = useAccountWallet(isAuthenticated);
-
   // MINUTES ONLY WHERE THEY CAN BE SPENT.
   //
   // This component is mounted twice — by SessionRail in Aria Studio and by
@@ -71,9 +76,6 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', hideCvStudio = f
   // the Studio rail shows that balance. Interview Prep used to show live-interview
   // minutes, but the live voice interview was removed on 2026-12-17, so outside the
   // Studio the rail shows credits alone.
-  const isStudioSurface = surface === 'studio';
-  const minutes = ariaMinutesLeft ?? 0; // purchased only — Aria calls have no free taste
-  const minutesLabel = t('nav.account.ariaCallMinutes');
 
   const at = (prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`);
   const inAriaStudio = at('/aria-studio');
@@ -83,7 +85,57 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', hideCvStudio = f
   const inCvStudio = at('/cv-studio') || at('/resume');
 
   const rowClass =
-    'w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-[17px] sm:text-[13px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 transition-colors text-left';
+    'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-[16px] sm:text-[13.5px] text-slate-700 dark:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/60 transition-colors text-left';
+
+  if (!isAuthenticated) return null;
+
+  const hasRows = isAgent || (!isAgent && !inAriaStudio) || (!inCvStudio && !hideCvStudio);
+  if (!hasRows && !showWallet) return null;
+
+  return (
+    <div className="shrink-0 px-2 pb-3 space-y-3">
+      {hasRows && (
+        <nav>
+          {/* Agents only. A seeker's home is Aria Studio, which has its own row below —
+              and the rule says one workspace, one row. */}
+          {isAgent && (
+            <button type="button" onClick={() => navigate(homePath)} className={rowClass}>
+              <Home className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+              {t('nav.mobile.home')}
+            </button>
+          )}
+          {/* Agents are held out of the Studio entirely. */}
+          {!isAgent && !inAriaStudio && (
+            <button type="button" onClick={() => navigate('/aria-studio')} className={rowClass}>
+              <AriaOrbit size={16} className="shrink-0" />
+              {t('nav.ariaStudio')}
+            </button>
+          )}
+          {!inCvStudio && !hideCvStudio && (
+            <button type="button" onClick={() => navigate('/cv-studio')} className={rowClass}>
+              <LayoutTemplate className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+              {t('workspace.cvStudio.title')}
+            </button>
+          )}
+        </nav>
+      )}
+
+      {showWallet && <SidebarWallet surface={surface} onBeforeNavigate={onBeforeNavigate} />}
+    </div>
+  );
+};
+
+// The wallet, as quiet text rather than a card: what you have, and one way to get more.
+// No coloured figures and no filled pill — in a sidebar this is reference, not a call to
+// action, and it sat louder than the CVs it shares the panel with.
+export const SidebarWallet = ({ surface = 'prep', onBeforeNavigate, className = '' }) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isAuthenticated = !!localStorage.getItem('token');
+  const { displayCredits, ariaMinutesLeft } = useAccountWallet(isAuthenticated);
+  const isStudioSurface = surface === 'studio';
+  const minutes = ariaMinutesLeft ?? 0;
 
   const openCredits = async () => {
     try {
@@ -103,75 +155,45 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', hideCvStudio = f
 
   if (!isAuthenticated) return null;
 
-  return (
-    <div className="shrink-0 px-2 pb-3 space-y-3">
-      <nav>
-        {/* Agents only. A seeker's home is Aria Studio, which has its own row below —
-            and the rule says one workspace, one row. */}
-        {isAgent && (
-          <button type="button" onClick={() => navigate(homePath)} className={rowClass}>
-            <Home className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
-            {t('nav.mobile.home')}
-          </button>
-        )}
-        {/* Agents are held out of the Studio entirely. */}
-        {!isAgent && !inAriaStudio && (
-          <button type="button" onClick={() => navigate('/aria-studio')} className={rowClass}>
-            <AriaOrbit size={16} className="shrink-0" />
-            {t('nav.ariaStudio')}
-          </button>
-        )}
-        {!inCvStudio && !hideCvStudio && (
-          <button type="button" onClick={() => navigate('/cv-studio')} className={rowClass}>
-            <LayoutTemplate className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
-            {t('workspace.cvStudio.title')}
-          </button>
-        )}
-      </nav>
+  const line = 'flex items-center justify-between text-[15px] sm:text-[12.5px]';
 
-      {/* Wallet — a subtle grouped surface, not a bordered card, sitting one shade
-          deeper than the rail's own background. */}
-      <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-2.5 py-2 space-y-1.5">
-        <div className="flex items-center justify-between text-[17px] sm:text-[12.5px]">
-          <span className="text-slate-500 dark:text-slate-400">{t('nav.account.credits')}</span>
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-            {t('nav.account.creditsLeft', { count: displayCredits ?? 0 })}
-          </span>
-        </div>
-        {isStudioSurface && (
-          <div className="flex items-center justify-between text-[17px] sm:text-[12.5px]">
-            <span className="text-slate-500 dark:text-slate-400">{minutesLabel}</span>
-            {/* At zero this said "0 min" and stopped there — a number with no next step,
-                in the one place a user looks precisely BECAUSE they have run out. The slot
-                becomes the way out instead: /credits sells Aria call packs to anyone. */}
-            {minutes > 0 ? (
-              <span className="font-semibold text-amber-600 dark:text-amber-400">
-                {t('nav.account.minutesShort', { n: minutes })}
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={openCredits}
-                className="font-semibold text-amber-600 underline underline-offset-2 transition-colors hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
-              >
-                {t('nav.account.getMinutes')}
-              </button>
-            )}
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={openCredits}
-          className="w-full flex items-center justify-between pt-1.5 mt-0.5 border-t border-slate-200 dark:border-slate-700 text-[17px] sm:text-[12.5px] text-slate-600 dark:text-slate-300"
-        >
-          <span className="flex items-center gap-1.5">
-            <Plus className="w-3.5 h-3.5" /> {t('nav.account.topUpCredits')}
-          </span>
-          <span className="text-[15px] sm:text-[11px] font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full px-2.5 py-0.5">
-            {t('nav.account.topUpAction')}
-          </span>
-        </button>
+  return (
+    <div className={`px-2.5 space-y-1 ${className}`}>
+      <div className={line}>
+        <span className="text-slate-500 dark:text-slate-400">{t('nav.account.credits')}</span>
+        <span className="tabular-nums text-slate-800 dark:text-slate-100">
+          {t('nav.account.creditsLeft', { count: displayCredits ?? 0 })}
+        </span>
       </div>
+      {isStudioSurface && (
+        <div className={line}>
+          <span className="text-slate-500 dark:text-slate-400">
+            {t('nav.account.ariaCallMinutes')}
+          </span>
+          {/* At zero the slot becomes the way out instead of a dead "0 min": /credits
+              sells Aria call packs to anyone. */}
+          {minutes > 0 ? (
+            <span className="tabular-nums text-slate-800 dark:text-slate-100">
+              {t('nav.account.minutesShort', { n: minutes })}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={openCredits}
+              className="text-slate-800 underline underline-offset-2 hover:text-slate-950 dark:text-slate-100"
+            >
+              {t('nav.account.getMinutes')}
+            </button>
+          )}
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={openCredits}
+        className="flex items-center gap-1.5 pt-0.5 text-[15px] sm:text-[12.5px] text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+      >
+        <Plus className="h-3.5 w-3.5" /> {t('nav.account.topUpCredits')}
+      </button>
     </div>
   );
 };

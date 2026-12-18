@@ -4180,11 +4180,7 @@
   "workspace": {
     "newCv": {
       "label": "Nouveau CV",
-      "aria": "Créer un nouveau CV",
-      "withAria": "Créer avec Aria",
-      "withAriaHint": "Une conversation qui l'écrit avec vous",
-      "withBuilder": "Créer avec le Créateur de CV",
-      "withBuilderHint": "Le formulaire étape par étape"
+      "aria": "Créer un nouveau CV"
     },
     "untitledCv": "CV sans titre",
     "openSidebar": "Ouvrir la barre latérale",

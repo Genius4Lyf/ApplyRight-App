@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Eye } from 'lucide-react';
+import { ChevronDown, Eye, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAriaStudio } from '../../context/AriaStudioContext';
 import { bandOf } from '../../lib/applicationInsights';
@@ -82,7 +82,7 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
   };
 
   const emptyCaptured = (
-    <p className="text-[11px] italic leading-relaxed text-slate-400 dark:text-slate-500">
+    <p className="text-[14px] sm:text-[12px] italic leading-relaxed text-slate-400 dark:text-slate-500">
       {t('ariaStudio.studioArtifactPanel.nothingCapturedYet')}
     </p>
   );
@@ -106,10 +106,10 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
           <dl className="space-y-1.5">
             {contactFields.map((field) => (
               <div key={field} className="min-w-0">
-                <dt className="font-mono text-[8px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                <dt className="text-[12px] sm:text-[10.5px] text-slate-400 dark:text-slate-500">
                   {t(`ariaStudio.contactConfirm.fields.${field}.label`)}
                 </dt>
-                <dd className="break-words text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+                <dd className="break-words text-[14px] sm:text-[12px] leading-relaxed text-slate-700 dark:text-slate-300">
                   {contact[field]}
                 </dd>
               </div>
@@ -136,7 +136,7 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                   )}
                 </p>
                 {(role.startDate || role.endDate || role.isCurrent) && (
-                  <p className="mt-0.5 font-mono text-[9px] text-slate-400 dark:text-slate-500">
+                  <p className="mt-0.5 text-[12px] sm:text-[10.5px] text-slate-400 dark:text-slate-500">
                     {role.startDate || ''}
                     {' – '}
                     {role.isCurrent ? t('ariaStudio.pinnedEntry.present') : role.endDate || ''}
@@ -147,7 +147,7 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                     {bullets.map((bullet, bulletIndex) => (
                       <li
                         key={`${bullet}-${bulletIndex}`}
-                        className="list-disc text-[10.5px] leading-relaxed text-slate-600 marker:text-slate-300 dark:text-slate-400 dark:marker:text-slate-600"
+                        className="list-disc text-[13.5px] sm:text-[11.5px] leading-relaxed text-slate-600 marker:text-slate-300 dark:text-slate-400 dark:marker:text-slate-600"
                       >
                         {bullet}
                       </li>
@@ -176,7 +176,7 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                     {bullets.map((bullet, bulletIndex) => (
                       <li
                         key={`${bullet}-${bulletIndex}`}
-                        className="list-disc text-[10.5px] leading-relaxed text-slate-600 marker:text-slate-300 dark:text-slate-400 dark:marker:text-slate-600"
+                        className="list-disc text-[13.5px] sm:text-[11.5px] leading-relaxed text-slate-600 marker:text-slate-300 dark:text-slate-400 dark:marker:text-slate-600"
                       >
                         {bullet}
                       </li>
@@ -205,7 +205,7 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                 )}
               </p>
               {entry.graduationDate && (
-                <p className="mt-0.5 font-mono text-[9px] text-slate-400 dark:text-slate-500">
+                <p className="mt-0.5 text-[12px] sm:text-[10.5px] text-slate-400 dark:text-slate-500">
                   {entry.graduationDate}
                 </p>
               )}
@@ -213,14 +213,14 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
           ))}
           {certifications.length > 0 && (
             <div>
-              <p className="font-mono text-[8px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
+              <p className="text-[12px] sm:text-[10.5px] text-slate-400 dark:text-slate-500">
                 {t('ariaStudio.studioArtifactPanel.certifications')}
               </p>
               <ul className="mt-1.5 space-y-1">
                 {certifications.map((certificate, index) => (
                   <li
                     key={`${certificate.name}-${index}`}
-                    className="text-[10.5px] leading-relaxed text-slate-600 dark:text-slate-400"
+                    className="text-[13.5px] sm:text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-400"
                   >
                     {certificate.name}
                     {certificate.issuer ? ` · ${certificate.issuer}` : ''}
@@ -240,7 +240,7 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
           {skills.map((skill, index) => (
             <span
               key={`${skill}-${index}`}
-              className="text-[10.5px] text-slate-600 dark:text-slate-400"
+              className="text-[13.5px] sm:text-[11.5px] text-slate-600 dark:text-slate-400"
             >
               {skill}
             </span>
@@ -250,7 +250,9 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
     }
 
     return (
-      <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">{summary}</p>
+      <p className="text-[14px] sm:text-[12px] leading-relaxed text-slate-600 dark:text-slate-400">
+        {summary}
+      </p>
     );
   };
 
@@ -260,21 +262,24 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
         bare ? '' : 'border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
       }`}
     >
-      <div className="shrink-0 px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-start gap-2">
+      {/* Header: the CV's name first, what this panel is beneath it in plain grey. No
+        rule under it — the space does the separating. */}
+      <div className="shrink-0 px-5 pt-5 pb-1 flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-            {t('ariaStudio.studioArtifactPanel.tailoredCopy')}
-          </p>
-          <p className="mt-0.5 text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate">
+          <p className="text-[19px] sm:text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50 truncate">
             {cvData?.title || t('ariaStudio.studioArtifactPanel.noCvYet')}
           </p>
-          {(brief?.role || targetJob?.title) && (
-            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              {[brief?.role || targetJob?.title, brief?.company].filter(Boolean).join(' · ')}
-            </p>
-          )}
+          <p className="mt-0.5 text-[14px] sm:text-[12px] text-slate-500 dark:text-slate-400 truncate">
+            {[
+              t('ariaStudio.studioArtifactPanel.tailoredCopy'),
+              brief?.role || targetJob?.title,
+              brief?.company,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
           {targetJob?.source === 'ai_drafted' && (
-            <p className="mt-0.5 text-[10px] text-slate-400 dark:text-slate-500 truncate">
+            <p className="mt-0.5 text-[12px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 truncate">
               {t('ariaStudio.jobCapture.draftedTag')}
             </p>
           )}
@@ -284,9 +289,9 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
             type="button"
             onClick={onClose}
             aria-label={t('ariaStudio.studioArtifactPanel.closePanel')}
-            className="shrink-0 -mr-1 w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="shrink-0 -mr-2 -mt-1 w-9 h-9 flex items-center justify-center rounded-full text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
-            ✕
+            <X className="h-5 w-5 sm:h-4 sm:w-4" />
           </button>
         )}
       </div>
@@ -294,27 +299,34 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
       {isBuild ? (
         /* BUILD MODE — the document's own progress, not a job match. */
         <div
-          className={`h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none space-y-5 ${
+          className={`h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none space-y-7 ${
             // As a full-screen sheet the side padding is the only thing between the
             // content and the bezel, so it can be narrower than it is beside the chat.
-            bare ? 'px-3 py-4' : 'p-4'
+            bare ? 'px-5 pt-4 pb-6' : 'px-5 pt-4 pb-6'
           }`}
         >
+          {/* Health: one big calm number, a thin bar, and the count in words. The number
+            is ink, not a red/amber/green grade — at the start of a build every CV is 0%,
+            and painting that red reads as a warning about something nobody did wrong. */}
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <p className="text-[14px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400">
               {t('ariaStudio.studioArtifactPanel.cvHealth')}
             </p>
-            <div className="mt-0.5 flex items-baseline gap-1.5">
-              <span
-                className={`font-heading text-3xl font-bold tabular-nums ${
-                  BAND_TEXT[bandOf(progress.percent)]
+            <p className="mt-1 text-[40px] sm:text-[32px] leading-none font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-50">
+              {progress.percent}%
+            </p>
+            <div
+              aria-hidden="true"
+              className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+            >
+              <div
+                className={`h-full rounded-full transition-[width] duration-500 ${
+                  progress.percent >= 100 ? 'bg-emerald-500' : 'bg-slate-900 dark:bg-slate-100'
                 }`}
-              >
-                {progress.percent}
-              </span>
-              <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">%</span>
+                style={{ width: `${Math.max(0, Math.min(100, progress.percent))}%` }}
+              />
             </div>
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-[14px] sm:text-[12px] text-slate-500 dark:text-slate-400">
               {t('ariaStudio.studioArtifactPanel.sectionsDoneCount', {
                 done: progress.done,
                 total: progress.total,
@@ -323,10 +335,10 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
           </div>
 
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+            <p className="text-[14px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 mb-2">
               {t('ariaStudio.studioArtifactPanel.capturedSoFar')}
             </p>
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <ul className="-mx-2 space-y-0.5">
               {BUILD_SECTIONS.map((s) => {
                 const done = progress.status[s.key];
                 const inProgress = !done && hasCaptured[s.key];
@@ -343,10 +355,10 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                       onClick={() => setOpenSection(isOpen ? null : s.key)}
                       aria-expanded={isOpen}
                       aria-controls={`artifact-captured-${s.key}`}
-                      className="flex w-full items-center gap-2.5 py-2 text-left"
+                      className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-slate-100 dark:hover:bg-slate-800/60"
                     >
                       <span
-                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                        className={`h-2 w-2 shrink-0 rounded-full ${
                           done
                             ? 'bg-emerald-500'
                             : inProgress
@@ -355,12 +367,12 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                         }`}
                         aria-hidden="true"
                       />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[12px] text-slate-700 dark:text-slate-200">
+                      <span className="min-w-0 flex flex-1 items-baseline justify-between gap-3">
+                        <span className="truncate text-[16px] sm:text-[13.5px] text-slate-800 dark:text-slate-100">
                           {t(s.labelKey)}
                         </span>
                         <span
-                          className={`mt-0.5 block font-mono text-[8px] uppercase tracking-wide ${
+                          className={`shrink-0 text-[13px] sm:text-[11.5px] ${
                             done
                               ? 'text-emerald-600 dark:text-emerald-400'
                               : inProgress
@@ -387,7 +399,7 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <div className="pb-3 pl-4 pr-1">{renderCapturedSection(s.key)}</div>
+                        <div className="pb-3 pl-7 pr-2 pt-0.5">{renderCapturedSection(s.key)}</div>
                       </div>
                     </div>
                   </li>
@@ -407,11 +419,11 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
               ).join(' ')}
             </p>
             {progress.total > 0 && progress.done === progress.total && onViewCv && (
-              <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+              <div className="mt-4">
                 <button
                   type="button"
                   onClick={onViewCv}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2.5 text-[15px] sm:text-[13px] font-medium text-white transition-colors hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   {t('ariaStudio.studioArtifactPanel.viewCv')}
@@ -429,10 +441,10 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
             <span className="aria-orbit-slow inline-block">
               <AriaOrbit size={orbitSize} working />
             </span>
-            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+            <p className="mt-4 text-[15px] sm:text-[13px] font-medium text-slate-700 dark:text-slate-200">
               {t('ariaStudio.studioArtifactPanel.standingBy')}
             </p>
-            <p className="mt-2 text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="mt-1.5 text-[14px] sm:text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed">
               {cvData?._id
                 ? t('ariaStudio.studioArtifactPanel.emptyWithCv')
                 : t('ariaStudio.studioArtifactPanel.emptyNoCv')}
@@ -441,22 +453,24 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
         </div>
       ) : (
         <div
-          className={`h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none space-y-5 ${
+          className={`h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none space-y-7 ${
             // As a full-screen sheet the side padding is the only thing between the
             // content and the bezel, so it can be narrower than it is beside the chat.
-            bare ? 'px-3 py-4' : 'p-4'
+            bare ? 'px-5 pt-4 pb-6' : 'px-5 pt-4 pb-6'
           }`}
         >
           {/* Overall */}
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <p className="text-[14px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400">
               {t('ariaStudio.studioArtifactPanel.fit')}
             </p>
             <div className="mt-0.5 flex items-baseline gap-1.5">
-              <span className={`font-heading text-3xl font-bold tabular-nums ${BAND_TEXT[band]}`}>
+              <span
+                className={`text-[40px] sm:text-[32px] leading-none font-semibold tracking-tight tabular-nums ${BAND_TEXT[band]}`}
+              >
                 {score ?? '—'}
               </span>
-              <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
+              <span className="text-[14px] sm:text-[12px] text-slate-400 dark:text-slate-500">
                 {t('ariaStudio.common.outOf100')}
               </span>
             </div>
@@ -464,20 +478,20 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
 
           {/* Section dots */}
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+            <p className="text-[14px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 mb-2">
               {t('ariaStudio.studioArtifactPanel.sections')}
             </p>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2.5">
               {sections.map((s) => (
                 <li key={s.key} className="flex items-center gap-2.5">
                   <span
                     className={`shrink-0 w-1.5 h-1.5 rounded-full ${BAND_RULEBG[s.band] || 'bg-slate-400'}`}
                     aria-hidden="true"
                   />
-                  <span className="min-w-0 flex-1 truncate text-[12px] text-slate-600 dark:text-slate-300">
+                  <span className="min-w-0 flex-1 truncate text-[16px] sm:text-[13.5px] text-slate-800 dark:text-slate-100">
                     {sectionLabel(t, s)}
                   </span>
-                  <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-400 dark:text-slate-500">
+                  <span className="shrink-0 text-[14px] sm:text-[12px] tabular-nums text-slate-500 dark:text-slate-400">
                     {s.score}
                   </span>
                 </li>
@@ -510,14 +524,14 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
           {/* Still missing */}
           {missingKeywords.length > 0 && (
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+              <p className="text-[14px] sm:text-[12px] font-medium text-slate-500 dark:text-slate-400 mb-2">
                 {t('ariaStudio.studioArtifactPanel.stillNotMentioned')}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {missingKeywords.map((k) => (
                   <span
                     key={k}
-                    className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                    className="text-[13px] sm:text-[11.5px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                   >
                     {k}
                   </span>

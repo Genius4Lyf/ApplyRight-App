@@ -90,30 +90,30 @@ const StudioSidebarProfile = ({ onOpenGuide, onBeforeNavigate }) => {
   if (!isAuthenticated) return null;
 
   return (
-    <div className="relative shrink-0 border-t border-slate-200 dark:border-slate-800 p-2">
+    <div className="relative shrink-0 px-2 pb-2 pt-1">
       <button
         type="button"
         ref={btnRef}
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left"
+        className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors text-left"
       >
-        <div className="h-8 w-8 shrink-0 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center font-heading text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+        <div className="h-8 w-8 shrink-0 rounded-full bg-slate-800 dark:bg-slate-200 flex items-center justify-center text-[12px] font-semibold text-white dark:text-slate-900">
           {initials || <User className="w-4 h-4 text-slate-400 dark:text-slate-500" />}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[17px] sm:text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate">
+          <p className="text-[16px] sm:text-[13.5px] font-medium text-slate-800 dark:text-slate-100 truncate">
             {user && user.firstName
               ? `${user.firstName} ${user.lastName || ''}`.trim()
               : user?.email?.split('@')[0] || t('nav.account.defaultUser')}
           </p>
           {isPaid ? (
-            <span className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
+            <span className="flex items-center gap-1 text-[13px] sm:text-[11.5px] text-slate-500 dark:text-slate-400">
               <AriaOrbit size={10} tone="mono" /> {planLabelFor(entitlement)}
             </span>
           ) : (
-            <span className="block font-mono text-[9px] uppercase tracking-[0.1em] text-slate-400 dark:text-slate-500">
+            <span className="block text-[13px] sm:text-[11.5px] text-slate-500 dark:text-slate-400">
               {t('nav.account.freePlan')}
             </span>
           )}
