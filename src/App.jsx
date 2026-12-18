@@ -294,7 +294,7 @@ const PrivacyPolicy = lazyWithRetry(() => import('./pages/PrivacyPolicy'), 'Priv
 const TermsOfService = lazyWithRetry(() => import('./pages/TermsOfService'), 'TermsOfService');
 const Contact = lazyWithRetry(() => import('./pages/Contact'), 'Contact');
 const ATSGuide = lazyWithRetry(() => import('./pages/ATSGuide'), 'ATSGuide');
-const Pricing = lazyWithRetry(() => import('./pages/Pricing'), 'Pricing');
+const AiCredits = lazyWithRetry(() => import('./pages/AiCredits'), 'AiCredits');
 const HowATSRecruitersWork = lazyWithRetry(
   () => import('./pages/HowATSRecruitersWork'),
   'HowATSRecruitersWork'
@@ -402,10 +402,12 @@ const router = createBrowserRouter([
         element: <ATSGuide />,
       },
       {
-        // Public, logged-out pricing page (the only place with the seeker/agent toggle).
-        path: '/pricing',
-        element: <Pricing />,
+        // Public AI credits page. It replaced the pricing page on Dec 18, when job seekers
+        // stopped having plans; /pricing below keeps old shared links working.
+        path: '/ai-credits',
+        element: <AiCredits />,
       },
+      { path: '/pricing', element: <Navigate to="/ai-credits" replace /> },
       {
         path: '/how-ats-recruiters-work',
         element: <HowATSRecruitersWork />,

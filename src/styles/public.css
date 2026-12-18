@@ -272,6 +272,22 @@
   background-color: var(--pub-hero-shape-b, var(--pub-gold));
   opacity: 0.9;
 }
+/* On phones the shapes sat under the title and the currency toggle; keep them small
+   and tucked against the edges there. */
+@media (max-width: 639px) {
+  .pub-hero::before {
+    width: 140px;
+    height: 140px;
+    left: -78px;
+    bottom: -64px;
+  }
+  .pub-hero::after {
+    width: 84px;
+    height: 84px;
+    right: -40px;
+    top: 74px;
+  }
+}
 @media (min-width: 1024px) {
   .pub-hero::before {
     width: 320px;

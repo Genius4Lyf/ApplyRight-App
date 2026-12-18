@@ -214,7 +214,8 @@
       "interview": "Entretien",
       "ariaStudio": "Aria"
     },
-    "ariaStudio": "Aria Studio"
+    "ariaStudio": "Aria Studio",
+    "aiCredits": "Crédits IA"
   },
   "errors": {
     "loginFailed": "Échec de la connexion",
@@ -695,11 +696,11 @@
         "subcopy": "Les mots de personnes qui ont créé leur CV avec ApplyRight."
       },
       "pricing": {
-        "kicker": "Tarifs",
+        "kicker": "Crédits IA",
         "chip1": "Premier téléchargement de CV offert",
         "chip2": "Crédits IA offerts pour commencer",
         "chip3": "Paiements uniques, sans renouvellement automatique",
-        "cta": "Voir les tarifs"
+        "cta": "Voir les crédits IA"
       },
       "guides": {
         "kicker": "Guides gratuits",
@@ -5823,7 +5824,56 @@
       "cvStudio": {
         "title": "CV Studio — ApplyRight",
         "description": "Mettez en forme et téléchargez votre CV terminé : choisissez un modèle, réglez la typographie et les espacements, puis exportez un PDF net."
+      },
+      "aiCredits": {
+        "title": "Crédits IA — ApplyRight",
+        "description": "Sans abonnement. Achetez des crédits IA pour la rédaction d'ARIA sur votre CV et vos lettres de motivation, et payez par téléchargement de CV. Le premier téléchargement est gratuit."
       }
+    }
+  },
+  "aiCredits": {
+    "kicker": "Crédits IA · paiement unique · sans renouvellement",
+    "titleLead": "Des crédits IA, quand vous",
+    "titleAccent": "en avez besoin.",
+    "subtitle": "Sans abonnement. Achetez des crédits IA pour la rédaction d'ARIA sur votre CV et vos lettres de motivation, et ne payez qu'au téléchargement d'un CV. Votre premier téléchargement est gratuit.",
+    "packs": {
+      "small": {
+        "title": "{{n}} crédits",
+        "blurb": "Une petite recharge pour quelques modifications."
+      },
+      "large": {
+        "title": "{{n}} crédits",
+        "blurb": "De quoi adapter plusieurs CV et lettres de motivation."
+      }
+    },
+    "download": {
+      "title": "Téléchargement de CV",
+      "blurb": "Un PDF propre, sans filigrane, quand votre CV est prêt à envoyer. Le premier est gratuit."
+    },
+    "oneTime": "paiement unique",
+    "perCv": "par CV",
+    "ctaGuest": "Commencer",
+    "ctaMember": "Ouvrir la boutique de crédits",
+    "factsTitle": "Comment fonctionnent les crédits IA",
+    "facts": {
+      "what": {
+        "title": "Ce qu'ils paient",
+        "body": "ARIA utilise des crédits quand elle rédige pour vous : sections de CV et lettres de motivation. Chaque modèle d'IA coûte un nombre de crédits différent. Tous les modèles de CV sont gratuits."
+      },
+      "expire": {
+        "title": "Ils n'expirent jamais",
+        "body": "Les crédits restent dans votre portefeuille jusqu'à ce que vous les utilisiez. Rachetez-en quand vous voulez depuis la boutique de crédits de votre compte."
+      },
+      "free": {
+        "title": "Vous en recevez gratuitement",
+        "body": "Les nouveaux comptes reçoivent des crédits IA gratuits pour commencer, et vous pouvez en gagner via le parrainage et les publicités. Le suivi de santé du CV en direct est toujours gratuit."
+      }
+    },
+    "agents": {
+      "title": "Vous rédigez des CV pour des clients ?",
+      "body": "Les agents CV ont leurs propres formules, avec plus de crédits et des téléchargements illimités.",
+      "ctaGuest": "S'inscrire comme agent",
+      "ctaMember": "Voir les formules agent"
     }
   }
 }

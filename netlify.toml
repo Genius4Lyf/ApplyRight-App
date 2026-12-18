@@ -2,6 +2,13 @@
   command = "npm run build"
   publish = "dist"
 
+# The pricing page became the AI credits page (Dec 18). A permanent redirect, ahead of
+# the SPA catch-all, so search engines and shared links move to the new address.
+[[redirects]]
+  from = "/pricing"
+  to = "/ai-credits"
+  status = 301
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

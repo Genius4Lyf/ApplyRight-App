@@ -16,7 +16,7 @@ export const OG_IMAGE = `${SITE_ORIGIN}/og-banner.png`;
 // the two guides render their own <Seo>; How to Ace writes document.title in an effect).
 // Two owners for one <title> is a race, so each page has exactly one.
 const PAGE_KEYS = {
-  '/pricing': 'pricing',
+  '/ai-credits': 'aiCredits',
   '/how-it-works': 'howItWorks',
   '/ats-guide': 'atsGuide',
   '/cv-tips': 'cvTips',
