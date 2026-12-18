@@ -104,7 +104,12 @@ const EditModeUnlockedGuide = ({ open, onOpenPreview, onComplete }) => {
                   dot's ring is the header's ground; on a tinted row it would read as a
                   halo instead of disappearing into the surface. */}
               <div className="mt-5 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-950">
-                <span className="shrink-0" aria-hidden="true">
+                {/* Wrapped in the same floating capsule the header groups its controls
+                    in, so the replica looks like what the user will find up there. */}
+                <span
+                  className="inline-flex shrink-0 rounded-full border border-slate-200/80 bg-white p-1 shadow-[0_2px_10px_rgba(15,23,42,0.08)] dark:border-slate-700/80 dark:bg-slate-900"
+                  aria-hidden="true"
+                >
                   <EditPillFace showDot />
                 </span>
                 <p className="min-w-0 text-[13px] leading-5 text-slate-700 dark:text-slate-200">

@@ -29,6 +29,7 @@ import DeleteSessionModal from '../../components/ariaStudio/DeleteSessionModal';
 import StudioWelcomeGuide from '../../components/ariaStudio/StudioWelcomeGuide';
 import EditModeUnlockedGuide from '../../components/ariaStudio/EditModeUnlockedGuide';
 import TargetJobStrip from '../../components/ariaStudio/TargetJobStrip';
+import StudioBottomNav from '../../components/ariaStudio/StudioBottomNav';
 import { signalReady } from '../../utils/splash';
 
 const STUDIO_WELCOME_GUIDE_KEY = 'ariaStudio:welcome-guide-seen:v1';
@@ -37,6 +38,12 @@ const STUDIO_EDIT_GUIDE_KEY = 'ariaStudio:edit-mode-guide-seen:v1';
 // enough to be read after looking away from the chat, short enough that it never
 // becomes furniture over the header.
 const EDIT_UNLOCK_NUDGE_MS = 6000;
+
+// The look every floating header control shares: a white pill that lifts off the
+// transcript scrolling beneath it. Kept in one place so the left button, the job title
+// and the action group never drift apart.
+const FLOATING_PILL =
+  'border border-slate-200/80 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.08)] dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-black/30';
 
 // The Studio desk. Three panes at full width — sessions · conversation · artifact —
 // collapsing to ONE pane on a phone, where the rail becomes a drawer and the artifact
@@ -73,6 +80,39 @@ const StudioDesk = () => {
 
   const layout = useStudioLayout();
   const { closePreview, setPanelOverlay, setPanelView } = layout;
+
+  // THE PHONE'S BOTTOM NAV (see StudioBottomNav). Once there is a CV to show, a phone
+  // gets Chat / Edit / Health / Studio along the bottom, and the panels open as pages of
+  // the screen instead of a sheet over it. Before a CV exists there is nothing to switch
+  // to, so the bar stays away and the chat has the whole screen.
+  const usePhoneNav = layout.isMobile && !!cvData?._id;
+  const [phoneTab, setPhoneTab] = useState('chat');
+  // The bar steps aside while the message box has focus (keyboard up). Tracked by focus
+  // rather than by viewport height, which iOS and Android report differently.
+  const [composing, setComposing] = useState(false);
+  const chatColRef = useRef(null);
+  // A new session, or a width that no longer has the bar, starts back on the chat.
+  useEffect(() => {
+    setPhoneTab('chat');
+  }, [sessionNonce, usePhoneNav]);
+  useEffect(() => {
+    if (!usePhoneNav) return undefined;
+    const isMessageBox = (el) =>
+      el instanceof HTMLTextAreaElement && !!chatColRef.current?.contains(el);
+    const onFocusIn = (e) => setComposing(isMessageBox(e.target));
+    const onFocusOut = (e) => {
+      // Moving straight from one box to another fires focusin on the next one, which
+      // sets this back; only a focus that leaves for nothing lets the bar return.
+      if (isMessageBox(e.target)) setComposing(false);
+    };
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+    };
+  }, [usePhoneNav]);
+  const phonePage = usePhoneNav && phoneTab !== 'chat' ? phoneTab : null;
   const [sessions, setSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
   // The session awaiting a delete confirm, and which action is in flight.
@@ -432,6 +472,12 @@ const StudioDesk = () => {
   // clicking the ACTIVE view toggles it closed (so the chat can own the room). Opening
   // the wide preview auto-collapses the rail — that rule lives in the hook's setPanelView.
   const selectView = (view) => {
+    // On a phone the panels are PAGES behind the bottom nav, not a sheet over the chat.
+    // Picking the page that is already showing goes back to the chat, like the nav does.
+    if (usePhoneNav) {
+      setPhoneTab((current) => (current === view ? 'chat' : view));
+      return;
+    }
     if (layout.panelUsesSheet) {
       layout.setPanelView(view);
       layout.setPanelOverlay(true);
@@ -450,6 +496,10 @@ const StudioDesk = () => {
   // top-bar control and wrong for a card that says "Edit it here": pressing that while
   // the panel happened to be open would close it, and the card would read as broken.
   const openPreviewPanel = () => {
+    if (usePhoneNav) {
+      setPhoneTab('preview');
+      return;
+    }
     layout.setPanelView('preview');
     if (layout.panelUsesSheet) layout.setPanelOverlay(true);
   };
@@ -560,7 +610,12 @@ const StudioDesk = () => {
   }, [unlockNudge]);
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950">
+    <div
+      className="fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950"
+      // The bottom nav takes over the home-indicator inset, so the composer above it
+      // drops its own (see .studio-composer-dock in index.css).
+      data-phone-nav={usePhoneNav && !composing ? 'on' : undefined}
+    >
       <main
         className="studio-main flex-1 min-h-0 w-full flex min-w-0"
         {...studioMainAttrs({
@@ -579,7 +634,14 @@ const StudioDesk = () => {
         {/* Conversation — full-bleed on a phone, so the chat owns the screen. On desktop
             it's a flex column whose grow ratio is negotiated with the preview via the
             main row's data-attrs (see .studio-col rules in index.css). */}
-        <div className="studio-col-chat min-w-0 min-h-0 flex flex-col bg-white dark:bg-slate-900">
+        {/* Hidden, never unmounted, while a phone page is showing: the conversation (and
+            anything streaming into it, or half-typed) has to be there on the way back. */}
+        <div
+          ref={chatColRef}
+          className={`studio-col-chat relative min-w-0 min-h-0 flex-col bg-white dark:bg-slate-900 ${
+            phonePage ? 'hidden' : 'flex'
+          }`}
+        >
           {/* `relative z-10` keeps the header above the transcript that scrolls beneath
               it. The old `studio-mobile-header` hook is gone with the blurred fade it
               existed to position. */}
@@ -588,7 +650,17 @@ const StudioDesk = () => {
               around the same 40px controls, on the width that has the most room and needs
               it least. It read as a band of nothing between the nav and the conversation.
               The phone's rhythm was the right one; desktop just gets the wider gutter. */}
-          <div className="relative z-10 shrink-0 flex items-center gap-2 px-3 py-1 sm:px-4">
+          {/* THE HEADER FLOATS. The transcript runs the full height of the column and
+              scrolls UNDER these controls, which sit on their own white pills. A plain
+              gradient (no blur) hides what passes beneath them: the old blurred fade
+              smeared the line scrolling under it, a gradient only fades it out. Top only;
+              the composer at the bottom keeps a clean edge. `pointer-events-none` on the
+              row so the gaps between pills don't swallow taps meant for the chat. */}
+          <div
+            aria-hidden="true"
+            className="studio-top-fade pointer-events-none absolute inset-x-0 top-0 z-10 h-28"
+          />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-center gap-2 px-3 pt-2 sm:px-4">
             <button
               type="button"
               onClick={() =>
@@ -599,7 +671,7 @@ const StudioDesk = () => {
                   ? t('ariaStudio.desk.hideSessions')
                   : t('ariaStudio.desk.showSessions')
               }
-              className="shrink-0 w-10 h-10 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className={`pointer-events-auto shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors ${FLOATING_PILL}`}
             >
               <PanelLeft className="w-5 h-5" />
             </button>
@@ -613,130 +685,144 @@ const StudioDesk = () => {
                 standing chrome. Two copies meant the header carried a permanent dropdown to
                 duplicate a control three inches below it, and pushed JD / EDIT / health,
                 the things you press, into the corner. */}
-            <div className="min-w-0 flex-1" />
+            {/* The job this CV targets, as the header's title. It used to be a second
+                grey band under the header; as a pill it costs no height, and tapping it
+                opens the same job editor the band's Edit did. Renders nothing before a
+                job is captured, leaving this as the spacer it always was. */}
+            <div className="min-w-0 flex-1 flex sm:justify-center">
+              <TargetJobStrip variant="pill" model={modelId} />
+            </div>
 
-            {/* The score stays in the top bar at EVERY width — on a phone it's the only
+            {/* Every action on the right shares ONE floating pill, so score, JD, Edit and
+                health read as one set instead of a row of differently-shaped controls. */}
+            <div
+              className={`pointer-events-auto relative shrink-0 flex items-center gap-0.5 rounded-full p-1 ${FLOATING_PILL}`}
+            >
+              {/* The score stays in the top bar at EVERY width — on a phone it's the only
                 thing permanently on screen, and it's the number people come back for. */}
-            {score != null && (
-              <button
-                type="button"
-                onClick={openPanel}
-                aria-label={t('ariaStudio.desk.fitScoreAria', { score })}
-                className="shrink-0 inline-flex items-baseline gap-1 rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-1 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-              >
-                <span
-                  className={`font-heading text-[15px] font-bold tabular-nums ${BAND_TEXT[band]}`}
+              {score != null && (
+                <button
+                  type="button"
+                  onClick={openPanel}
+                  aria-label={t('ariaStudio.desk.fitScoreAria', { score })}
+                  className="shrink-0 inline-flex h-9 items-center gap-1 rounded-full px-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
-                  {score}
-                </span>
-                <span className="font-mono text-[9px] text-slate-400 dark:text-slate-500">
-                  {t('ariaStudio.desk.outOf100')}
-                </span>
-              </button>
-            )}
+                  <span
+                    className={`font-heading text-[15px] font-bold tabular-nums ${BAND_TEXT[band]}`}
+                  >
+                    {score}
+                  </span>
+                  <span className="hidden font-mono text-[9px] text-slate-400 sm:inline dark:text-slate-500">
+                    {t('ariaStudio.desk.outOf100')}
+                  </span>
+                </button>
+              )}
 
-            {/* THE POSTING, one tap away.
+              {/* THE POSTING, one tap away.
                 This used to carry the must-have count. It was the same figure the bar
                 above the composer shows during an interview, and the panel behind it
                 showed a third copy — so the number lived in three places at once and the
                 quietest of them was a header pill nobody was reading it from. What it is
                 actually good for is getting to the employer's own words, so it says so. */}
-            {showJobTracker && (
-              // It depresses, and the border answers on hover — the other header controls
-              // are icons, which read as pressable on sight; a bordered word does not, and
-              // this one was being read as a status chip rather than a way in.
-              <motion.button
-                {...pressable(reduceMotion)}
-                type="button"
-                onClick={openTarget}
-                aria-label={t('ariaStudio.jobTarget.pillAria')}
-                title={t('ariaStudio.jobTarget.fullDescription')}
-                className="group shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-2.5 py-1 transition-colors hover:border-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-400 dark:hover:bg-slate-800"
-              >
-                <Briefcase className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-700 transition-colors group-hover:text-slate-900 dark:text-slate-200 dark:group-hover:text-white">
-                  {t('ariaStudio.jobTarget.pillLabel')}
-                </span>
-              </motion.button>
-            )}
-
-            {/* View switch — the WIDE Live preview vs the NARROW insights. Active view
-                gets the neutral active-state (matching the other header toggles); the
-                score pill stays to their right. */}
-            <div className="relative shrink-0 flex items-center gap-1">
-              {canPreview && (
-                // THE SAME OBJECT AS THE JD PILL, because it does the same kind of thing:
-                // a bordered word that opens a panel. As a bare icon with a label that
-                // vanished below md, it read as chrome next to JD's pill — and on a phone,
-                // where the label was hidden, as an unlabelled glyph. Now it wears the
-                // pill at every width, so the two controls are visibly the same species.
+              {showJobTracker && (
+                // It depresses, and the border answers on hover — the other header controls
+                // are icons, which read as pressable on sight; a bordered word does not, and
+                // this one was being read as a status chip rather than a way in.
                 <motion.button
                   {...pressable(reduceMotion)}
                   type="button"
-                  onClick={() => selectView('preview')}
-                  aria-pressed={panelView === 'preview'}
-                  aria-label={
-                    editorReady
-                      ? t('ariaStudio.livePreview.headingEditable')
-                      : t('ariaStudio.livePreview.heading')
-                  }
-                  className="group inline-flex shrink-0 rounded-full"
+                  onClick={openTarget}
+                  aria-label={t('ariaStudio.jobTarget.pillAria')}
+                  title={t('ariaStudio.jobTarget.fullDescription')}
+                  className="group shrink-0 inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full px-2.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
-                  {/* The face is shared with EditModeUnlockedGuide, which draws a replica
-                      of this control to teach it. See EditPillFace.jsx. */}
-                  <EditPillFace active={panelView === 'preview'} showDot={editorReady} />
+                  <Briefcase className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="hidden text-[13px] font-semibold text-slate-700 transition-colors sm:inline group-hover:text-slate-900 dark:text-slate-200 dark:group-hover:text-white">
+                    {t('ariaStudio.jobTarget.pillLabel')}
+                  </span>
                 </motion.button>
               )}
 
-              {/* The recurring nudge. role="status" rather than an alert: it is news, not
-                  a problem, and a screen reader should hear it without being interrupted. */}
-              <AnimatePresence>
-                {unlockNudge && (
+              {/* View switch — the WIDE Live preview vs the NARROW insights. Active view
+                gets the neutral active-state (matching the other header toggles); the
+                score pill stays to their right. */}
+              <div className="relative shrink-0 flex items-center gap-1">
+                {/* On a phone with the bottom nav, Edit and Health live in the nav, so the
+                  header keeps only what the nav does not: the score and the posting. */}
+                {canPreview && !usePhoneNav && (
+                  // THE SAME OBJECT AS THE JD PILL, because it does the same kind of thing:
+                  // a bordered word that opens a panel. As a bare icon with a label that
+                  // vanished below md, it read as chrome next to JD's pill — and on a phone,
+                  // where the label was hidden, as an unlabelled glyph. Now it wears the
+                  // pill at every width, so the two controls are visibly the same species.
                   <motion.button
+                    {...pressable(reduceMotion)}
                     type="button"
-                    key="unlock-nudge"
-                    role="status"
-                    onClick={() => {
-                      setUnlockNudge(false);
-                      selectView('preview');
-                    }}
-                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="absolute right-0 top-full z-30 mt-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-[11.5px] font-semibold text-emerald-800 shadow-lg dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                    onClick={() => selectView('preview')}
+                    aria-pressed={panelView === 'preview'}
+                    aria-label={
+                      editorReady
+                        ? t('ariaStudio.livePreview.headingEditable')
+                        : t('ariaStudio.livePreview.heading')
+                    }
+                    className="group inline-flex shrink-0 rounded-full"
                   >
-                    <span
-                      className="studio-live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
-                      aria-hidden="true"
-                    />
-                    {t('ariaStudio.livePreview.editModeUnlocked')}
+                    {/* The face is shared with EditModeUnlockedGuide, which draws a replica
+                      of this control to teach it. See EditPillFace.jsx. */}
+                    <EditPillFace active={panelView === 'preview'} showDot={editorReady} />
                   </motion.button>
                 )}
-              </AnimatePresence>
-              <button
-                type="button"
-                onClick={() => selectView('insights')}
-                aria-pressed={panelView === 'insights'}
-                aria-label={t('ariaStudio.desk.insights')}
-                title={t('ariaStudio.desk.sectionVerdicts')}
-                className={`inline-flex items-center justify-center w-10 h-10 rounded-lg transition-colors ${
-                  panelView === 'insights'
-                    ? 'text-slate-900 dark:text-white'
-                    : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-                }`}
-              >
-                {/* A HEART, in red. This opens CV health, and a checklist glyph said
+
+                {/* The recurring nudge. role="status" rather than an alert: it is news, not
+                  a problem, and a screen reader should hear it without being interrupted. */}
+                <AnimatePresence>
+                  {unlockNudge && (
+                    <motion.button
+                      type="button"
+                      key="unlock-nudge"
+                      role="status"
+                      onClick={() => {
+                        setUnlockNudge(false);
+                        selectView('preview');
+                      }}
+                      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      className="absolute right-0 top-full z-30 mt-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-[11.5px] font-semibold text-emerald-800 shadow-lg dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                    >
+                      <span
+                        className="studio-live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+                        aria-hidden="true"
+                      />
+                      {t('ariaStudio.livePreview.editModeUnlocked')}
+                    </motion.button>
+                  )}
+                </AnimatePresence>
+                {!usePhoneNav && (
+                  <button
+                    type="button"
+                    onClick={() => selectView('insights')}
+                    aria-pressed={panelView === 'insights'}
+                    aria-label={t('ariaStudio.desk.insights')}
+                    title={t('ariaStudio.desk.sectionVerdicts')}
+                    className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
+                      panelView === 'insights'
+                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                        : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {/* A HEART, in red. This opens CV health, and a checklist glyph said
                     "another list" — the same thing the requirement bar and the section
                     verdicts already say. Health has one universal symbol and this is it;
                     red because that is the colour health is read in, and because it
                     separates this control from JD's emerald and Edit's gold at a glance. */}
-                <Heart className="w-5 h-5 text-rose-500 dark:text-rose-400" />
-              </button>
+                    <Heart className="w-5 h-5 text-rose-500 dark:text-rose-400" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-
-          <TargetJobStrip model={modelId} />
 
           {/* Remounted per session — a stale phase or in-flight coach state from the
               previous session must never bleed into the next one. */}
@@ -752,6 +838,24 @@ const StudioDesk = () => {
             jobKeywords={jobKeywords}
           />
         </div>
+
+        {/* A phone page from the bottom nav, in the chat's place. Each panel draws its own
+            header and close control; closing goes back to the chat. */}
+        {phonePage && (
+          <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
+            {phonePage === 'preview' ? (
+              <StudioLivePreview onClose={() => setPhoneTab('chat')} isSheet />
+            ) : phonePage === 'target' && hasJobTarget ? (
+              <JobTargetPanel bare onClose={() => setPhoneTab('chat')} />
+            ) : (
+              <StudioArtifactPanel
+                bare
+                onClose={() => setPhoneTab('chat')}
+                onViewCv={() => setPhoneTab('preview')}
+              />
+            )}
+          </div>
+        )}
 
         {/* Right panel — inline only at the widest layout. The WIDE Live preview shares
             the room with the chat (studio-col); the NARROW insights keeps its fixed width. */}
@@ -790,6 +894,23 @@ const StudioDesk = () => {
           </button>
         )}
       </main>
+
+      <AnimatePresence initial={false}>
+        {usePhoneNav && !composing && (
+          <StudioBottomNav
+            key="studio-bottom-nav"
+            tab={phonePage || 'chat'}
+            onSelect={(tab) => setPhoneTab(tab)}
+            editorReady={editorReady}
+            onOpenStudio={async () => {
+              // Same destination as the finish card's "Open in CV Studio". Saved first,
+              // because leaving the page is the one moment an unsent chat could be lost.
+              await flushChats?.();
+              navigate(`/resume/${draftId}`);
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ── Mobile presentations ── */}
       <StudioOverlay
@@ -864,7 +985,8 @@ const StudioDesk = () => {
         open={showEditGuide && !showWelcomeGuide}
         onOpenPreview={() => {
           completeEditGuide();
-          layout.setPanelView('preview');
+          if (usePhoneNav) setPhoneTab('preview');
+          else layout.setPanelView('preview');
         }}
         onComplete={completeEditGuide}
       />

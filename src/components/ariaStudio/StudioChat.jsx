@@ -4140,7 +4140,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
         </AnimatePresence>
         <div
           ref={chatRef}
-          className="absolute inset-0 chat-scroll flex flex-col gap-5 pt-3 pb-12 sm:pb-14"
+          className="absolute inset-0 chat-scroll flex flex-col gap-5 pt-16 pb-12 sm:pb-14"
         >
           {/* The role being built — pinned to the top of the SCROLL AREA, so it holds
               position as the conversation grows beneath it. Rendered from the draft
@@ -4149,7 +4149,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
               competes with the active question. The user controls when it opens. */}
           {showPinnedEntryCard && (
             <div
-              className={`sticky top-0 w-full sm:w-[94%] mx-auto pb-1.5 pt-0.5 ${
+              className={`sticky top-14 w-full sm:w-[94%] mx-auto pb-1.5 pt-0.5 ${
                 // Above the backdrop when this card is the one open; under it when the
                 // requirement bar is, because then this card is part of what you are
                 // reading past.
@@ -4251,7 +4251,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
                 key={appliedReceipt.nonce}
                 role="status"
                 aria-live="polite"
-                className="sticky top-14 z-30 self-center pointer-events-none max-w-[88%]"
+                className="sticky top-28 z-30 self-center pointer-events-none max-w-[88%]"
                 initial={{ opacity: 0, y: 12, scale: 0.96 }}
                 animate={
                   reduce
@@ -4303,7 +4303,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
                       ref={(el) => {
                         msgDomRef.current[i] = el;
                       }}
-                      className={`bg-[rgb(242,240,240)] text-[rgb(31,31,31)] dark:bg-slate-800 dark:text-slate-50 rounded-[28px] px-7 py-5 text-[17px] leading-6 whitespace-pre-wrap break-words ${
+                      className={`bg-[rgb(242,240,240)] text-[rgb(31,31,31)] dark:bg-slate-800 dark:text-slate-50 rounded-[22px] px-[18px] py-3 text-[17px] leading-6 whitespace-pre-wrap break-words ${
                         m.failed ? 'opacity-60' : ''
                       }`}
                       {...bubbleAnim('user', reduce)}
@@ -4316,8 +4316,8 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
                         conversation — a spoken answer that reads oddly is usually a
                         transcription, not a change of mind. */}
                     {m.spoken && (
-                      <span className="flex items-center gap-1 pr-2 font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                        <Mic className="h-2.5 w-2.5" aria-hidden="true" />
+                      <span className="flex items-center gap-1 pr-2 text-[12px] text-slate-400 dark:text-slate-500">
+                        <Mic className="h-3 w-3" aria-hidden="true" />
                         {t('ariaStudio.ariaLive.spokenLabel')}
                       </span>
                     )}
@@ -4509,7 +4509,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
                       }`}
                     />
                     <span
-                      className={`max-w-[210px] truncate text-[9px] font-semibold ${
+                      className={`max-w-[240px] truncate text-[12px] font-semibold ${
                         exited
                           ? 'text-amber-600 dark:text-amber-400'
                           : 'text-emerald-700 dark:text-emerald-300'
@@ -4557,7 +4557,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
                       className={`w-1 h-1 rounded-full ${ended ? 'bg-amber-400' : 'bg-slate-900 dark:bg-white'}`}
                     />
                     <span
-                      className={`text-[9px] font-semibold ${
+                      className={`text-[12px] font-semibold ${
                         ended
                           ? 'text-amber-600 dark:text-amber-400'
                           : 'text-slate-900/80 dark:text-white/80'
@@ -5635,7 +5635,7 @@ const StudioChat = ({ onPaywall, onNavigate, onOpenPanel, jobCoverage, jobKeywor
       {!inPrepSession && (
         <div className={`relative shrink-0 ${coachOwnsInput || studioTransition ? 'hidden' : ''}`}>
           <AriaComposer
-            className="pb-[env(safe-area-inset-bottom)] relative z-20"
+            className="studio-composer-dock pb-[env(safe-area-inset-bottom)] relative z-20"
             inputRef={inputRef}
             value={input}
             onChange={setInput}

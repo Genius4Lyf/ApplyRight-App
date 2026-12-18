@@ -4673,6 +4673,7 @@
       "noRole": "No target job yet",
       "jdAdded": "JD added",
       "noJd": "No job description",
+      "pillAria": "Target job: {{role}}. Tap to edit the role or job description.",
       "edit": "Edit",
       "add": "Add JD",
       "editorTitleEdit": "Edit target job",
@@ -5621,6 +5622,14 @@
     "answerExamples": {
       "fullAnswer": "A full answer sounds like",
       "sampleNote": "A sample, not your words — say what actually happened."
+    },
+    "bottomNav": {
+      "label": "Studio pages",
+      "chat": "Chat",
+      "edit": "Edit",
+      "health": "Health",
+      "studio": "Studio",
+      "studioAria": "Open this CV in the CV Studio"
     }
   },
   "seo": {
