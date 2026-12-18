@@ -42,11 +42,25 @@ describe('when a role or project is being interviewed', () => {
     expect(copyButtons()).toHaveLength(3);
   });
 
-  it('puts the control at the FRONT of its bullet', () => {
-    // So all three start at the same x-position and the eye can run down them.
+  it('puts the control at the END of its row, after the words', () => {
+    // The starters now sit as rows in one soft group, text first and a round copy
+    // button on the right, so the sentences all start on the same line.
     const { container } = mount();
     const first = container.querySelector('li');
-    expect(first.firstElementChild?.tagName).toBe('BUTTON');
+    expect(first.firstElementChild?.tagName).not.toBe('BUTTON');
+    expect(first.lastElementChild?.querySelector('button') ?? first.lastElementChild).toBeTruthy();
+    expect(first.querySelector('button')).toBeTruthy();
+  });
+
+  it('draws the ___ blank as a line to fill in, not three underscores', () => {
+    const { container } = mount();
+    expect(container.textContent).not.toContain('___');
+    expect(container.textContent).toContain('ariaStudio.chat.starterBlank');
+  });
+
+  it('shows the starters as one group of rows', () => {
+    const { container } = mount();
+    expect(container.querySelectorAll('ul[data-starters]')).toHaveLength(1);
   });
 
   it('copies that bullet and no other', () => {

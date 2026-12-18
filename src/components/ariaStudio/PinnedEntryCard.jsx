@@ -4,6 +4,7 @@ import { ChevronDown, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { entryProgress, bulletCount } from '../../lib/studioFlow';
 import SectionIcon from './SectionIcon';
+import FocusRoom from './FocusRoom';
 
 // The role being built, pinned to the top of the conversation.
 //
@@ -48,6 +49,18 @@ const COPY = {
 // part of the thread it is supposed to stay clear of.
 const CARD_CHROME =
   'border border-slate-200 dark:border-slate-800 border-l-2 border-l-slate-900 dark:border-l-white bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-sm';
+
+// THE ROOM'S ROWS. Soft grey groups with hairlines between rows, the way a settings list
+// reads, instead of the mono-caps table the in-chat card uses at 9px. The room has the
+// whole screen, so the labels can be read rather than squinted at.
+const ROOMY_GROUP =
+  'divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f9f9f9] dark:divide-white/[0.06] dark:bg-slate-800/60';
+const ROOMY_ROW = 'flex min-w-0 items-center gap-3 px-4 py-3.5';
+const ROOMY_LABEL = 'w-28 shrink-0 text-[13px] text-slate-500 dark:text-slate-400';
+// Same paper as the Studio's other floating header controls (see FLOATING_PILL in
+// AriaStudio), so the building pill sits in that row as one of the set.
+const PILL_CHROME =
+  'border border-slate-200/80 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.08)] hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-black/30 dark:hover:bg-slate-800';
 
 // ─── Which captured fields can be corrected in place ───
 //
@@ -116,6 +129,10 @@ const PinnedEntryCard = ({
   // Bumped by the parent to close this. One-directional on purpose — it can only ever
   // collapse, never re-open, so two panels can never fight over who is showing.
   collapseSignal = 0,
+  // 'card' — the original strip pinned inside the conversation, with a dropdown body.
+  // 'pill' — a round pill for the Studio's top row; tapping it opens the whole screen to
+  //          the role (FocusRoom) with no chat box underneath, and X brings everything back.
+  variant = 'card',
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(defaultExpanded);
@@ -180,10 +197,11 @@ const PinnedEntryCard = ({
   // This is a glanceable progress summary, not another form. Close it after a brief
   // idle window, but never while the user is hovering or keyboard-focused inside it.
   useEffect(() => {
-    if (!open || interacting) return undefined;
+    // Never in the room: it is a place the user chose to go, and it closes on their X.
+    if (!open || interacting || variant === 'pill') return undefined;
     const timer = setTimeout(() => setOpen(false), 5000);
     return () => clearTimeout(timer);
-  }, [open, interacting, entry?._sortId, bulletTotal, activity]);
+  }, [open, interacting, entry?._sortId, bulletTotal, activity, variant]);
   if (!entry) return null;
 
   const copy = COPY[section] || COPY.experience;
@@ -312,6 +330,254 @@ const PinnedEntryCard = ({
       cancelEditing();
     }
   };
+
+  // The captured fields, as rows. Shared by the in-chat card and the full-screen room,
+  // so a correction made in either is the same editor writing the same patch.
+  const renderFields = (roomy = false) =>
+    fields.map((f) => {
+      const value = valueFor(f.key);
+      const editing = editingKey === f.key;
+      return (
+        <div key={f.key} className={roomy ? ROOMY_ROW : 'flex items-baseline gap-2 min-w-0'}>
+          <dt
+            className={
+              roomy
+                ? ROOMY_LABEL
+                : 'shrink-0 w-24 font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500'
+            }
+          >
+            {t(f.labelKey)}
+          </dt>
+          {/* The dates editor is three controls, so the row it replaces stops
+              being a single-line value. Everything else keeps the read-only
+              <dd> exactly as it was, with the ✎ trailing the value. */}
+          {editing && f.key === 'dates' ? (
+            <dd className="min-w-0 flex-1 space-y-1.5">
+              <label className="block">
+                <span className="font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                  {t('ariaStudio.roleCapture.started')}
+                </span>
+                <input
+                  type="text"
+                  value={draft.start}
+                  ref={editorInputRef}
+                  onChange={(e) => setDraft((d) => ({ ...d, start: e.target.value }))}
+                  onKeyDown={onEditorKeyDown(f, datesEditValid)}
+                  placeholder={t('ariaStudio.roleCapture.startedPlaceholder')}
+                  className="mt-0.5 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-[16px] text-slate-900 dark:text-slate-100"
+                />
+              </label>
+              <label className="flex items-center gap-1.5 text-[14px] text-slate-600 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={draft.isCurrent}
+                  onChange={(e) => setDraft((d) => ({ ...d, isCurrent: e.target.checked }))}
+                  className="rounded border-slate-300 dark:border-slate-600"
+                />
+                {t('ariaStudio.roleCapture.stillWorkHere')}
+              </label>
+              {/* Hidden rather than disabled while current: there is no end
+                  date to correct on a role that hasn't ended. */}
+              {!draft.isCurrent && (
+                <label className="block">
+                  <span className="font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                    {t('ariaStudio.roleCapture.ended')}
+                  </span>
+                  <input
+                    type="text"
+                    value={draft.end}
+                    onChange={(e) => setDraft((d) => ({ ...d, end: e.target.value }))}
+                    onKeyDown={onEditorKeyDown(f, datesEditValid)}
+                    placeholder={t('ariaStudio.roleCapture.endedPlaceholder')}
+                    className="mt-0.5 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-[16px] text-slate-900 dark:text-slate-100"
+                  />
+                </label>
+              )}
+              {editorActions(f, datesEditValid)}
+            </dd>
+          ) : editing ? (
+            <dd className="min-w-0 flex-1 space-y-1.5">
+              <input
+                type="text"
+                value={draft.text}
+                ref={editorInputRef}
+                onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
+                onKeyDown={onEditorKeyDown(f, textEditValid(f.key))}
+                aria-label={t('ariaStudio.pinnedEntry.editField', {
+                  field: t(f.labelKey),
+                })}
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-[16px] text-slate-900 dark:text-slate-100"
+              />
+              {editorActions(f, textEditValid(f.key))}
+            </dd>
+          ) : (
+            <>
+              <dd
+                className={`min-w-0 flex-1 ${roomy ? 'break-words' : 'truncate'} text-[16px] ${
+                  f.done
+                    ? 'text-slate-800 dark:text-slate-100'
+                    : 'italic text-slate-400 dark:text-slate-500'
+                }`}
+              >
+                {f.done && value
+                  ? value
+                  : f.optional
+                    ? t('ariaStudio.pinnedEntry.optional')
+                    : t('ariaStudio.pinnedEntry.notYet')}
+              </dd>
+              {canEdit(f) && editButton(f)}
+            </>
+          )}
+        </div>
+      );
+    });
+
+  if (variant === 'pill') {
+    const place = entry.company || entry.school || '';
+    const roomTitle = entry.title || entry.degree || t(copy.blankKey);
+    const progressLine = t('ariaStudio.pinnedEntry.progress', { done, total });
+    return (
+      <>
+        <button
+          type="button"
+          data-building-pill=""
+          onClick={toggleOpen}
+          aria-expanded={open}
+          aria-label={t('ariaStudio.pinnedEntry.openRoom', { title: heading })}
+          title={heading}
+          className={`pointer-events-auto flex h-11 w-full min-w-0 max-w-full items-center gap-2 rounded-full pl-1.5 pr-3.5 text-left transition-colors sm:w-auto sm:max-w-[420px] ${PILL_CHROME}`}
+        >
+          {/* The same living icon the card had: the role is being worked on right now. */}
+          <span
+            className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-500/10"
+            aria-hidden="true"
+          >
+            <span className="absolute inline-flex h-8 w-8 animate-ping rounded-full bg-emerald-400/25 motion-reduce:animate-none" />
+            <SectionIcon
+              section={section}
+              className="relative h-4 w-4 text-emerald-600 dark:text-emerald-400"
+            />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[14px] font-bold leading-[18px] text-slate-900 dark:text-white">
+              {heading}
+            </span>
+            <span
+              key={`pill-progress-${messagePulse}`}
+              className={`truncate text-[11.5px] leading-[15px] ${
+                done === total
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              {t(copy.labelKey)} · {done}/{total}
+              {bulletTotal > 0
+                ? ` · ${t('ariaStudio.pinnedEntry.savedBullets', { n: bulletTotal })}`
+                : ''}
+            </span>
+          </span>
+          {reviewHint && (
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+              title={reviewHint}
+              aria-hidden="true"
+            />
+          )}
+        </button>
+
+        <FocusRoom
+          open={open}
+          onClose={() => setOpen(false)}
+          label={heading}
+          eyebrow={t(copy.labelKey)}
+          icon={
+            <SectionIcon
+              section={section}
+              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+            />
+          }
+          title={roomTitle}
+          subtitle={[place, progressLine].filter(Boolean).join(' · ')}
+          footer={
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={onNextRole}
+                disabled={busy || done < total}
+                title={done < total ? t('ariaStudio.pinnedEntry.finishFirst') : undefined}
+                className="btn-primary h-12 w-full rounded-full text-[15px] disabled:opacity-40"
+              >
+                {busy === 'next' ? t('ariaStudio.pinnedEntry.saving') : t(copy.nextKey)}
+              </button>
+              <button
+                type="button"
+                onClick={onDone}
+                disabled={busy}
+                className="h-12 w-full rounded-full border border-slate-200 text-[15px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                {busy === 'done' ? t('ariaStudio.pinnedEntry.finishing') : t(copy.doneKey)}
+              </button>
+              {onCancel && (
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  disabled={busy}
+                  className="mx-auto px-3 py-1.5 text-[13px] font-semibold text-rose-600 transition-colors hover:text-rose-700 disabled:opacity-50 dark:text-rose-400 dark:hover:text-rose-300"
+                >
+                  {t('ariaStudio.pinnedEntry.cancel')}
+                </button>
+              )}
+            </div>
+          }
+        >
+          {/* How far along, as a bar as well as a count: the count alone is the one
+              thing on this screen that has to be read to be understood. */}
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={done}
+            aria-label={progressLine}
+          >
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-[width] duration-500"
+              style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }}
+            />
+          </div>
+
+          <dl
+            className={`mt-6 ${ROOMY_GROUP}`}
+            aria-label={t('ariaStudio.pinnedEntry.detailsPanel')}
+          >
+            {renderFields(true)}
+          </dl>
+
+          {bullets.length > 0 && (
+            <section className="mt-7" aria-label={t('ariaStudio.pinnedEntry.achievementsList')}>
+              <h3 className="mb-2.5 px-1 text-[13px] font-semibold text-slate-500 dark:text-slate-400">
+                {t('ariaStudio.pinnedEntry.achievementsList')}
+              </h3>
+              <ul className={ROOMY_GROUP}>
+                {bullets.map((b, i) => (
+                  <li
+                    key={i}
+                    className="flex gap-3 px-4 py-3.5 text-[15px] leading-relaxed text-slate-800 dark:text-slate-100"
+                  >
+                    <span
+                      className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0">{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </FocusRoom>
+      </>
+    );
+  }
 
   return (
     // Only the HEADER occupies space in the transcript; the body hangs off it absolutely.
@@ -482,101 +748,7 @@ const PinnedEntryCard = ({
             onScroll={bumpActivity}
             className="custom-scrollbar max-h-[calc(var(--studio-chat-h,70vh)-4rem)] overflow-y-auto overscroll-contain px-3 pt-2.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-slate-300 dark:focus-visible:ring-slate-600"
           >
-            <dl className="space-y-1.5">
-              {fields.map((f) => {
-                const value = valueFor(f.key);
-                const editing = editingKey === f.key;
-                return (
-                  <div key={f.key} className="flex items-baseline gap-2 min-w-0">
-                    <dt className="shrink-0 w-24 font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                      {t(f.labelKey)}
-                    </dt>
-                    {/* The dates editor is three controls, so the row it replaces stops
-                        being a single-line value. Everything else keeps the read-only
-                        <dd> exactly as it was, with the ✎ trailing the value. */}
-                    {editing && f.key === 'dates' ? (
-                      <dd className="min-w-0 flex-1 space-y-1.5">
-                        <label className="block">
-                          <span className="font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                            {t('ariaStudio.roleCapture.started')}
-                          </span>
-                          <input
-                            type="text"
-                            value={draft.start}
-                            ref={editorInputRef}
-                            onChange={(e) => setDraft((d) => ({ ...d, start: e.target.value }))}
-                            onKeyDown={onEditorKeyDown(f, datesEditValid)}
-                            placeholder={t('ariaStudio.roleCapture.startedPlaceholder')}
-                            className="mt-0.5 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-[16px] text-slate-900 dark:text-slate-100"
-                          />
-                        </label>
-                        <label className="flex items-center gap-1.5 text-[14px] text-slate-600 dark:text-slate-300">
-                          <input
-                            type="checkbox"
-                            checked={draft.isCurrent}
-                            onChange={(e) =>
-                              setDraft((d) => ({ ...d, isCurrent: e.target.checked }))
-                            }
-                            className="rounded border-slate-300 dark:border-slate-600"
-                          />
-                          {t('ariaStudio.roleCapture.stillWorkHere')}
-                        </label>
-                        {/* Hidden rather than disabled while current: there is no end
-                            date to correct on a role that hasn't ended. */}
-                        {!draft.isCurrent && (
-                          <label className="block">
-                            <span className="font-mono text-[9px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                              {t('ariaStudio.roleCapture.ended')}
-                            </span>
-                            <input
-                              type="text"
-                              value={draft.end}
-                              onChange={(e) => setDraft((d) => ({ ...d, end: e.target.value }))}
-                              onKeyDown={onEditorKeyDown(f, datesEditValid)}
-                              placeholder={t('ariaStudio.roleCapture.endedPlaceholder')}
-                              className="mt-0.5 w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-[16px] text-slate-900 dark:text-slate-100"
-                            />
-                          </label>
-                        )}
-                        {editorActions(f, datesEditValid)}
-                      </dd>
-                    ) : editing ? (
-                      <dd className="min-w-0 flex-1 space-y-1.5">
-                        <input
-                          type="text"
-                          value={draft.text}
-                          ref={editorInputRef}
-                          onChange={(e) => setDraft((d) => ({ ...d, text: e.target.value }))}
-                          onKeyDown={onEditorKeyDown(f, textEditValid(f.key))}
-                          aria-label={t('ariaStudio.pinnedEntry.editField', {
-                            field: t(f.labelKey),
-                          })}
-                          className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 text-[16px] text-slate-900 dark:text-slate-100"
-                        />
-                        {editorActions(f, textEditValid(f.key))}
-                      </dd>
-                    ) : (
-                      <>
-                        <dd
-                          className={`min-w-0 flex-1 truncate text-[16px] ${
-                            f.done
-                              ? 'text-slate-800 dark:text-slate-100'
-                              : 'italic text-slate-400 dark:text-slate-500'
-                          }`}
-                        >
-                          {f.done && value
-                            ? value
-                            : f.optional
-                              ? t('ariaStudio.pinnedEntry.optional')
-                              : t('ariaStudio.pinnedEntry.notYet')}
-                        </dd>
-                        {canEdit(f) && editButton(f)}
-                      </>
-                    )}
-                  </div>
-                );
-              })}
-            </dl>
+            <dl className="space-y-1.5">{renderFields()}</dl>
 
             {/* No longer its own scroller — the body above is. A role can collect a dozen
                 achievements and they simply run on; the pinned action row below is what

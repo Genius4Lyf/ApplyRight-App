@@ -5,6 +5,7 @@ import { BriefcaseBusiness, ChevronDown, PencilLine, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAriaStudio } from '../../context/AriaStudioContext';
+import FocusRoom from './FocusRoom';
 
 const MIN_JD_LENGTH = 25;
 
@@ -13,7 +14,9 @@ const MIN_JD_LENGTH = 25;
 // past role Aria is currently interviewing the user about.
 // `variant="pill"` draws it as the Studio header's floating title (role over employer,
 // tap to open the job editor). The default band is kept for any other caller.
-const TargetJobStrip = ({ model, variant = 'strip' }) => {
+// `compact` — the Studio header passes it while a role's building pill is up: this pill
+// steps back to just its icon so the role can take the centre of the top row.
+const TargetJobStrip = ({ model, variant = 'strip', compact = false }) => {
   const { t } = useTranslation();
   const { cvData, draftId, studioPhase, updateTargetJob } = useAriaStudio();
   const targetJob = cvData?.targetJob || {};
@@ -21,6 +24,10 @@ const TargetJobStrip = ({ model, variant = 'strip' }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
+  // The job description, read in a full-screen room (the same kind the role being built
+  // opens into). Reading is what the pill is tapped for far more often than editing, so
+  // editing moved one step in, to a button inside the room.
+  const [viewing, setViewing] = useState(false);
 
   const openEditor = () => {
     setTitle(targetJob.title || targetJob.brief?.role || '');
@@ -40,7 +47,12 @@ const TargetJobStrip = ({ model, variant = 'strip' }) => {
     'build:project-ideas',
   ].includes(studioPhase);
 
-  if (!draftId || !capturedTarget || beforeTargetCapture || buildRoleOrProjectActive) return null;
+  // During a role or project build the pill used to vanish altogether. It stays now, as
+  // its icon only, so the posting is one tap away while the answers are being written.
+  const iconOnly = variant === 'pill' && (compact || buildRoleOrProjectActive);
+
+  if (!draftId || !capturedTarget || beforeTargetCapture) return null;
+  if (variant !== 'pill' && buildRoleOrProjectActive) return null;
 
   const hasJd = Boolean(String(targetJob.description || '').trim());
   const role = targetJob.brief?.role || targetJob.title || t('ariaStudio.targetJobStrip.noRole');
@@ -66,14 +78,44 @@ const TargetJobStrip = ({ model, variant = 'strip' }) => {
     );
   };
 
+  // With a posting saved, the pill opens it to read; without one there is nothing to
+  // read, so it goes straight to adding it, as it always did.
+  const openPill = () => (hasJd ? setViewing(true) : openEditor());
+
+  const iconPill = (
+    <motion.button
+      type="button"
+      onClick={openPill}
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.18 }}
+      aria-label={
+        hasJd
+          ? t('ariaStudio.targetJobStrip.iconAria')
+          : t('ariaStudio.targetJobStrip.pillAria', { role })
+      }
+      title={role}
+      className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-600 shadow-[0_2px_10px_rgba(15,23,42,0.08)] transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-300 dark:shadow-black/30 dark:hover:bg-slate-800 dark:hover:text-white"
+    >
+      <BriefcaseBusiness
+        className={`h-[18px] w-[18px] ${hasJd ? '' : 'text-amber-600 dark:text-amber-400'}`}
+        aria-hidden="true"
+      />
+    </motion.button>
+  );
+
   const pill = (
     <motion.button
       type="button"
-      onClick={openEditor}
+      onClick={openPill}
       initial={{ opacity: 0, y: -3 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18 }}
-      aria-label={t('ariaStudio.targetJobStrip.pillAria', { role })}
+      aria-label={
+        hasJd
+          ? t('ariaStudio.targetJobStrip.viewAria', { role })
+          : t('ariaStudio.targetJobStrip.pillAria', { role })
+      }
       title={role}
       className="pointer-events-auto flex h-11 w-full min-w-0 max-w-full items-center sm:w-auto sm:max-w-[420px] gap-1.5 rounded-full border border-slate-200/80 bg-white pl-3.5 pr-2.5 text-left shadow-[0_2px_10px_rgba(15,23,42,0.08)] transition-colors hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-black/30 dark:hover:bg-slate-800"
     >
@@ -103,7 +145,11 @@ const TargetJobStrip = ({ model, variant = 'strip' }) => {
   return (
     <>
       {variant === 'pill' ? (
-        pill
+        iconOnly ? (
+          iconPill
+        ) : (
+          pill
+        )
       ) : (
         <motion.div
           initial={{ opacity: 0, y: -3 }}
@@ -140,6 +186,33 @@ const TargetJobStrip = ({ model, variant = 'strip' }) => {
           </button>
         </motion.div>
       )}
+
+      <FocusRoom
+        open={viewing}
+        onClose={() => setViewing(false)}
+        label={t('ariaStudio.jobTarget.fullDescription')}
+        eyebrow={t('ariaStudio.targetJobStrip.label')}
+        icon={<BriefcaseBusiness className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
+        title={role}
+        subtitle={company && !repeatsCompany ? company : ''}
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              setViewing(false);
+              openEditor();
+            }}
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-slate-200 text-[15px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <PencilLine className="h-4 w-4" aria-hidden="true" />
+            {t('ariaStudio.targetJobStrip.edit')}
+          </button>
+        }
+      >
+        <p className="whitespace-pre-wrap break-words text-[15.5px] leading-[1.7] text-slate-700 dark:text-slate-200">
+          {String(targetJob.description || '').trim()}
+        </p>
+      </FocusRoom>
 
       <AnimatePresence>
         {open && (
