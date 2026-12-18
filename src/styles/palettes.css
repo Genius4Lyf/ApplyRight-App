@@ -171,3 +171,15 @@ html.pal-brand:not(.dark) .lucide-briefcase.text-emerald-600 {
 html.pal-brand:not(.dark) .before\:bg-emerald-400::before {
   background-color: color-mix(in srgb, var(--brand) 70%, #fff) !important;
 }
+
+/* ── The profile initials wear the brand: solid in ARIA Studio's menu, a soft tint in
+   the top bar's account button ── */
+html.pal-brand:not(.dark) .ar-initials {
+  background-color: var(--brand) !important;
+  color: #fff !important;
+}
+html.pal-brand:not(.dark) .ar-initials-soft {
+  background-color: var(--brand-soft) !important;
+  border-color: color-mix(in srgb, var(--brand) 25%, #fff) !important;
+  color: var(--brand) !important;
+}
