@@ -1426,21 +1426,31 @@ const SectionCoach = ({
         {/* Results — per-bullet toggles, a free-re-roll offer, and Apply. */}
         {phase === 'results' && bullets.length > 0 && (
           <AriaCard wide cardKey="results" key="results">
-            <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                {t('ariaStudio.sectionCoach.pickWhatsTrue')}
-              </p>
+            {/* ONE CARD. The rows used to sit in a bordered list inside the bordered card,
+                so on a phone the eye met two outlines before any words. Now the card is
+                the only outline: a title row, the bullets as full-width rows split by
+                hairlines, and the actions along the bottom edge. */}
+            <div
+              data-bullet-results=""
+              className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div className="flex items-baseline justify-between gap-3 px-5 pb-3 pt-4">
+                <p className="text-[15px] font-semibold text-slate-900 dark:text-white">
+                  {t('ariaStudio.sectionCoach.pickWhatsTrue')}
+                </p>
+                <span className="shrink-0 text-[12.5px] text-slate-400 dark:text-slate-500">
+                  {t('ariaStudio.sectionCoach.pickedCount', {
+                    n: selected.size,
+                    total: bullets.length,
+                  })}
+                </span>
+              </div>
               {rerollNote && (
-                <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <p className="-mt-1 px-5 pb-3 text-[12.5px] text-emerald-600 dark:text-emerald-400">
                   {rerollNote}
                 </p>
               )}
-              {/* ONE SOFT GROUP, A ROW PER BULLET — the same shape as the starters in
-                  Aria's message and the room the role opens into. Each used to be its own
-                  bordered box with a hard black outline when picked, which made a list of
-                  six read as six separate cards. A dropped bullet now fades back instead,
-                  so what is going onto the CV is what stands out. */}
-              <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-white/[0.06] dark:border-slate-700 dark:bg-slate-900">
+              <ul className="divide-y divide-slate-100 border-t border-slate-100 dark:divide-white/[0.06] dark:border-white/[0.06]">
                 {bullets.map((b, i) => {
                   const on = selected.has(i);
                   const detail = bulletDetails[i];
@@ -1450,7 +1460,7 @@ const SectionCoach = ({
                         type="button"
                         aria-pressed={on}
                         onClick={() => toggle(i)}
-                        className={`w-full text-left flex items-start gap-3 px-4 py-3.5 transition-[background-color,opacity] hover:bg-slate-50/70 dark:hover:bg-white/[0.04] ${
+                        className={`w-full text-left flex items-start gap-3 px-5 py-3.5 transition-[background-color,opacity] hover:bg-slate-50/70 dark:hover:bg-white/[0.04] ${
                           on ? '' : 'opacity-55'
                         }`}
                       >
@@ -1503,7 +1513,7 @@ const SectionCoach = ({
                   );
                 })}
               </ul>
-              <div className="mt-4 flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-3 dark:border-white/[0.06]">
                 <button
                   type="button"
                   onClick={() => generate(true)}
