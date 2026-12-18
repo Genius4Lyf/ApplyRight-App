@@ -460,10 +460,12 @@ const SessionRail = ({
         )}
       </div>
 
+      {/* A hairline, not a box: it keeps the last CV in the list from running into the
+        wallet as it scrolls under it. */}
       <SidebarWallet
         surface="studio"
         onBeforeNavigate={onBeforeCreditStore}
-        className="pb-3 pt-1 px-4"
+        className="shrink-0 mx-4 border-t border-slate-200/80 pt-3 pb-2 dark:border-slate-800"
       />
       <StudioSidebarProfile onOpenGuide={onOpenGuide} onBeforeNavigate={onBeforeCreditStore} />
     </div>

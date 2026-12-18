@@ -128,7 +128,7 @@ const StudioSidebarNav = ({
 // The wallet, as quiet text rather than a card: what you have, and one way to get more.
 // No coloured figures and no filled pill — in a sidebar this is reference, not a call to
 // action, and it sat louder than the CVs it shares the panel with.
-export const SidebarWallet = ({ surface = 'prep', onBeforeNavigate, className = '' }) => {
+export const SidebarWallet = ({ surface = 'prep', onBeforeNavigate, className = 'px-2.5' }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -158,7 +158,7 @@ export const SidebarWallet = ({ surface = 'prep', onBeforeNavigate, className = 
   const line = 'flex items-center justify-between text-[15px] sm:text-[12.5px]';
 
   return (
-    <div className={`px-2.5 space-y-1 ${className}`}>
+    <div className={`space-y-1 ${className}`}>
       <div className={line}>
         <span className="text-slate-500 dark:text-slate-400">{t('nav.account.credits')}</span>
         <span className="tabular-nums text-slate-800 dark:text-slate-100">
