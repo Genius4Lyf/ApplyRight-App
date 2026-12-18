@@ -106,7 +106,7 @@ const HeroShapes = () => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
     <div className="pub-dots absolute left-[4%] top-[22%] h-40 w-40 text-white/15 sm:h-56 sm:w-56" />
     <div className="absolute -left-20 bottom-2 h-40 w-40 rounded-[45%_55%_50%_50%] bg-[#f08a6c] opacity-90 sm:h-56 sm:w-56 lg:-left-28 lg:bottom-6" />
-    <div className="absolute right-[-40px] top-28 h-28 w-28 rotate-[14deg] rounded-[1.75rem] bg-[#2f9c8f] opacity-90 sm:h-40 sm:w-40 lg:right-[3%] lg:top-32" />
+    <div className="absolute right-[-56px] top-20 h-24 w-24 rotate-[14deg] rounded-[1.75rem] bg-[#2f9c8f] opacity-90 sm:right-[-40px] sm:top-28 sm:h-40 sm:w-40 lg:right-[3%] lg:top-32" />
     <div className="absolute bottom-28 right-[4%] hidden h-24 w-24 rounded-tl-full bg-[#fcefc6] opacity-90 lg:block" />
     <div className="absolute left-[46%] top-24 hidden h-5 w-5 rounded-full border-[3px] border-[#e9a23b] lg:block" />
   </div>
