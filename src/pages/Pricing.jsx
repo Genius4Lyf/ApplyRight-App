@@ -44,13 +44,13 @@ const Pricing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen pub-bg-mint flex flex-col">
       <PublicNavbar />
 
       <main className="flex-grow pt-24 pb-12 sm:pt-28">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-6">
-            <p className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-500 mb-3">
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-[#0c4b38] mb-3">
               {t('billing.pricing.eyebrow')}
             </p>
             <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight text-slate-900 leading-tight">
@@ -72,7 +72,7 @@ const Pricing = () => {
 
           {/* Audience toggle — public page only */}
           <div className="flex justify-center mb-6">
-            <div className="bg-slate-100 p-1 rounded-full flex gap-1 border border-slate-200">
+            <div className="bg-white/70 p-1 rounded-full flex gap-1 border border-[#0c4b38]/15">
               <button
                 type="button"
                 onClick={() => setAudience('seeker')}
@@ -102,7 +102,7 @@ const Pricing = () => {
               the quiet "Paying from Nigeria?" escape hatch instead. */}
           {resolved && showToggle && (
             <div className="flex justify-center mb-10">
-              <div className="bg-slate-100 p-1 rounded-full flex gap-1 border border-slate-200">
+              <div className="bg-white/70 p-1 rounded-full flex gap-1 border border-[#0c4b38]/15">
                 <button
                   type="button"
                   onClick={() => setManualCurrency('NGN')}

@@ -89,7 +89,7 @@ const HowToAceYourInterview = () => {
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-24 lg:pt-48 lg:pb-32 overflow-hidden bg-slate-50">
+      <section className="pub-hero pub-hero--peach pub-curve-bottom pt-32 pb-24 lg:pt-48 lg:pb-32">
         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
           <motion.div initial="hidden" animate="visible" variants={fadeIn}>
             <span className="block font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-900 mb-5">
@@ -102,10 +102,7 @@ const HowToAceYourInterview = () => {
             <p className="text-xl text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
               {t('howToAce.hero.subcopy')}
             </p>
-            <button
-              onClick={startInterview}
-              className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white py-4 px-8 rounded-xl shadow-lg font-semibold transition-colors"
-            >
+            <button onClick={startInterview} className="pub-btn pub-btn-navy">
               {t('howToAce.hero.cta')}
               <ArrowRight size={20} />
             </button>
@@ -158,7 +155,7 @@ const HowToAceYourInterview = () => {
       </section>
 
       {/* STAR method */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 pub-bg-cream">
         <div className="max-w-6xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -298,7 +295,7 @@ const HowToAceYourInterview = () => {
       </section>
 
       {/* Before & during checklist */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 pub-bg-cream">
         <div className="max-w-6xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -462,7 +459,7 @@ const HowToAceYourInterview = () => {
       </section>
 
       {/* How ApplyRight scores — the rubric */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-6xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -638,7 +635,7 @@ const HowToAceYourInterview = () => {
       </section>
 
       {/* Primary CTA — flat ink band with Aria's orbit mark on the right */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -658,10 +655,7 @@ const HowToAceYourInterview = () => {
               <p className="text-lg text-slate-400 mb-8 leading-relaxed max-w-[52ch]">
                 {t('howToAce.finalCta.subcopy')}
               </p>
-              <button
-                onClick={startInterview}
-                className="inline-flex items-center gap-2 bg-white text-slate-900 hover:bg-slate-100 hover:-translate-y-0.5 py-4 px-8 rounded-md shadow-sm font-bold text-lg transition-all"
-              >
+              <button onClick={startInterview} className="pub-btn pub-btn-gold">
                 {t('howToAce.hero.cta')}
                 <ArrowRight size={22} />
               </button>

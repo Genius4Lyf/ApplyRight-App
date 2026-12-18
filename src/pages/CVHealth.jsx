@@ -134,7 +134,7 @@ const CVHealth = () => {
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-24 lg:pt-48 lg:pb-32 overflow-hidden bg-slate-50">
+      <section className="pub-hero pub-hero--mint pub-curve-bottom pt-32 pb-24 lg:pt-48 lg:pb-32">
         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
           <motion.div initial="hidden" animate="visible" variants={fadeIn}>
             <span className="block font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-900 mb-5">
@@ -228,7 +228,7 @@ const CVHealth = () => {
       </section>
 
       {/* The 5 signs — dark editorial band */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-3xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -341,7 +341,7 @@ const CVHealth = () => {
       </section>
 
       {/* How to trim a page */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 pub-bg-cream">
         <div className="max-w-3xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -422,7 +422,7 @@ const CVHealth = () => {
       </section>
 
       {/* CTA — flat ink band with Aria's orbit mark on the right */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -444,10 +444,7 @@ const CVHealth = () => {
                 your CV Health live — with clean, ATS-friendly templates and your real page count as
                 you edit.
               </p>
-              <button
-                onClick={buildCV}
-                className="inline-flex items-center gap-2 bg-white text-slate-900 font-bold py-4 px-10 rounded-md hover:bg-slate-100 transition-all shadow-sm hover:-translate-y-0.5"
-              >
+              <button onClick={buildCV} className="pub-btn pub-btn-gold">
                 Build My CV Now <ArrowRight className="w-5 h-5" />
               </button>
             </div>

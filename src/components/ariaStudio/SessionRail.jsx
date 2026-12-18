@@ -51,7 +51,6 @@ const SessionRail = ({
   onNewCv,
   onOpenGuide,
   onBeforeCreditStore,
-  hideCvStudio = false,
 }) => {
   const { t } = useTranslation();
   const orbitSize = useOrbitSize(44);
@@ -171,7 +170,6 @@ const SessionRail = ({
       <StudioSidebarNav
         onBeforeNavigate={onBeforeCreditStore}
         surface="studio"
-        hideCvStudio={hideCvStudio}
         showWallet={false}
       />
 

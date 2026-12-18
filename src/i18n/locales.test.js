@@ -258,6 +258,11 @@ describe('locale files', () => {
       'nav.account.palette.ember',
       'nav.account.palette.hibiscus',
       'nav.account.palette.harmattan',
+      // Landing page: names and the wordmark, the same in both languages.
+      'landing.home.visual.cvName', // a sample person's name on the CV card
+      'landing.home.visual.aria', // "ARIA" — the coach's name
+      'landing.home.does.accent', // "Accent" is the French word too
+      'landing.home.closing.brand', // "ApplyRight." — the wordmark
     ]);
     const same = Object.keys(EN).filter((k) => EN[k] === FR[k] && !ALLOWED_IDENTICAL.has(k));
     expect(same).toEqual([]);

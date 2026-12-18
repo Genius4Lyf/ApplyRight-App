@@ -33,6 +33,7 @@ import { applyPaletteClass } from './utils/palette';
 import { homePathFor, SEEKER_HOME } from './lib/home';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import AppUpdateGate from './components/AppUpdateGate';
+import RouteError from './components/RouteError';
 
 // Session Manager Component
 const SessionManager = ({ children }) => {
@@ -359,6 +360,9 @@ const Finalize = lazyWithRetry(() => import('./pages/CVBuilder/Finalize'), 'Fina
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    // Without this, any error in a route — including a code chunk that a tab open
+    // across a deploy can no longer find — lands on React Router's raw developer page.
+    errorElement: <RouteError />,
     children: [
       // ... existing routes ...
       {

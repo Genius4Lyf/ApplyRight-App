@@ -235,6 +235,14 @@
       "rateLimited": "Too many requests just now. Wait a minute and try again.",
       "sessionExpired": "Your session expired. Please sign in again.",
       "aiUnavailable": "The AI service is unavailable right now. Try again shortly."
+    },
+    "route": {
+      "title": "Something went wrong on this page",
+      "body": "It isn't you. Reload to try again, or head back to the home page.",
+      "staleTitle": "ApplyRight just got an update",
+      "staleBody": "Reload to get the newest version. Your CVs and work are safe.",
+      "reload": "Reload",
+      "home": "Go to home page"
     }
   },
   "landing": {
@@ -609,10 +617,110 @@
       "button": "Create free account",
       "buttonToday": "Create free account today",
       "note": "No credit card required · Optimized specifically for ATS"
+    },
+    "home": {
+      "hero": {
+        "kicker": "Your CV coach, ARIA",
+        "titleLead": "Don't just apply blindly.",
+        "titleApply": "Apply the",
+        "titleAccent": "right way.",
+        "subcopy": "Tell ARIA what you actually did. She asks the right questions, writes your CV around the job you want, and checks it before you send it.",
+        "ctaPrimary": "Build my CV free",
+        "ctaSecondary": "See how it works",
+        "note1": "First CV download free",
+        "note2": "No card needed",
+        "note3": "No subscription"
+      },
+      "visual": {
+        "cvName": "Ada Okafor",
+        "cvRole": "Graduate Trainee",
+        "cvSection": "Experience",
+        "genericLine": "Responsible for customer service and handling customer complaints.",
+        "penNote": "Could be anyone.",
+        "betterLine": "Set up a simple log so every customer complaint got a reply the same day.",
+        "aria": "ARIA",
+        "ariaAsk": "Who did that help, and what got easier because of you?",
+        "health": "CV health",
+        "healthBody": "5 of 6 sections done"
+      },
+      "problem": {
+        "kicker": "The problem",
+        "titleLead": "Every CV says",
+        "titleAccent": "this.",
+        "line": "Responsible for customer service and handling customer complaints.",
+        "yours": "Yours is one of them.",
+        "body": "Recruiters read the same lines all day. The CV that gets the call is the one that shows what you actually did."
+      },
+      "aria": {
+        "kicker": "Meet ARIA 2.0",
+        "titleLead": "Your CV coach,",
+        "titleAccent": "in a conversation.",
+        "body": "ARIA asks about the work you really did, one question at a time, then writes it the way employers read.",
+        "you": "You"
+      },
+      "does": {
+        "kicker": "What ARIA does",
+        "titleLead": "Everything your CV needs,",
+        "titleAccent": "in one place.",
+        "askTitle": "She asks. Like a coach.",
+        "askBody": "No blank forms. ARIA asks one question at a time and digs for the part you forgot to mention.",
+        "jobTitle": "She reads the job post with you.",
+        "jobBody": "Paste the job description and Role Match shows which of its asks your CV already covers, and which it misses.",
+        "jobLine1": "Degree in Engineering or a related field",
+        "jobLine2": "Good with Excel and reports",
+        "jobLine3": "Works well under pressure",
+        "covered": "Covered",
+        "missing": "Missing",
+        "writeTitle": "She writes what you actually did.",
+        "writeBody": "Vague lines get the red pen. Your real work goes in, in words a recruiter reads in seconds.",
+        "designTitle": "You design it in CV Studio.",
+        "designBody": "Pick a template, an accent colour and the spacing. The length coach keeps every page focused.",
+        "templates": "Templates",
+        "accent": "Accent",
+        "spacing": "Spacing",
+        "fitsOnePage": "Your CV fits 1 page",
+        "healthTitle": "Know it's ready before you send it.",
+        "healthBody": "Live CV Health checks every section as you build. It's free, always.",
+        "done": "Done",
+        "inProgress": "In progress"
+      },
+      "steps": {
+        "kicker": "How it works",
+        "titleLead": "Your CV in",
+        "titleAccent": "three steps.",
+        "s1Title": "Tell ARIA the job",
+        "s1Body": "Paste a job post or just name the role you want. You can also start without one.",
+        "s2Title": "Answer her questions",
+        "s2Body": "Talk about your work, school, NYSC or projects. ARIA turns each answer into CV lines you add with one tap.",
+        "s3Title": "Design and download",
+        "s3Body": "Style it in CV Studio and download it. Your first CV download is free."
+      },
+      "testimonials": {
+        "subcopy": "Real words from people who built their CV with ApplyRight."
+      },
+      "pricing": {
+        "kicker": "Pricing",
+        "chip1": "First CV download free",
+        "chip2": "Free AI credits to start",
+        "chip3": "One-time payments, no auto-renewal",
+        "cta": "See pricing"
+      },
+      "guides": {
+        "kicker": "Free guides",
+        "titleLead": "Learn what recruiters",
+        "titleAccent": "look for.",
+        "read": "Read the guide"
+      },
+      "closing": {
+        "aria": "ARIA turns the work you actually did into a CV built for the job you want.",
+        "title": "Apply the right way.",
+        "brand": "ApplyRight.",
+        "cta": "Build my CV free"
+      }
     }
   },
   "footer": {
-    "tagline": "Get hired — on paper, and in the room.",
+    "tagline": "Apply the right way.",
     "colProduct": "Product",
     "colGuides": "Guides",
     "colCompany": "Company",
@@ -4538,7 +4646,7 @@
     },
     "finishCard": {
       "readyToSend": "Ready to send",
-      "percentComplete": "% complete",
+      "completeLabel": "complete",
       "contentsRoles_one": "{{count}} role",
       "contentsRoles_other": "{{count}} roles",
       "contentsProjects_one": "{{count}} project",
@@ -4550,16 +4658,12 @@
       "movedIntoGreen": "moved into the green.",
       "scoreNotMoved": "The score hasn't moved yet — your copy is saved either way, and you can keep fixing sections whenever you like.",
       "stillWorthLook": "Still worth a look: {{list}}.",
-      "savedAs": "Saved as <b>“{{title}}”</b> — you’ll find it under Recents in the sidebar.",
       "yourNewCv": "your new CV",
       "yourTailoredCopy": "your tailored copy",
-      "masterNote": "This one is your master — tailored copies are made from it and never overwrite it.",
-      "originalUntouched": "Your original is untouched.",
+      "savedShortBuild": "Saved in Recents as your master CV.",
+      "savedShortTailor": "Saved in Recents. Your original is untouched.",
       "openInStudio": "Open in CV Studio",
       "editHere": "Edit it here",
-      "editHereNote": "Change the wording without leaving this conversation.",
-      "openInStudioBodyBuild": "You've built this whole CV without seeing it yet — open it up and look at it as real pages, pick a template, and check nothing spills onto page 2.",
-      "openInStudioBodyTailor": "See it as real pages before you send it — that's where you'll spot anything spilling onto page 2, try the 8 templates, and adjust the accent, margins and spacing.",
       "tailorToJob": "Now tailor it to a job",
       "seeHowItMatches": "See how it matches · {{cost}} cr",
       "orGrabItNow": "Or grab it now",
@@ -4749,15 +4853,11 @@
       "tailorBody": "I'll rework a copy against the job description. Your original stays as it is.",
       "buildTitle": "Create a new CV",
       "buildBody": "I'll build it with you section by section — I ask, you answer, and I write it up as we go.",
-      "buildEyebrow": "Build with ARIA",
-      "buildStepsLabel": "Your CV creation path",
-      "buildStepOne": "Tell me about your experience",
-      "buildStepTwo": "Shape each section together",
-      "buildStepThree": "Review a polished CV live",
+      "buildShort": "I ask, you answer, and I write it up as we go.",
       "buildCta": "Start creating my CV",
-      "buildNote": "Complete your CV, edit, and return whenever you need.",
       "prepTitle": "Check my CV against a job",
-      "prepBody": "See how a CV you already have fits a job, and get a cover letter to apply."
+      "prepBody": "See how a CV you already have fits a job, and get a cover letter to apply.",
+      "prepShort": "See how a CV you already have fits a job, and get a cover letter."
     },
     "roleBrief": {
       "ariasRead": "ARIA's read",

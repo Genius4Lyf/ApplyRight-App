@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -36,9 +36,11 @@ import AriaLoader from '../../components/ui/AriaLoader';
 import usePhoneKeyboard from '../../hooks/usePhoneKeyboard';
 import { signalReady } from '../../utils/splash';
 
+import { lazyWithRetry } from '../../lib/lazyWithRetry';
+
 // The CV Studio, for the phone's Studio tab. Loaded on first use: it is the biggest page
 // in the app and most chats never open it.
-const ResumeReview = lazy(() => import('../ResumeReview'));
+const ResumeReview = lazyWithRetry(() => import('../ResumeReview'), 'ResumeReview');
 
 const STUDIO_WELCOME_GUIDE_KEY = 'ariaStudio:welcome-guide-seen:v1';
 const STUDIO_EDIT_GUIDE_KEY = 'ariaStudio:edit-mode-guide-seen:v1';
@@ -426,9 +428,6 @@ const StudioDesk = () => {
   };
 
   const railProps = {
-    // On a phone the Studio is a tab of the bottom nav, so the drawer drops its own link
-    // to it. Wider screens have no bottom nav and keep it.
-    hideCvStudio: usePhoneNav,
     // `canDuplicate` on each row is the server's verdict, computed from the last SAVED
     // state — and this list only refetches when the bound session changes. So for the row
     // you are actually sitting in, ask the live document instead: someone who just

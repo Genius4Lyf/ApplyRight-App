@@ -231,6 +231,14 @@
       "rateLimited": "Trop de requêtes à l'instant. Patientez une minute puis réessayez.",
       "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
       "aiUnavailable": "Le service IA est indisponible pour le moment. Réessayez bientôt."
+    },
+    "route": {
+      "title": "Un problème est survenu sur cette page",
+      "body": "Ce n'est pas de votre faute. Rechargez pour réessayer, ou revenez à l'accueil.",
+      "staleTitle": "ApplyRight vient d'être mis à jour",
+      "staleBody": "Rechargez pour obtenir la dernière version. Vos CV et votre travail sont en sécurité.",
+      "reload": "Recharger",
+      "home": "Retour à l'accueil"
     }
   },
   "landing": {
@@ -605,10 +613,110 @@
       "button": "Créer un compte gratuit",
       "buttonToday": "Créez votre compte gratuit aujourd’hui",
       "note": "Sans carte bancaire · Optimisé pour les ATS"
+    },
+    "home": {
+      "hero": {
+        "kicker": "Votre coach CV, ARIA",
+        "titleLead": "Ne postulez plus à l'aveugle.",
+        "titleApply": "Postulez de la",
+        "titleAccent": "bonne façon.",
+        "subcopy": "Dites à ARIA ce que vous avez vraiment fait. Elle pose les bonnes questions, rédige votre CV autour du poste visé et le vérifie avant l'envoi.",
+        "ctaPrimary": "Créer mon CV gratuitement",
+        "ctaSecondary": "Voir comment ça marche",
+        "note1": "Premier téléchargement de CV offert",
+        "note2": "Sans carte bancaire",
+        "note3": "Sans abonnement"
+      },
+      "visual": {
+        "cvName": "Ada Okafor",
+        "cvRole": "Stagiaire diplômée",
+        "cvSection": "Expérience",
+        "genericLine": "Responsable du service client et du traitement des réclamations.",
+        "penNote": "Ça pourrait être n'importe qui.",
+        "betterLine": "Mise en place d'un registre simple pour que chaque réclamation reçoive une réponse le jour même.",
+        "aria": "ARIA",
+        "ariaAsk": "Qui en a profité, et qu'est-ce qui est devenu plus simple grâce à vous ?",
+        "health": "Santé du CV",
+        "healthBody": "5 sections sur 6 terminées"
+      },
+      "problem": {
+        "kicker": "Le problème",
+        "titleLead": "Tous les CV disent",
+        "titleAccent": "ça.",
+        "line": "Responsable du service client et du traitement des réclamations.",
+        "yours": "Le vôtre en fait partie.",
+        "body": "Les recruteurs lisent les mêmes phrases toute la journée. Le CV qui décroche l'appel est celui qui montre ce que vous avez vraiment fait."
+      },
+      "aria": {
+        "kicker": "Découvrez ARIA 2.0",
+        "titleLead": "Votre coach CV,",
+        "titleAccent": "en conversation.",
+        "body": "ARIA vous interroge sur le travail que vous avez vraiment fait, une question à la fois, puis le rédige comme les employeurs le lisent.",
+        "you": "Vous"
+      },
+      "does": {
+        "kicker": "Ce que fait ARIA",
+        "titleLead": "Tout ce dont votre CV a besoin,",
+        "titleAccent": "au même endroit.",
+        "askTitle": "Elle pose des questions. Comme un coach.",
+        "askBody": "Pas de formulaire vide. ARIA pose une question à la fois et va chercher ce que vous avez oublié de mentionner.",
+        "jobTitle": "Elle lit l'offre d'emploi avec vous.",
+        "jobBody": "Collez l'offre et Role Match montre quelles exigences votre CV couvre déjà, et lesquelles il manque.",
+        "jobLine1": "Diplôme d'ingénieur ou dans un domaine proche",
+        "jobLine2": "À l'aise avec Excel et les rapports",
+        "jobLine3": "Travaille bien sous pression",
+        "covered": "Couvert",
+        "missing": "Manquant",
+        "writeTitle": "Elle écrit ce que vous avez vraiment fait.",
+        "writeBody": "Les phrases vagues passent au stylo rouge. Votre vrai travail y entre, avec des mots qu'un recruteur lit en quelques secondes.",
+        "designTitle": "Vous le mettez en forme dans CV Studio.",
+        "designBody": "Choisissez un modèle, une couleur d'accent et l'espacement. Le coach de longueur garde chaque page ciblée.",
+        "templates": "Modèles",
+        "accent": "Accent",
+        "spacing": "Espacement",
+        "fitsOnePage": "Votre CV tient sur 1 page",
+        "healthTitle": "Sachez qu'il est prêt avant de l'envoyer.",
+        "healthBody": "La santé du CV en direct vérifie chaque section pendant que vous construisez. C'est gratuit, toujours.",
+        "done": "Terminé",
+        "inProgress": "En cours"
+      },
+      "steps": {
+        "kicker": "Comment ça marche",
+        "titleLead": "Votre CV en",
+        "titleAccent": "trois étapes.",
+        "s1Title": "Indiquez le poste à ARIA",
+        "s1Body": "Collez une offre ou nommez simplement le poste visé. Vous pouvez aussi commencer sans.",
+        "s2Title": "Répondez à ses questions",
+        "s2Body": "Parlez de votre travail, de vos études, du NYSC ou de vos projets. ARIA transforme chaque réponse en lignes de CV à ajouter d'un geste.",
+        "s3Title": "Mettez en forme et téléchargez",
+        "s3Body": "Stylisez-le dans CV Studio et téléchargez-le. Votre premier téléchargement de CV est offert."
+      },
+      "testimonials": {
+        "subcopy": "Les mots de personnes qui ont créé leur CV avec ApplyRight."
+      },
+      "pricing": {
+        "kicker": "Tarifs",
+        "chip1": "Premier téléchargement de CV offert",
+        "chip2": "Crédits IA offerts pour commencer",
+        "chip3": "Paiements uniques, sans renouvellement automatique",
+        "cta": "Voir les tarifs"
+      },
+      "guides": {
+        "kicker": "Guides gratuits",
+        "titleLead": "Découvrez ce que les recruteurs",
+        "titleAccent": "recherchent.",
+        "read": "Lire le guide"
+      },
+      "closing": {
+        "aria": "ARIA transforme le travail que vous avez vraiment fait en un CV pensé pour le poste visé.",
+        "title": "Postulez de la bonne façon.",
+        "brand": "ApplyRight.",
+        "cta": "Créer mon CV gratuitement"
+      }
     }
   },
   "footer": {
-    "tagline": "Décrochez le poste — sur le papier, et en entretien.",
+    "tagline": "Postulez de la bonne façon.",
     "colProduct": "Produit",
     "colGuides": "Guides",
     "colCompany": "Entreprise",
@@ -4534,7 +4642,7 @@
     },
     "finishCard": {
       "readyToSend": "Prêt à envoyer",
-      "percentComplete": "% complet",
+      "completeLabel": "complet",
       "contentsRoles_one": "{{count}} poste",
       "contentsRoles_other": "{{count}} postes",
       "contentsProjects_one": "{{count}} projet",
@@ -4546,16 +4654,12 @@
       "movedIntoGreen": "sont passées au vert.",
       "scoreNotMoved": "Le score n'a pas encore bougé — votre copie est enregistrée dans tous les cas, et vous pouvez continuer à corriger des sections quand vous voulez.",
       "stillWorthLook": "Encore à surveiller : {{list}}.",
-      "savedAs": "Enregistré sous <b>« {{title}} »</b> — vous le retrouverez dans Récents, dans la barre latérale.",
       "yourNewCv": "votre nouveau CV",
       "yourTailoredCopy": "votre copie adaptée",
-      "masterNote": "Celui-ci est votre document maître — les copies adaptées en sont issues et ne l'écrasent jamais.",
-      "originalUntouched": "Votre original reste intact.",
+      "savedShortBuild": "Enregistré dans Récents comme votre CV principal.",
+      "savedShortTailor": "Enregistré dans Récents. Votre original reste intact.",
       "openInStudio": "Ouvrir dans le Studio CV",
       "editHere": "Modifier ici",
-      "editHereNote": "Retoucher le texte sans quitter cette conversation.",
-      "openInStudioBodyBuild": "Vous avez construit tout ce CV sans encore l'avoir vu — ouvrez-le et regardez-le en pages réelles, choisissez un modèle, et vérifiez que rien ne déborde sur la page 2.",
-      "openInStudioBodyTailor": "Regardez-le en pages réelles avant de l'envoyer — c'est là que vous repérerez ce qui déborde sur la page 2, essaierez les 8 modèles, et ajusterez l'accent, les marges et l'espacement.",
       "tailorToJob": "Adapter maintenant à un poste",
       "seeHowItMatches": "Voir la correspondance · {{cost}} cr",
       "orGrabItNow": "Ou récupérez-le maintenant",
@@ -4745,15 +4849,11 @@
       "tailorBody": "Je vais retravailler une copie en fonction de l'offre d'emploi. Votre original reste tel quel.",
       "buildTitle": "Créer un nouveau CV",
       "buildBody": "Je vais le construire avec vous section par section — je pose des questions, vous répondez, et je le rédige au fur et à mesure.",
-      "buildEyebrow": "Créer avec ARIA",
-      "buildStepsLabel": "Votre parcours de création de CV",
-      "buildStepOne": "Parlez-moi de votre expérience",
-      "buildStepTwo": "Construisons chaque section ensemble",
-      "buildStepThree": "Consultez votre CV finalisé en direct",
+      "buildShort": "Je pose les questions, vous répondez, et je rédige au fur et à mesure.",
       "buildCta": "Commencer mon CV",
-      "buildNote": "Complétez votre CV, modifiez-le et revenez quand vous le souhaitez.",
       "prepTitle": "Comparer mon CV à une offre",
-      "prepBody": "Voyez si un CV que vous avez déjà correspond à une offre, et obtenez une lettre de motivation pour postuler."
+      "prepBody": "Voyez si un CV que vous avez déjà correspond à une offre, et obtenez une lettre de motivation pour postuler.",
+      "prepShort": "Voyez si un CV que vous avez déjà correspond à une offre, et obtenez une lettre de motivation."
     },
     "roleBrief": {
       "ariasRead": "La lecture d'Aria",
