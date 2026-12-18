@@ -4,6 +4,8 @@ import { AriaStudioContext } from '../context/AriaStudioContext';
 import StudioArtifactPanel from '../components/ariaStudio/StudioArtifactPanel';
 import StudioLivePreview from '../components/ariaStudio/StudioLivePreview';
 import AriaCard from '../components/ariaStudio/AriaCard';
+import FinishCard from '../components/ariaStudio/FinishCard';
+import ModeChooser from '../components/ariaStudio/ModeChooser';
 
 // SCREENSHOT HARNESS — sample data only, never merged. Renders the Edit page, the CV
 // health panel and the bullet picker with a made-up CV, so they can be photographed on a
@@ -177,6 +179,42 @@ const StudioDemo = () => {
             <StudioArtifactPanel bare onClose={() => {}} onViewCv={() => {}} />
           )}
         </Panel>
+      </div>
+    );
+  }
+
+  if (view === 'cards') {
+    return (
+      <div className="min-h-screen bg-white px-4 py-8">
+        <div className="mx-auto flex max-w-[640px] flex-col gap-8">
+          <div className="aria-row flex flex-col">
+            <ModeChooser onPick={() => {}} />
+          </div>
+          <div className="aria-row flex flex-col">
+            <FinishCard
+              mode="build"
+              scan={{ title: 'Ada Okafor - Graduate Trainee CV' }}
+              progress={{ percent: 86, done: 6, total: 7 }}
+              contents={{ roles: 2, projects: 1, skills: 12 }}
+              draftId="demo"
+              onOpenEditor={() => {}}
+              onOpenPanel={() => {}}
+              onScan={() => {}}
+              scanCost={10}
+            />
+          </div>
+          <div className="aria-row flex flex-col">
+            <FinishCard
+              mode="build"
+              scan={{ title: 'Ada Okafor - Graduate Trainee CV' }}
+              progress={{ percent: 100, done: 7, total: 7 }}
+              contents={{ roles: 2, projects: 1, skills: 12 }}
+              draftId="demo"
+              onOpenEditor={() => {}}
+              onOpenPanel={() => {}}
+            />
+          </div>
+        </div>
       </div>
     );
   }
