@@ -426,9 +426,10 @@ const StudioDesk = () => {
   };
 
   const railProps = {
-    // On a phone the Studio is a tab of the bottom nav, so the drawer drops its own link
-    // to it. Wider screens have no bottom nav and keep it.
-    hideCvStudio: usePhoneNav,
+    // No CV Studio row in Aria Studio's sidebar, at any width (GENIUS asked for it gone).
+    // On a phone the Studio is a tab of the bottom nav; on a wider screen a finished CV's
+    // own "Open in CV Studio" button is the way in.
+    hideCvStudio: true,
     // `canDuplicate` on each row is the server's verdict, computed from the last SAVED
     // state — and this list only refetches when the bound session changes. So for the row
     // you are actually sitting in, ask the live document instead: someone who just
