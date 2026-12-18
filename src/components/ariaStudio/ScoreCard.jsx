@@ -95,12 +95,12 @@ const ScoreCard = ({ scan, cost, isDrafted = false }) => {
   return (
     <AriaCard wide cardKey="score">
       <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="p-5">
+        <div className="p-4">
           <div className="flex items-start justify-between gap-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
               {t('ariaStudio.scoreCard.fitAgainstJob')}
             </p>
-            <span className="shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="shrink-0 rounded-md border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {t('ariaStudio.scoreCard.costAnalysis', { price })}
             </span>
           </div>

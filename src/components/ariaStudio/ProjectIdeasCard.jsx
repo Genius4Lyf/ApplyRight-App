@@ -29,7 +29,7 @@ const ProjectIdeasCard = ({ ideas = [], busy, onUse, onStartBlank, onSkip, onDis
 
   return (
     <AriaCard cardKey="projectideas">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
           {t('ariaStudio.projectIdeas.title')}
         </p>
@@ -57,7 +57,7 @@ const ProjectIdeasCard = ({ ideas = [], busy, onUse, onStartBlank, onSkip, onDis
                     {idea.title}
                   </span>
                   {typeDef && (
-                    <span className="shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span className="shrink-0 rounded-md border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       {t(typeDef.labelKey)}
                     </span>
                   )}

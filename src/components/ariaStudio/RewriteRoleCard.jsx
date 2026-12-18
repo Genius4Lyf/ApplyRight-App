@@ -119,7 +119,7 @@ const RewriteRoleCard = ({
 
   return (
     <AriaCard wide cardKey="rewriterole">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <div className="flex items-start justify-between gap-3">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
             {t('ariaStudio.rewriteRole.title')}
@@ -129,7 +129,7 @@ const RewriteRoleCard = ({
               charge), and a "−1 cr" chip over that result would claim a charge that never
               happened. */}
           {charged && (
-            <span className="shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="shrink-0 rounded-md border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               −{cost ?? 1} cr
             </span>
           )}
@@ -259,7 +259,7 @@ const RewriteRoleCard = ({
               type="button"
               onClick={apply}
               disabled={applying || selected.size === 0}
-              className="btn-primary px-5 py-2 text-[16px] disabled:opacity-50"
+              className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] disabled:opacity-50"
             >
               {applying
                 ? t('ariaStudio.rewriteRole.applying')

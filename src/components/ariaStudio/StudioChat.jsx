@@ -5695,6 +5695,8 @@ const StudioChat = ({
             // GENIUS asked for the "ARIA is AI and can make mistakes" line under the chat
             // box to go.
             hideDisclaimer
+            // Claude Duet's slim message box (GENIUS, Dec 2026).
+            compact
           />
         </div>
       )}

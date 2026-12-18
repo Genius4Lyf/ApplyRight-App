@@ -25,7 +25,7 @@ const TargetJobAskCard = ({ onYes, onNo }) => {
       <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         <SectionIntroArt art={introFor('target_job')?.art} />
 
-        <div className="p-5">
+        <div className="p-4">
           <CardEyebrow>{t('ariaStudio.targetJobAsk.oneThingFirst')}</CardEyebrow>
           <p className="mt-2 text-[16px] leading-relaxed text-slate-600 dark:text-slate-300">
             {t('ariaStudio.targetJobAsk.areYouAiming')}
@@ -39,14 +39,14 @@ const TargetJobAskCard = ({ onYes, onNo }) => {
             <button
               type="button"
               onClick={onYes}
-              className="btn-primary w-full sm:w-auto px-4 py-2.5 sm:py-2 text-[16px]"
+              className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] w-full sm:w-auto"
             >
               {t('ariaStudio.targetJobAsk.yesIHaveOne')}
             </button>
             <button
               type="button"
               onClick={onNo}
-              className="w-full sm:w-auto text-[14px] font-semibold px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              className="aria-keep-size inline-flex h-11 items-center justify-center sm:h-10 w-full sm:w-auto text-[15px] font-semibold px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
               {t('ariaStudio.targetJobAsk.notYet')}
             </button>

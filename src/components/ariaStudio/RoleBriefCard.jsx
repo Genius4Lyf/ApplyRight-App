@@ -46,7 +46,7 @@ const RoleBriefCard = ({ brief, jobTitle, onConfirm, onEdit }) => {
 
   return (
     <AriaCard cardKey="brief">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 border-l-2 border-l-slate-900 dark:border-l-white bg-white dark:bg-slate-900 p-4 sm:p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-900 dark:text-white">
           {t('ariaStudio.roleBrief.ariasRead')}
         </p>
@@ -142,7 +142,7 @@ const RoleBriefCard = ({ brief, jobTitle, onConfirm, onEdit }) => {
           <button
             type="button"
             onClick={() => onConfirm?.()}
-            className="btn-primary px-5 py-2 text-[16px]"
+            className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px]"
           >
             {t('ariaStudio.contactConfirm.looksRight')} →
           </button>
