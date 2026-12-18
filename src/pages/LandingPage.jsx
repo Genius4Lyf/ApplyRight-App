@@ -599,7 +599,7 @@ const PricingStrip = ({ t }) => (
           </li>
         ))}
       </ul>
-      <Link to="/pricing" className="pub-btn pub-btn-navy mt-9">
+      <Link to="/ai-credits" className="pub-btn pub-btn-navy mt-9">
         {t('landing.home.pricing.cta')} <ArrowRight size={18} />
       </Link>
     </Reveal>

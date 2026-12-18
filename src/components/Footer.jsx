@@ -16,7 +16,7 @@ const COLUMNS = [
   {
     headerKey: 'footer.colProduct',
     links: [
-      { key: 'nav.pricing', to: '/pricing' },
+      { key: 'nav.aiCredits', to: '/ai-credits' },
       { key: 'common.startFreeShort', to: '/register' },
       { key: 'common.signIn', to: '/login' },
     ],

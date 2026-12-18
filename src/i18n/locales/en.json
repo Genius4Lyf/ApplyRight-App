@@ -218,7 +218,8 @@
       "interview": "Interview",
       "ariaStudio": "Aria"
     },
-    "ariaStudio": "Aria Studio"
+    "ariaStudio": "Aria Studio",
+    "aiCredits": "AI credits"
   },
   "errors": {
     "loginFailed": "Login failed",
@@ -699,11 +700,11 @@
         "subcopy": "Real words from people who built their CV with ApplyRight."
       },
       "pricing": {
-        "kicker": "Pricing",
+        "kicker": "AI credits",
         "chip1": "First CV download free",
         "chip2": "Free AI credits to start",
         "chip3": "One-time payments, no auto-renewal",
-        "cta": "See pricing"
+        "cta": "See AI credits"
       },
       "guides": {
         "kicker": "Free guides",
@@ -5827,7 +5828,56 @@
       "cvStudio": {
         "title": "CV Studio — ApplyRight",
         "description": "Design and download your finished CV: pick a template, set the type and spacing, and export a clean PDF."
+      },
+      "aiCredits": {
+        "title": "AI credits — ApplyRight",
+        "description": "No subscription. Buy AI credits for ARIA's writing on your CV and cover letters, and pay per CV download. Your first CV download is free."
       }
+    }
+  },
+  "aiCredits": {
+    "kicker": "AI credits · one-time · no auto-renewal",
+    "titleLead": "AI credits, when you",
+    "titleAccent": "need them.",
+    "subtitle": "No subscription. Buy AI credits for ARIA's writing on your CV and cover letters, and pay only when you download a CV. Your first download is free.",
+    "packs": {
+      "small": {
+        "title": "{{n}} credits",
+        "blurb": "A quick top-up for a few edits."
+      },
+      "large": {
+        "title": "{{n}} credits",
+        "blurb": "Enough to tailor several CVs and cover letters."
+      }
+    },
+    "download": {
+      "title": "CV download",
+      "blurb": "One clean, watermark-free PDF when your CV is ready to send. Your first one is free."
+    },
+    "oneTime": "one-time",
+    "perCv": "per CV",
+    "ctaGuest": "Start free",
+    "ctaMember": "Open the credit store",
+    "factsTitle": "How AI credits work",
+    "facts": {
+      "what": {
+        "title": "What they pay for",
+        "body": "ARIA uses credits when she writes for you: CV sections, cover letters and premium templates. Each AI model costs a different number of credits."
+      },
+      "expire": {
+        "title": "They never expire",
+        "body": "Credits stay in your wallet until you use them. Buy more any time from the credit store in your account."
+      },
+      "free": {
+        "title": "You start with some free",
+        "body": "New accounts get free AI credits to start, and you can earn more through referrals and ads. Live CV Health is free, always."
+      }
+    },
+    "agents": {
+      "title": "Building CVs for clients?",
+      "body": "CV agents have their own plans, with a bigger credit pool and unlimited downloads.",
+      "ctaGuest": "Sign up as an agent",
+      "ctaMember": "See agent plans"
     }
   }
 }

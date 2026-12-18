@@ -131,10 +131,10 @@ const PublicNavbar = ({ hidden = false }) => {
           </Link>
           <div className="flex shrink-0 items-center gap-3 sm:gap-5">
             <Link
-              to="/pricing"
+              to="/ai-credits"
               className={`hidden text-sm font-semibold transition-colors duration-300 sm:block ${linkTone}`}
             >
-              {t('nav.pricing')}
+              {t('nav.aiCredits')}
             </Link>
             <Link
               to="/login"

@@ -403,10 +403,10 @@ const Navbar = () => {
               <div className="flex items-center gap-3">
                 <LanguageSwitcher />
                 <Link
-                  to="/pricing"
+                  to="/ai-credits"
                   className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
                 >
-                  {t('nav.pricing')}
+                  {t('nav.aiCredits')}
                 </Link>
                 <Link
                   to="/login"
