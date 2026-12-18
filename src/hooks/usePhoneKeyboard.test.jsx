@@ -31,6 +31,7 @@ describe('usePhoneKeyboard', () => {
   afterEach(() => {
     container.remove();
     delete window.visualViewport;
+    window.innerHeight = 768;
   });
 
   // One ref for the life of the hook, as a component's useRef would be.
@@ -65,6 +66,21 @@ describe('usePhoneKeyboard', () => {
     act(() => box.focus());
     act(() => viewport.resizeTo(760));
     expect(result.current).toBe(true);
+  });
+
+  it('also follows the window, where only the window resizes', () => {
+    const { result } = render();
+    act(() => box.focus());
+    act(() => {
+      window.innerHeight = 400;
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(result.current).toBe(true);
+    act(() => {
+      window.innerHeight = 768;
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(result.current).toBe(false);
   });
 
   it('goes down on blur', () => {

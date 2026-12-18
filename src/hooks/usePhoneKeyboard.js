@@ -22,6 +22,9 @@ export const KEYBOARD_MIN_PX = 150;
 //   tap the same box again     -> the keys come back, the viewport shrinks, up again
 //   focus leaves the box       -> down
 //
+// The height read is the smaller of the visual viewport and the window, and both resize
+// events are followed: iOS shrinks only the visual viewport, Android can shrink either,
+// and a desktop browser emulating a phone may resize only the window.
 // Where there is no visualViewport (old browsers, jsdom), it falls back to focus alone,
 // which is what it did before.
 const usePhoneKeyboard = ({ enabled, containerRef }) => {
@@ -36,7 +39,8 @@ const usePhoneKeyboard = ({ enabled, containerRef }) => {
     let focused = isMessageBox(document.activeElement);
     // The viewport's height with no keyboard. Learned while nothing is focused, and only
     // ever raised while something is, so the keyboard's own height never becomes it.
-    let base = vv ? vv.height : 0;
+    const height = () => Math.min(vv.height, window.innerHeight || vv.height);
+    let base = vv ? height() : 0;
     let keysSeen = false;
 
     const onFocusIn = (e) => {
@@ -54,12 +58,13 @@ const usePhoneKeyboard = ({ enabled, containerRef }) => {
     };
     const onResize = () => {
       if (!vv) return;
+      const h = height();
       if (!focused) {
-        base = vv.height;
+        base = h;
         return;
       }
-      base = Math.max(base, vv.height);
-      const keyboard = vv.height < base - KEYBOARD_MIN_PX;
+      base = Math.max(base, h);
+      const keyboard = h < base - KEYBOARD_MIN_PX;
       if (keyboard) {
         keysSeen = true;
         setUp(true);
@@ -74,7 +79,9 @@ const usePhoneKeyboard = ({ enabled, containerRef }) => {
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
     vv?.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize);
     return () => {
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
       vv?.removeEventListener('resize', onResize);
