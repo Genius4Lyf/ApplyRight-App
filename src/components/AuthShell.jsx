@@ -13,9 +13,9 @@ import '../styles/public.css';
  * Two-column responsive layout shared by Login and Register. On desktop
  * (lg+), the left panel surfaces the brand and a small set of value props
  * — the pattern Stripe, Vercel, Linear, and Railway all use to make auth
- * pages feel more substantial than a generic centered card. On mobile we
- * collapse to a single column with just the form (the brand panel would
- * push the form below the fold on phones).
+ * pages feel more substantial than a generic centered card. On mobile a
+ * short starfield band carries the logo and heading, and the form sits in a
+ * white card that rises over the band's bottom edge.
  *
  * Props:
  *   formTitle    - heading inside the form card (e.g., "Welcome back")
@@ -51,7 +51,7 @@ const ACCENTS = {
     hairline: 'via-white/15',
     icon: 'text-[#e9a23b]',
     badgeDark: 'bg-white/10 border border-white/20 text-white',
-    badgeLight: 'bg-transparent border border-slate-300 text-slate-900',
+    badgeLight: 'bg-[#fcefc6] border border-[#e9a23b]/40 text-[#1c2a5e]',
   },
   agent: {
     hairline: 'via-white/25',
@@ -59,7 +59,7 @@ const ACCENTS = {
     badgeDark: 'bg-white/20 border border-white/30 text-white',
     // Same outline treatment as `ink` — the badge marks which sign-up page this is,
     // not the account type's brand, so it shouldn't carry its own accent weight.
-    badgeLight: 'bg-transparent border border-slate-300 text-slate-900',
+    badgeLight: 'bg-[#fcefc6] border border-[#e9a23b]/40 text-[#1c2a5e]',
   },
 };
 
@@ -86,33 +86,51 @@ const AuthShell = ({
       className="auth-surface min-h-screen flex flex-col lg:flex-row"
       style={{ backgroundColor: PAGE_GROUND }}
     >
-      {/* Mobile brand bar — the mark sits in its OWN bar at the top of the page,
-          held there while the form scrolls under it, with a hairline and a faint
-          shadow to seat it. Above lg the left panel carries the brand, so this is
-          hidden and takes no part in the two-column row. */}
-      <header
-        className="lg:hidden sticky top-0 z-20 flex items-center justify-center px-5 py-3.5 border-b border-slate-200/70 shadow-[0_1px_3px_rgba(15,23,42,0.05)]"
-        style={{ backgroundColor: PAGE_GROUND }}
-      >
-        <Link to="/" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity">
-          <BrandMark color="#1c2a5e" className="h-7 w-7" />
-          <span className="text-lg font-brand font-semibold tracking-tight text-slate-900">
-            ApplyRight
-          </span>
-        </Link>
+      {/* Mobile hero band. The landing page's night sky carries over to the phone, so
+          tapping Start free feels like one continuous place, not a drop onto a form.
+          The white logo, the language toggle, the badge and the heading all sit on the
+          sky; the form card then rises over the band's bottom edge. Above lg the left
+          panel does this job, so the band is hidden. */}
+      <header className="lg:hidden pub-starfield relative overflow-hidden text-white px-5 pt-5 pb-20 rounded-b-[2rem]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-10 -bottom-12 h-32 w-32 rounded-[45%_55%_50%_50%] bg-[#f08a6c] opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-6 top-16 h-20 w-20 rotate-[14deg] rounded-[1.25rem] bg-[#2f9c8f] opacity-80"
+        />
+        <div className="relative z-10 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
+            <BrandMark color="#ffffff" className="h-7 w-7" />
+            <span className="text-lg font-brand font-semibold tracking-tight">ApplyRight</span>
+          </Link>
+          {showLanguageSwitcher && <LanguageSwitcher tone="dark" />}
+        </div>
+        <div className="relative z-10 mt-8 text-center">
+          {badge && (
+            <span
+              className={`inline-flex items-center gap-1.5 mb-3 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${a.badgeDark}`}
+            >
+              {badge.icon}
+              {badge.label}
+            </span>
+          )}
+          <h1 className="text-[1.75rem] font-bold leading-[1.15] text-white text-balance">
+            {formTitle}
+          </h1>
+          {formSubtitle && (
+            <p className="mt-2 text-[15px] leading-relaxed text-slate-300 text-balance">
+              {formSubtitle}
+            </p>
+          )}
+        </div>
       </header>
 
-      {/* Left brand panel — sticky on desktop so it stays put while the form
-          column scrolls, carrying the app's editorial diagonal-hairline texture for
-          depth — no gradient hero light, no brand glow.
-
-          NEUTRAL black, not slate-950. Every other dark surface in the app is the
-          slate family, which is deliberately blue-cast (#020617) — next to the warm
-          off-white ground on the right that cast reads as navy rather than as black.
-          neutral-950 is the same weight with the blue taken out. */}
+      {/* Left brand panel (desktop): sticky so it stays put while the form column
+          scrolls. The videos' night sky (from .pub-starfield) with two flat shapes in
+          their colours, the same pair the landing page hero uses. Never a glow. */}
       <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-1/2 xl:w-2/5 pub-starfield text-white relative overflow-hidden">
-        {/* The videos' night sky (from .pub-starfield) with two flat shapes in their
-            colours, the same pair the landing page hero uses. */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-16 -bottom-16 h-56 w-56 rounded-[45%_55%_50%_50%] bg-[#f08a6c] opacity-80"
@@ -121,17 +139,15 @@ const AuthShell = ({
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 top-24 h-32 w-32 rotate-[14deg] rounded-[1.75rem] bg-[#2f9c8f] opacity-80"
         />
-        {/* Hairline accent on the right edge — the panel's single accent touch */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-16 bottom-28 h-12 w-12 rounded-full bg-[#e9a23b] opacity-90"
+        />
         <div
           className={`absolute top-0 right-0 bottom-0 w-px bg-gradient-to-b from-transparent ${a.hairline} to-transparent pointer-events-none`}
         />
 
-        {/* Layout: logo at top, content vertically centered in remaining
-            space, copyright pinned at the bottom. The previous justify-between
-            with three groups created a huge empty gap between the small logo
-            line and the content block. */}
         <div className="relative z-10 flex flex-col h-full w-full px-12 py-12 max-w-xl mx-auto">
-          {/* Brand mark */}
           <Link
             to="/"
             className="inline-flex items-center gap-2.5 hover:opacity-90 transition-opacity"
@@ -140,7 +156,6 @@ const AuthShell = ({
             <span className="text-lg font-brand font-semibold tracking-tight">ApplyRight</span>
           </Link>
 
-          {/* Headline + value props — vertically centered in remaining space */}
           <div className="flex-1 flex items-center py-8">
             <div className="space-y-8 w-full">
               <div>
@@ -162,15 +177,22 @@ const AuthShell = ({
                 )}
               </div>
               {valueProps.length > 0 && (
-                <ul className="space-y-4 pt-2">
+                <ul className="space-y-3 pt-2">
                   {valueProps.map((vp, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <span className={`mt-0.5 shrink-0 ${a.icon}`}>{vp.icon}</span>
+                    <li
+                      key={i}
+                      className="flex items-start gap-3 rounded-2xl bg-white/[0.06] border border-white/10 px-4 py-3"
+                    >
+                      <span
+                        className={`mt-0.5 shrink-0 flex h-8 w-8 items-center justify-center rounded-full bg-[#e9a23b]/15 ${a.icon}`}
+                      >
+                        {vp.icon}
+                      </span>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm text-slate-50">
                           {vp.titleKey ? t(vp.titleKey) : vp.title}
                         </p>
-                        <p className="text-xs text-slate-400 leading-relaxed mt-0.5">
+                        <p className="text-xs text-slate-300/80 leading-relaxed mt-0.5">
                           {vp.bodyKey ? t(vp.bodyKey) : vp.body}
                         </p>
                       </div>
@@ -181,58 +203,54 @@ const AuthShell = ({
             </div>
           </div>
 
-          {/* Footer copyright */}
-          <p className="text-xs text-slate-500 text-center">
+          <p className="text-xs text-slate-400 text-center">
             {t('common.copyright', { year: new Date().getFullYear() })}
           </p>
         </div>
       </aside>
 
-      {/* Right form panel — full width on mobile, half on desktop. Centred
-          vertically only from lg: on a phone the brand bar already holds the top of
-          the screen, and centring the short login form under it opened a dead band
-          between the two. */}
-      <main className="flex-1 flex flex-col items-center justify-start lg:justify-center px-5 pt-12 pb-12 sm:px-8 sm:pt-14 lg:p-12">
-        <div className="w-full max-w-md">
-          {/* No card. The form sits directly on the page ground: the calm here comes
-              from space and a single centred column, not from a panel drawn around it.
-              The CONTROLS carry the weight the border used to — see `.auth-surface` in
-              index.css, which is scoped to this shell precisely because every other form
-              in the app still lives inside a card, where the tighter density is right. */}
-          <div>
-            {showLanguageSwitcher && (
-              <div className="flex justify-end mb-4">
-                <LanguageSwitcher />
+      {/* Form column. On a phone the white card rises over the hero band's bottom
+          edge (-mt-12); on desktop it sits centred on the cream ground. The card is
+          paper white on cream, the same pairing as the landing page's CV cards. */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-start lg:justify-center px-4 pb-10 sm:px-8 lg:p-12">
+        <div className="w-full max-w-md -mt-12 lg:mt-0">
+          <div className="rounded-[1.75rem] bg-white px-5 py-6 sm:px-8 sm:py-8 shadow-[0_18px_40px_-24px_rgba(13,23,40,0.45)] ring-1 ring-[#1c2a5e]/[0.06]">
+            <div className="hidden lg:block mb-7">
+              {showLanguageSwitcher && (
+                <div className="flex justify-end mb-3">
+                  <LanguageSwitcher />
+                </div>
+              )}
+              <div className="text-center">
+                {badge && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 mb-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${a.badgeLight}`}
+                  >
+                    {badge.icon}
+                    {badge.label}
+                  </span>
+                )}
+                {/* Headings are Gelasio app-wide (index.css). */}
+                <h2 className="text-[2rem] font-bold leading-[1.15] text-[#0d1728] text-balance">
+                  {formTitle}
+                </h2>
+                {formSubtitle && (
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-slate-500 text-balance">
+                    {formSubtitle}
+                  </p>
+                )}
               </div>
-            )}
-            <div className="mb-8 text-center">
-              {badge && (
-                <span
-                  className={`inline-flex items-center gap-1.5 mb-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${a.badgeLight}`}
-                >
-                  {badge.icon}
-                  {badge.label}
-                </span>
-              )}
-              {/* Headings are Gelasio app-wide (index.css), so this is the editorial
-                  serif at display size rather than a boxed form label. */}
-              <h2 className="text-[1.75rem] sm:text-[2rem] font-bold leading-[1.15] text-slate-900 text-balance">
-                {formTitle}
-              </h2>
-              {formSubtitle && (
-                <p className="mt-2.5 text-[15px] leading-relaxed text-slate-500 text-balance">
-                  {formSubtitle}
-                </p>
-              )}
             </div>
             {children}
           </div>
 
           {trustSignals.length > 0 && (
-            <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-500">
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-slate-600">
               {trustSignals.map((signal, i) => (
                 <li key={i} className="flex items-center gap-1.5">
-                  <Check className="w-3 h-3 text-emerald-500" />
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#2f9c8f] text-white">
+                    <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                  </span>
                   {/* Callers pass translation keys. t() returns unknown input
                       unchanged, so a plain literal still renders as-is. */}
                   {t(signal)}
