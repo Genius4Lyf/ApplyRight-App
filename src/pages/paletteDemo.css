@@ -2,9 +2,9 @@
    Unlayered on purpose: Tailwind v4 utilities live in @layer, so these win. */
 
 html.pal-starfield {
-  --brand: #16214a;
-  --brand-hover: #0f1838;
-  --brand-soft: #eceef7;
+  --brand: #1c2a5e;
+  --brand-hover: #15204a;
+  --brand-soft: #e9ecf8;
   --aria-accent: #e9a23b;
   --badge: #0f172a;
 }
