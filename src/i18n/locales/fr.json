@@ -221,6 +221,14 @@
       "rateLimited": "Trop de requêtes à l'instant. Patientez une minute puis réessayez.",
       "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
       "aiUnavailable": "Le service IA est indisponible pour le moment. Réessayez bientôt."
+    },
+    "route": {
+      "title": "Un problème est survenu sur cette page",
+      "body": "Ce n'est pas de votre faute. Rechargez pour réessayer, ou revenez à l'accueil.",
+      "staleTitle": "ApplyRight vient d'être mis à jour",
+      "staleBody": "Rechargez pour obtenir la dernière version. Vos CV et votre travail sont en sécurité.",
+      "reload": "Recharger",
+      "home": "Retour à l'accueil"
     }
   },
   "landing": {

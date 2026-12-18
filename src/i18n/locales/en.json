@@ -225,6 +225,14 @@
       "rateLimited": "Too many requests just now. Wait a minute and try again.",
       "sessionExpired": "Your session expired. Please sign in again.",
       "aiUnavailable": "The AI service is unavailable right now. Try again shortly."
+    },
+    "route": {
+      "title": "Something went wrong on this page",
+      "body": "It isn't you. Reload to try again, or head back to the home page.",
+      "staleTitle": "ApplyRight just got an update",
+      "staleBody": "Reload to get the newest version. Your CVs and work are safe.",
+      "reload": "Reload",
+      "home": "Go to home page"
     }
   },
   "landing": {

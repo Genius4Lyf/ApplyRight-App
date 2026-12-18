@@ -92,10 +92,64 @@ export const lazyWithRetry = (factory, name) =>
         // `replace`, not `reload`: reload can re-post and re-runs the exact same URL from
         // the bfcache in some browsers. Replacing with the current URL forces a fresh
         // document and leaves no extra history entry to trap the back button.
-        window.location.replace(window.location.href);
+        reloadForNewBuild();
         return NEVER;
       }
     )
   );
+
+// ─── RELOADING FOR A NEW BUILD ──────────────────────────────────────────────────
+//
+// A plain reload of the same URL was not enough on iPhone. WebKit can answer a
+// same-URL navigation out of its own cache, so the "fresh" document was the SAME stale
+// index.html, asking for the SAME missing chunk — and the second failure surfaced as
+// React Router's raw "Unexpected Application Error! Importing a module script failed."
+// (reported Dec 18, right after a deploy, on Safari).
+//
+// A unique query string leaves nothing cached under that URL to answer with, so the
+// document really is the current build. main.jsx strips the marker again before the
+// router reads the URL, so it never shows in the address bar for longer than a frame.
+export const FRESH_PARAM = '_fresh';
+
+export const reloadForNewBuild = () => {
+  let target = window.location.href;
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set(FRESH_PARAM, String(Date.now()));
+    target = url.toString();
+  } catch {
+    /* an unparseable href: fall back to the plain reload */
+  }
+  window.location.replace(target);
+};
+
+/** Remove the reload marker from the address bar. Safe to call on every boot. */
+export const stripFreshParam = () => {
+  try {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(FRESH_PARAM)) return;
+    url.searchParams.delete(FRESH_PARAM);
+    window.history.replaceState(window.history.state, '', url.toString());
+  } catch {
+    /* nothing to strip */
+  }
+};
+
+// What each engine says when a dynamic import gets HTML (or nothing) back:
+//   Safari:  "Importing a module script failed."
+//   Chrome:  "Failed to fetch dynamically imported module: …"
+//   Firefox: "error loading dynamically imported module: …"
+//   Vite:    "Unable to preload CSS for …"
+// plus the MIME wording any of them can use.
+const CHUNK_ERROR_RE =
+  /importing a module script failed|failed to fetch dynamically imported module|error loading dynamically imported module|unable to preload css|expected a javascript module script|mime type/i;
+
+/** True when an error is a missing / stale code chunk rather than a bug in a page. */
+export const isChunkLoadError = (error) =>
+  Boolean(error) && CHUNK_ERROR_RE.test(String(error?.message || error));
+
+// Runs when this module first loads, which App.jsx guarantees is before the router is
+// created, so the router never sees the marker in its starting URL.
+if (typeof window !== 'undefined') stripFreshParam();
 
 export default lazyWithRetry;
