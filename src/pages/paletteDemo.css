@@ -92,3 +92,8 @@ html.pal-violet .aria-star-badge .aria-orbit.bg-slate-900,
 html.pal-ember .aria-star-badge .aria-orbit.bg-slate-900 {
   background-color: color-mix(in srgb, var(--brand) 55%, #fff) !important;
 }
+
+/* The bottom bar's gold Edit icon joins the brand colour. */
+html[class*='pal-'] nav .text-\[\#9A6608\] {
+  color: var(--brand) !important;
+}
