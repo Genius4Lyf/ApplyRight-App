@@ -93,8 +93,17 @@ const PreviewEntryRow = ({
       className={`group relative py-3.5 first:pt-0 last:pb-0 transition-colors ${
         showControls ? 'pr-12 sm:pr-9' : 'pr-1'
       } ${
+        // The control stack sits absolutely at the row's top-right and is taller than a
+        // short row (a degree and a year), so without a floor it hung past the row and
+        // into the "Add education" footer's buttons. Reserve the stack's height.
+        showControls && !confirming
+          ? showReorder
+            ? 'min-h-[88px] sm:min-h-[104px]'
+            : 'min-h-[88px] sm:min-h-[72px]'
+          : ''
+      } ${
         isActive
-          ? 'rounded-xl bg-emerald-50/50 px-2 ring-1 ring-emerald-200 dark:bg-emerald-500/5 dark:ring-emerald-500/30'
+          ? 'rounded-xl bg-slate-50 px-2 ring-1 ring-slate-300 dark:bg-white/5 dark:ring-slate-600'
           : ''
       }`}
     >
@@ -141,7 +150,7 @@ const PreviewEntryRow = ({
                   ? t('ariaStudio.livePreview.lockedWhileAria')
                   : t('ariaStudio.livePreview.editManually')
               }
-              className="inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm transition-colors hover:border-emerald-400 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
+              className="inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-full border border-slate-900 bg-slate-900 text-white shadow-sm transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
             >
               <Pencil className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             </button>

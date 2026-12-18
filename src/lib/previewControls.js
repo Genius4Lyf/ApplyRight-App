@@ -50,9 +50,9 @@ export const ROW_CONTROL = 'opacity-100 transition-[opacity,color,border-color]'
 const FIELD_BASE =
   'rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:px-2.5 sm:py-1.5 ' +
   'text-[16px] sm:text-[12.5px] text-slate-800 placeholder-slate-400 outline-none ' +
-  'transition-[border-color,box-shadow] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 ' +
+  'transition-[border-color,box-shadow] focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 ' +
   'dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder-slate-500 ' +
-  'dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20 ' +
+  'dark:focus:border-white dark:focus:ring-white/20 ' +
   'disabled:cursor-not-allowed disabled:opacity-50';
 export const PREVIEW_FIELD = `w-full ${FIELD_BASE}`;
 export const PREVIEW_FIELD_INLINE = `min-w-0 flex-1 ${FIELD_BASE}`;

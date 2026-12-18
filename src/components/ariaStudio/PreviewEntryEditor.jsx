@@ -315,11 +315,11 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
   const datesLabel = t('ariaStudio.studioFlow.fields.experience.dates');
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_12px_28px_-18px_rgba(15,23,42,0.3)] dark:border-emerald-500/30 dark:bg-slate-900 dark:shadow-[0_18px_38px_-24px_rgba(0,0,0,.6)]">
+    <div className="overflow-hidden rounded-2xl border border-slate-900 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_12px_28px_-18px_rgba(15,23,42,0.3)] dark:border-slate-300 dark:bg-slate-900 dark:shadow-[0_18px_38px_-24px_rgba(0,0,0,.6)]">
       {/* A header strip, so an open editor reads as ONE object inside the document rather
           than as a loose stack of boxes where a row used to be. */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-3 sm:py-2 dark:border-slate-800">
-        <span className="inline-flex items-center gap-2 text-[14px] sm:text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-2 text-[14px] sm:text-[11.5px] font-semibold text-slate-900 dark:text-white">
           <Pencil size={13} aria-hidden="true" />
           {t('ariaStudio.livePreview.editorEyebrow')}
         </span>
@@ -390,7 +390,7 @@ const PreviewEntryEditor = ({ section = 'experience', entry, onClose }) => {
                   }}
                   onKeyDown={escapeCloses}
                   disabled={saving}
-                  className="h-4 w-4 sm:h-3.5 sm:w-3.5 rounded border-slate-300 text-emerald-600 accent-emerald-600 focus:ring-emerald-500/20 dark:border-slate-600 dark:text-white dark:focus:ring-white/20"
+                  className="h-4 w-4 sm:h-3.5 sm:w-3.5 rounded border-slate-300 text-slate-900 accent-slate-900 focus:ring-slate-900/20 dark:border-slate-600 dark:text-white dark:focus:ring-white/20"
                 />
                 {t('ariaStudio.livePreview.currentRole')}
               </label>
