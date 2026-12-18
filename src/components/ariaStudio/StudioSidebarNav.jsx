@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Plus, LayoutTemplate } from 'lucide-react';
+import { Home, Plus } from 'lucide-react';
 import AriaOrbit from '../cv/AriaOrbit';
 import { useTranslation } from 'react-i18next';
 import { useAccountWallet } from '../../hooks/useAccountWallet';
@@ -14,14 +14,9 @@ import { homePathFor } from '../../lib/home';
 // standing in that workspace. A row that reloads the page you are on reads as broken, and
 // the list it would take you to is the one already open beside it.
 //
-// THIS IS THE WHOLE NAV NOW. It used to be three rows, because a dashboard sat behind
-// Home holding cards for everywhere else. The dashboard is gone (see lib/home.js), which
-// makes this list the only index of the app there is — so the row that was removed on
-// the grounds that "the dashboard carries it" is back:
-//
-//   CV Studio — otherwise reachable from NOTHING. Its own address is /resume/:id, a
-//               document rather than a place, so /cv-studio had exactly one inbound
-//               link in the app and it was on the page being deleted.
+// There is NO CV Studio row, anywhere (GENIUS, Dec 2026: remove the CV Studio link).
+// On a phone in Aria Studio the bottom nav's Studio tab is the way in; everywhere else
+// a finished CV's own "Open in CV Studio" button is.
 //
 // There is NO "My CVs" row, anywhere. It pointed at /cv-builder — the older of two CV
 // homes — and it was already hidden on every surface whose panel lists CVs (the builder,
@@ -45,16 +40,9 @@ import { homePathFor } from '../../lib/home';
 // `surface` says which room this rail is standing in: 'studio' shows Aria call minutes,
 // anything else shows interview minutes. Defaulted rather than required so no existing
 // mount changes behaviour by accident.
-// `hideCvStudio`: Aria Studio on a phone, where the bottom nav's Studio tab is the way
-// into the CV Studio. Two doors to one room, one of them in a drawer, is the clutter.
 // `showWallet`: Aria Studio's sidebar renders the wallet itself, low in the panel above
 // the profile row (see SidebarWallet below), so its nav is destinations only.
-const StudioSidebarNav = ({
-  onBeforeNavigate,
-  surface = 'prep',
-  hideCvStudio = false,
-  showWallet = true,
-}) => {
+const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', showWallet = true }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -79,17 +67,13 @@ const StudioSidebarNav = ({
 
   const at = (prefix) => location.pathname === prefix || location.pathname.startsWith(`${prefix}/`);
   const inAriaStudio = at('/aria-studio');
-  // Two addresses, one workspace: /cv-studio is the list frame, /resume/:id is the studio
-  // itself. Standing in either one, a row pointing at the other reads as a door back into
-  // the room you are in.
-  const inCvStudio = at('/cv-studio') || at('/resume');
 
   const rowClass =
     'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-[16px] sm:text-[13.5px] text-slate-700 dark:text-slate-200 hover:bg-black/[0.04] dark:hover:bg-slate-800/60 transition-colors text-left';
 
   if (!isAuthenticated) return null;
 
-  const hasRows = isAgent || (!isAgent && !inAriaStudio) || (!inCvStudio && !hideCvStudio);
+  const hasRows = isAgent || !inAriaStudio;
   if (!hasRows && !showWallet) return null;
 
   return (
@@ -109,12 +93,6 @@ const StudioSidebarNav = ({
             <button type="button" onClick={() => navigate('/aria-studio')} className={rowClass}>
               <AriaOrbit size={16} className="shrink-0" />
               {t('nav.ariaStudio')}
-            </button>
-          )}
-          {!inCvStudio && !hideCvStudio && (
-            <button type="button" onClick={() => navigate('/cv-studio')} className={rowClass}>
-              <LayoutTemplate className="w-[18px] h-[18px] sm:w-4 sm:h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-              {t('workspace.cvStudio.title')}
             </button>
           )}
         </nav>
