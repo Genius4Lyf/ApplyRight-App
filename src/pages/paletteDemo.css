@@ -105,3 +105,8 @@ html[class*='pal-'] aside .text-rose-600 {
 html[class*='pal-'] aside .border-rose-200 {
   border-color: color-mix(in srgb, var(--aria-accent) 35%, #fff) !important;
 }
+
+/* Bullet dots on the Edit page are decoration, not "done", so they leave green. */
+html[class*='pal-'] .before\:bg-emerald-400::before {
+  background-color: color-mix(in srgb, var(--brand) 70%, #fff) !important;
+}
