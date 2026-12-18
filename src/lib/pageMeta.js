@@ -8,7 +8,7 @@
 // Absolute, and it has to be. `og:image` is fetched by crawlers that have no page context
 // to resolve a relative path against, so a leading-slash URL simply fails for them.
 export const SITE_ORIGIN = 'https://applyright.com.ng';
-export const OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+export const OG_IMAGE = `${SITE_ORIGIN}/og-banner.png`;
 
 // Route → the key under `seo.pages` holding that page's title and description.
 //
