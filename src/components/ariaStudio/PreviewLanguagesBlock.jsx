@@ -135,7 +135,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
               key={`${language.name}-${index}`}
               className="group flex items-center gap-1.5"
             >
-              <p className="min-w-0 flex-1 text-[12px] text-slate-600 dark:text-slate-300">
+              <p className="min-w-0 flex-1 text-[14.5px] sm:text-[12px] text-slate-700 dark:text-slate-300">
                 {language.name}
                 {language.level ? ` · ${levelLabel(language.level, t)}` : ''}
               </p>
@@ -193,7 +193,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
             type="button"
             onClick={submit}
             disabled={busy || !canAdd}
-            className="shrink-0 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+            className="shrink-0 rounded-full bg-slate-900 px-4 py-2 sm:px-2.5 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
           >
             {t('ariaStudio.certifications.add')}
           </button>
@@ -201,7 +201,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
             type="button"
             onClick={closeAdd}
             disabled={busy}
-            className="shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-100"
+            className="shrink-0 rounded-full px-3 py-2 sm:px-2 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-100"
           >
             {t('common.cancel')}
           </button>
@@ -210,7 +210,7 @@ const PreviewLanguagesBlock = ({ readOnly = false }) => {
         <button
           type="button"
           onClick={openAdd}
-          className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 px-2 py-0.5 text-[11.5px] font-medium text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100"
+          className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-dashed border-slate-300 px-3.5 py-2 sm:px-2 sm:py-0.5 text-[13.5px] sm:text-[11.5px] font-medium text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-100"
         >
           <Plus className="h-3 w-3" aria-hidden="true" />
           {t('ariaStudio.livePreview.addLanguage')}

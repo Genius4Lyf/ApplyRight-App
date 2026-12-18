@@ -119,7 +119,7 @@ const PreviewSummaryBlock = ({ onDraftWithAria, readOnly = false, locked = false
             onClick={save}
             onKeyDown={keyDown}
             disabled={saving}
-            className="btn-primary px-3 py-1 text-[11px] disabled:opacity-50"
+            className="btn-primary rounded-full px-5 py-2 sm:px-3 sm:py-1 text-[14px] sm:text-[11px] disabled:opacity-50"
           >
             {t('ariaStudio.livePreview.saveEdit')}
           </button>
@@ -128,7 +128,7 @@ const PreviewSummaryBlock = ({ onDraftWithAria, readOnly = false, locked = false
             onClick={closeEdit}
             onKeyDown={keyDown}
             disabled={saving}
-            className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-1.5 py-1 rounded transition-colors disabled:opacity-50"
+            className="text-[14px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 px-3 py-2 sm:px-1.5 sm:py-1 rounded-full transition-colors disabled:opacity-50"
           >
             {t('common.cancel')}
           </button>
@@ -140,11 +140,11 @@ const PreviewSummaryBlock = ({ onDraftWithAria, readOnly = false, locked = false
   return (
     <div className="group">
       {summary ? (
-        <p className="text-[12.5px] leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-[15px] sm:text-[12.5px] leading-relaxed text-slate-700 dark:text-slate-300">
           {summary}
         </p>
       ) : (
-        <p className="text-[12px] italic text-slate-400 dark:text-slate-500">
+        <p className="text-[14px] sm:text-[12px] italic text-slate-400 dark:text-slate-500">
           {t('ariaStudio.livePreview.noSummaryYet')}
         </p>
       )}

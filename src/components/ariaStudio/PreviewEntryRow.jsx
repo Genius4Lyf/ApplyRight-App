@@ -141,7 +141,7 @@ const PreviewEntryRow = ({
                   ? t('ariaStudio.livePreview.lockedWhileAria')
                   : t('ariaStudio.livePreview.editManually')
               }
-              className={`${control} border-emerald-200 text-emerald-700 hover:border-emerald-400 hover:text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-400 disabled:cursor-not-allowed disabled:opacity-40`}
+              className="inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm transition-colors hover:border-emerald-400 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
             >
               <Pencil className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             </button>

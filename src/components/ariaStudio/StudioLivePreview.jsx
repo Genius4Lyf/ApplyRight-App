@@ -63,7 +63,7 @@ const SectionBlock = ({ label, band, pulsing, children }) => {
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-[16px] sm:text-[13.5px] font-semibold text-slate-900 dark:text-slate-50">
+        <h3 className="font-sans text-[16px] sm:text-[13.5px] font-semibold tracking-normal text-slate-900 dark:text-slate-50">
           {label}
         </h3>
         {band !== 'neutral' && (

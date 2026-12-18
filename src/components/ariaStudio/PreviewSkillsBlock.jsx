@@ -73,7 +73,7 @@ const lower = (s) => (s || '').trim().toLowerCase();
 
 const pillShadow =
   'shadow-[0_1px_1px_rgba(15,23,42,0.10),0_2px_6px_-3px_rgba(15,23,42,0.16)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.45)]';
-const pillBase = `group inline-flex items-center gap-1 bg-white dark:bg-slate-800 pl-2 pr-1 py-1 text-[11.5px] font-medium text-slate-700 dark:text-slate-200 ${pillShadow}`;
+const pillBase = `group inline-flex items-center gap-1 bg-white dark:bg-slate-800 pl-2.5 pr-1 py-1.5 sm:pl-2 sm:py-1 text-[14px] sm:text-[11.5px] font-medium text-slate-700 dark:text-slate-200 ${pillShadow}`;
 const revealOnHover = ROW_CONTROL;
 const field = PREVIEW_FIELD_INLINE;
 // The icon stays 10px; the TARGET grows to 24px on touch, where the grip's 14px was
@@ -432,7 +432,7 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
                 data-skill-menu=""
                 className="absolute right-0 top-[calc(100%+4px)] z-30 flex min-w-[168px] flex-col rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-800 dark:bg-slate-900"
               >
-                <span className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                <span className="px-2 py-1 text-[12.5px] sm:text-[10.5px] font-semibold text-slate-400 dark:text-slate-500">
                   {t('ariaStudio.livePreview.moveTo')}
                 </span>
                 {destinations.map((destination) => (
@@ -443,7 +443,7 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
                       setMenuFor(null);
                       commitMove(item.index, destination);
                     }}
-                    className="rounded px-2 py-1 text-left text-[11.5px] text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="rounded-lg px-3 py-2 sm:px-2 sm:py-1 text-left text-[14px] sm:text-[11.5px] text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     {skillCategoryLabel(destination, t)}
                   </button>
@@ -451,7 +451,7 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
                 <button
                   type="button"
                   onClick={() => startNewGroup(item.index)}
-                  className="rounded px-2 py-1 text-left text-[11.5px] font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
+                  className="rounded-lg px-3 py-2 sm:px-2 sm:py-1 text-left text-[14px] sm:text-[11.5px] font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:text-white dark:hover:bg-slate-800"
                 >
                   {t('ariaStudio.livePreview.newGroup')}
                 </button>
@@ -520,12 +520,12 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
                   placeholder={t('ariaStudio.livePreview.categoryNamePlaceholder')}
                   /* Bare editable text, not a boxed field: an in-place rename should look
                      like the thing it is renaming. */
-                  className="w-full max-w-[16rem] bg-transparent font-mono text-[9px] uppercase tracking-[0.12em] text-slate-700 outline-none placeholder:text-slate-400 dark:text-slate-200"
+                  className="w-full max-w-[16rem] bg-transparent text-[12.5px] sm:text-[10.5px] font-semibold text-slate-700 outline-none placeholder:text-slate-400 dark:text-slate-200"
                 />
               ) : readOnly ? (
                 <p
                   data-skill-group={category}
-                  className="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500"
+                  className="text-[12.5px] sm:text-[10.5px] font-semibold text-slate-400 dark:text-slate-500"
                 >
                   {skillCategoryLabel(category, t)}
                 </p>
@@ -535,7 +535,7 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
                   data-skill-group={category}
                   onClick={() => startRename(category)}
                   title={t('ariaStudio.livePreview.renameCategory')}
-                  className="rounded font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400 transition-colors hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
+                  className="rounded text-[12.5px] sm:text-[10.5px] font-semibold text-slate-400 transition-colors hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
                 >
                   {skillCategoryLabel(category, t)}
                 </button>
@@ -548,7 +548,7 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
             </SkillGroupDrop>
           ))
         ) : (
-          <p className="text-[12px] italic text-slate-400 dark:text-slate-500">
+          <p className="text-[14px] sm:text-[12px] italic text-slate-400 dark:text-slate-500">
             {t('ariaStudio.livePreview.noSkillsYet')}
           </p>
         )}
@@ -657,7 +657,7 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
                           setCategoryMenu(false);
                           nameRef.current?.focus();
                         }}
-                        className="rounded px-2 py-1 text-left text-[11.5px] text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        className="rounded-lg px-3 py-2 sm:px-2 sm:py-1 text-left text-[14px] sm:text-[11.5px] text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                       >
                         {category}
                       </button>
@@ -671,7 +671,7 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
             type="button"
             onClick={submit}
             disabled={busy || !form.name.trim()}
-            className="shrink-0 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+            className="shrink-0 rounded-full bg-slate-900 px-4 py-2 sm:px-2.5 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
           >
             {t('ariaStudio.jobCapture.add')}
           </button>
@@ -679,7 +679,7 @@ const PreviewSkillsBlock = ({ onSuggestWithAria, readOnly = false, locked = fals
             type="button"
             onClick={closeAdd}
             disabled={busy}
-            className="shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-100"
+            className="shrink-0 rounded-full px-3 py-2 sm:px-2 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-100"
           >
             {t('common.cancel')}
           </button>
@@ -745,14 +745,14 @@ const NewGroupDrop = ({
           type="button"
           onClick={onCommit}
           disabled={!value.trim()}
-          className="shrink-0 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+          className="shrink-0 rounded-full bg-slate-900 px-4 py-2 sm:px-2.5 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
         >
           {t('ariaStudio.jobCapture.add')}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
+          className="shrink-0 rounded-full px-3 py-2 sm:px-2 sm:py-1 text-[14px] sm:text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
         >
           {t('common.cancel')}
         </button>
@@ -763,7 +763,7 @@ const NewGroupDrop = ({
   return (
     <div
       ref={setNodeRef}
-      className={`border border-dashed px-2 py-1.5 text-[11px] font-medium transition-colors ${
+      className={`rounded-xl border border-dashed px-3 py-2.5 sm:px-2 sm:py-1.5 text-[13px] sm:text-[11px] font-medium transition-colors ${
         isOver
           ? 'border-slate-400 bg-slate-100 text-slate-700 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-200'
           : 'border-slate-200 text-slate-400 dark:border-slate-800 dark:text-slate-500'
