@@ -1,15 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  ChevronDown,
-  ChevronUp,
-  User,
-  Settings,
-  CreditCard,
-  LogOut,
-  Moon,
-  Palette,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp, User, Settings, CreditCard, LogOut, Moon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 // `motion` is used only via <motion.div> in JSX; this eslint config lacks
 // jsx-uses-vars so it reads as unused — suppress the false positive.
@@ -18,7 +9,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import AriaOrbit from '../cv/AriaOrbit';
 import LanguageSwitcher from '../LanguageSwitcher';
 import SignOutConfirm from '../SignOutConfirm';
-import PalettePicker from '../PalettePicker';
 import { useTheme } from '../../context/ThemeContext';
 
 // Pinned to the bottom of the sidebar, above nothing. Clicking your own name is where
@@ -106,7 +96,7 @@ const StudioSidebarProfile = ({ onOpenGuide, onBeforeNavigate }) => {
         aria-expanded={open}
         className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-black/[0.04] dark:hover:bg-slate-800 transition-colors text-left"
       >
-        <div className="h-8 w-8 shrink-0 rounded-full bg-slate-800 dark:bg-slate-200 flex items-center justify-center text-[12px] font-semibold text-white dark:text-slate-900">
+        <div className="ar-initials h-8 w-8 shrink-0 rounded-full bg-slate-800 dark:bg-slate-200 flex items-center justify-center text-[12px] font-semibold text-white dark:text-slate-900">
           {initials || <User className="w-4 h-4 text-slate-400 dark:text-slate-500" />}
         </div>
         <div className="min-w-0 flex-1">
@@ -160,13 +150,6 @@ const StudioSidebarProfile = ({ onOpenGuide, onBeforeNavigate }) => {
                 />
               </span>
             </button>
-            {/* The colour palette. Like dark mode, it stays open on a tap so the change
-                can be seen and undone. */}
-            <div className="flex items-center gap-2.5 px-2.5 py-2 text-[17px] sm:text-[13px] text-slate-600 dark:text-slate-300">
-              <Palette className="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" />
-              <span className="flex-1">{t('nav.account.colours')}</span>
-              <PalettePicker />
-            </div>
             <div className="h-px bg-slate-100 dark:bg-slate-800 mx-1.5 my-1" />
             <button
               type="button"
