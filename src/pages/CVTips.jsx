@@ -54,7 +54,7 @@ const CVTips = () => {
           </ol>
 
           <div className="pub-starfield mt-16 overflow-hidden rounded-[1.75rem] text-white p-10 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+            <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-white">
               Let ApplyRight handle these for you
             </h2>
             <p className="text-slate-300 mb-8 max-w-xl mx-auto leading-relaxed">

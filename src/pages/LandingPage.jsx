@@ -105,24 +105,10 @@ const ChatBubble = ({ from, label, children }) => {
 const HeroShapes = () => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
     <div className="pub-dots absolute left-[4%] top-[22%] h-40 w-40 text-white/15 sm:h-56 sm:w-56" />
-    <div className="absolute -left-16 bottom-24 h-44 w-44 rounded-[45%_55%_50%_50%] bg-[#f08a6c] opacity-90 sm:h-64 sm:w-64 lg:-left-10" />
+    <div className="absolute -left-20 bottom-2 h-40 w-40 rounded-[45%_55%_50%_50%] bg-[#f08a6c] opacity-90 sm:h-56 sm:w-56 lg:-left-28 lg:bottom-6" />
     <div className="absolute right-[-40px] top-28 h-28 w-28 rotate-[14deg] rounded-[1.75rem] bg-[#2f9c8f] opacity-90 sm:h-40 sm:w-40 lg:right-[3%] lg:top-32" />
-    <div className="absolute bottom-10 right-[12%] hidden h-32 w-32 rounded-tl-full bg-[#fcefc6] opacity-90 md:block" />
+    <div className="absolute bottom-28 right-[4%] hidden h-24 w-24 rounded-tl-full bg-[#fcefc6] opacity-90 lg:block" />
     <div className="absolute left-[46%] top-24 hidden h-5 w-5 rounded-full border-[3px] border-[#e9a23b] lg:block" />
-    <svg
-      className="absolute bottom-36 left-[40%] hidden text-[#fde2d2] lg:block"
-      width="90"
-      height="22"
-      viewBox="0 0 90 22"
-      fill="none"
-    >
-      <path
-        d="M2 12c8-10 14-10 22 0s14 10 22 0 14-10 22 0 14 10 20 2"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-    </svg>
   </div>
 );
 
@@ -180,7 +166,7 @@ const Hero = ({ t }) => (
     <div className="relative mx-auto grid max-w-[1180px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:px-12">
       <Reveal className="text-center lg:text-left">
         <Kicker dark>{t('landing.home.hero.kicker')}</Kicker>
-        <h1 className="mt-5 font-heading text-[clamp(2.5rem,7vw,4.6rem)] font-bold leading-[1.02] tracking-[-0.025em]">
+        <h1 className="mt-5 font-heading text-[clamp(2.5rem,7vw,4.6rem)] font-bold leading-[1.02] tracking-[-0.025em] text-white">
           <span className="block text-white/80">{t('landing.home.hero.titleLead')}</span>
           <span className="block">
             {t('landing.home.hero.titleApply')}{' '}
@@ -319,7 +305,7 @@ const FeatureCard = ({ tone, icon, title, body, children, className = '' }) => {
         >
           <Icon size={20} />
         </span>
-        <h3 className="mt-5 font-heading text-2xl font-bold leading-tight">{title}</h3>
+        <h3 className="mt-5 font-heading text-2xl font-bold leading-tight text-current">{title}</h3>
         <p className={`mt-3 leading-relaxed ${dark ? 'text-white/85' : 'opacity-85'}`}>{body}</p>
         {children && <div className="mt-6 flex-1">{children}</div>}
       </article>
@@ -683,7 +669,7 @@ const Closing = ({ t }) => (
       <p className="mx-auto mt-6 max-w-[40ch] text-lg leading-relaxed text-white/80 md:text-xl">
         {t('landing.home.closing.aria')}
       </p>
-      <h2 className="mt-8 font-heading text-[clamp(2.6rem,7vw,4.8rem)] font-bold leading-[1.02] tracking-[-0.02em]">
+      <h2 className="mt-8 font-heading text-[clamp(2.6rem,7vw,4.8rem)] font-bold leading-[1.02] tracking-[-0.02em] text-white">
         {t('landing.home.closing.title')}
       </h2>
       <p className="mt-2 font-brand text-[clamp(2rem,5vw,3.4rem)] font-semibold text-[#e9a23b]">
