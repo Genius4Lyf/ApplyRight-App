@@ -97,3 +97,11 @@ html.pal-ember .aria-star-badge .aria-orbit.bg-slate-900 {
 html[class*='pal-'] nav .text-\[\#9A6608\] {
   color: var(--brand) !important;
 }
+
+/* The "CV health" tag at the top of the panel wears the heart's colour. */
+html[class*='pal-'] aside .text-rose-600 {
+  color: var(--aria-accent) !important;
+}
+html[class*='pal-'] aside .border-rose-200 {
+  border-color: color-mix(in srgb, var(--aria-accent) 35%, #fff) !important;
+}
