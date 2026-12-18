@@ -64,7 +64,7 @@ const FocusRoom = ({ open, onClose, eyebrow, icon, title, subtitle, footer, chil
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
         {eyebrow && (
-          <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-emerald-200/80 px-2.5 py-1 text-[12.5px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400">
             {icon}
             <span className="truncate">{eyebrow}</span>
           </span>

@@ -1440,7 +1440,7 @@ const SectionCoach = ({
                   bordered box with a hard black outline when picked, which made a list of
                   six read as six separate cards. A dropped bullet now fades back instead,
                   so what is going onto the CV is what stands out. */}
-              <ul className="mt-3 divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f9f9f9] dark:divide-white/[0.06] dark:bg-slate-800/60">
+              <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-white/[0.06] dark:border-slate-700 dark:bg-slate-900">
                 {bullets.map((b, i) => {
                   const on = selected.has(i);
                   const detail = bulletDetails[i];
@@ -1450,14 +1450,14 @@ const SectionCoach = ({
                         type="button"
                         aria-pressed={on}
                         onClick={() => toggle(i)}
-                        className={`w-full text-left flex items-start gap-3 px-4 py-3.5 transition-[background-color,opacity] hover:bg-black/[0.03] dark:hover:bg-white/[0.04] ${
+                        className={`w-full text-left flex items-start gap-3 px-4 py-3.5 transition-[background-color,opacity] hover:bg-slate-50/70 dark:hover:bg-white/[0.04] ${
                           on ? '' : 'opacity-55'
                         }`}
                       >
                         <span
                           className={`shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
                             on
-                              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                              ? 'bg-emerald-500 text-white'
                               : 'border-[1.5px] border-slate-300 dark:border-slate-600 text-transparent'
                           }`}
                         >
@@ -1516,7 +1516,7 @@ const SectionCoach = ({
                   type="button"
                   onClick={apply}
                   disabled={applying || selected.size === 0}
-                  className="btn-primary px-5 py-2 text-sm disabled:opacity-50"
+                  className="btn-primary rounded-full px-5 py-2 text-sm disabled:opacity-50"
                 >
                   {applying
                     ? t('cvBuilder.askAria.applying')

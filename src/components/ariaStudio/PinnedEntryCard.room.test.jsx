@@ -78,4 +78,53 @@ describe('PinnedEntryCard as the building pill', () => {
     fireEvent.click(cancel);
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
+
+  it('has no dead Next button while a field is missing: it says what is left and goes back to ARIA', () => {
+    const onNextRole = vi.fn();
+    const partial = { ...entry, description: '' };
+    render(
+      <PinnedEntryCard
+        entry={partial}
+        section="experience"
+        variant="pill"
+        onNextRole={onNextRole}
+      />
+    );
+    fireEvent.click(document.querySelector('[data-building-pill]'));
+    expect(screen.queryByRole('button', { name: 'Next role' })).toBeNull();
+    expect(room().textContent).toContain('Still to go: Achievements');
+    expect(room().textContent).toContain('ARIA is asking about this now');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to ARIA' }));
+    expect(room()).toBeNull();
+    expect(onNextRole).not.toHaveBeenCalled();
+  });
+
+  it('offers Next once every field is in', () => {
+    const onNextRole = vi.fn();
+    render(
+      <PinnedEntryCard entry={entry} section="experience" variant="pill" onNextRole={onNextRole} />
+    );
+    fireEvent.click(document.querySelector('[data-building-pill]'));
+    fireEvent.click(screen.getByRole('button', { name: 'Next role' }));
+    expect(onNextRole).toHaveBeenCalledTimes(1);
+  });
+
+  it('turns one row into an edit card, and saves only that field', async () => {
+    const onFieldSave = vi.fn().mockResolvedValue({ ok: true });
+    render(
+      <PinnedEntryCard
+        entry={entry}
+        section="experience"
+        variant="pill"
+        onFieldSave={onFieldSave}
+      />
+    );
+    fireEvent.click(document.querySelector('[data-building-pill]'));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Company' }));
+    expect(document.querySelectorAll('[data-room-editor]')).toHaveLength(1);
+    const input = screen.getByRole('textbox', { name: 'Edit Company' });
+    fireEvent.change(input, { target: { value: 'Schlumberger' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onFieldSave).toHaveBeenCalledWith({ company: 'Schlumberger' });
+  });
 });

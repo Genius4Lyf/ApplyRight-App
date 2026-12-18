@@ -99,7 +99,7 @@ const withBlanks = (children, blankLabel) =>
 const StarterList = (props) => (
   <ul
     data-starters=""
-    className="mb-3 list-none divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-[#f9f9f9] last:mb-0 dark:divide-white/[0.06] dark:bg-slate-800/60"
+    className="mb-3 list-none divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white last:mb-0 dark:divide-white/[0.06] dark:border-slate-700 dark:bg-slate-900"
   >
     {props.children}
   </ul>
@@ -121,7 +121,7 @@ const makeStarterItem = (copyable) => {
             text={text}
             compact
             reveal="starter-copy"
-            className="h-9 w-9 shrink-0 justify-center rounded-full p-0! hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
+            className="h-9 w-9 shrink-0 justify-center rounded-full p-0! hover:bg-slate-100 dark:hover:bg-white/[0.06]"
           />
         ) : (
           <span className="h-9 w-9 shrink-0" aria-hidden="true" />

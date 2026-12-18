@@ -4405,7 +4405,10 @@
       "detailsPanel": "Détails de l'entrée",
       "saveField": "Enregistrer",
       "progress": "{{done}} sur {{total}} faits",
-      "openRoom": "Ouvrir {{title}}"
+      "openRoom": "Ouvrir {{title}}",
+      "askingNow": "ARIA vous pose la question",
+      "stillToGo": "Reste à faire : {{fields}}",
+      "backToAria": "Retour à ARIA"
     },
     "jobTarget": {
       "eyebrow": "Ce que ce poste demande",
