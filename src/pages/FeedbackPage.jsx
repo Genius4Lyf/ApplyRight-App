@@ -63,7 +63,7 @@ const FeedbackPage = () => {
   };
 
   return (
-    <div className="min-h-screen relative">
+    <div className="min-h-screen relative pub-bg-butter">
       <PublicNavbar />
 
       {/* Content Layer */}

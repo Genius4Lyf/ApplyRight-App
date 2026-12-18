@@ -6,7 +6,7 @@ import Footer from '../components/Footer';
 
 const Contact = () => {
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col">
+    <div className="min-h-screen pub-bg-peach font-sans text-slate-900 flex flex-col">
       <PublicNavbar />
 
       <main className="flex-grow w-full max-w-4xl mx-auto px-6 pt-24 pb-12 md:pt-28 md:pb-20">
@@ -17,10 +17,10 @@ const Contact = () => {
           className="max-w-2xl mx-auto"
         >
           <div className="text-center mb-12">
-            <p className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-900 mb-4">
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-[#b45309] mb-4">
               Support · we reply within 24h
             </p>
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-slate-900 text-white mb-6">
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-[#1c2a5e] text-[#e9a23b] mb-6">
               <Mail size={40} />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">Get in Touch</h1>
@@ -29,7 +29,7 @@ const Contact = () => {
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 md:p-12 text-center">
+          <div className="pub-paper p-8 md:p-12 text-center">
             <h2 className="text-2xl font-bold text-slate-900 mb-6">Support & Inquiries</h2>
             <p className="text-slate-600 mb-8 leading-relaxed">
               For all support requests, business inquiries, or if you just want to say hello, please
@@ -38,7 +38,7 @@ const Contact = () => {
 
             <a
               href="mailto:careers@applyright.com.ng"
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-slate-50 text-slate-900 hover:bg-slate-100 px-4 sm:px-8 py-4 rounded-xl text-base sm:text-lg font-bold transition-colors break-all"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-[#fcefc6] text-slate-900 hover:bg-[#fbe4a6] px-4 sm:px-8 py-4 rounded-xl text-base sm:text-lg font-bold transition-colors break-all"
             >
               <MessageSquare size={20} className="shrink-0" />
               careers@applyright.com.ng

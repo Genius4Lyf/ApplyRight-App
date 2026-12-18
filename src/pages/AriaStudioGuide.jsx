@@ -217,7 +217,7 @@ const AriaStudioGuide = () => {
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-24 lg:pt-48 lg:pb-32 overflow-hidden bg-slate-50">
+      <section className="pub-hero pub-hero--mint pub-curve-bottom pt-32 pb-24 lg:pt-48 lg:pb-32">
         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
           <motion.div initial="hidden" animate="visible" variants={fadeIn}>
             <span className="block font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-900 mb-5">
@@ -265,7 +265,7 @@ const AriaStudioGuide = () => {
       </section>
 
       {/* Track A — Build a CV with Aria */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 pub-bg-cream">
         <div className="max-w-7xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -315,7 +315,7 @@ const AriaStudioGuide = () => {
       </section>
 
       {/* CTA — flat ink band with Aria's orbit mark on the right */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -336,10 +336,7 @@ const AriaStudioGuide = () => {
                 Pick your track and start a session. Build a CV from scratch with Aria, or paste a
                 job description and watch your Fit Score climb as you fix each section.
               </p>
-              <Link
-                to="/aria-studio"
-                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white py-4 px-8 rounded-md shadow-sm font-semibold transition-colors"
-              >
+              <Link to="/aria-studio" className="pub-btn pub-btn-gold">
                 Open Aria Studio
                 <ArrowRight size={20} />
               </Link>

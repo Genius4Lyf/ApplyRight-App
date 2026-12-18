@@ -6,6 +6,7 @@ import { Gauge, ShieldCheck, Zap, Check } from 'lucide-react';
 import logoBlack from '../assets/logo/applyright-icon-black.png';
 import logoWhite from '../assets/logo/applyright-icon-white.png';
 import LanguageSwitcher from './LanguageSwitcher';
+import '../styles/public.css';
 
 /**
  * AuthShell
@@ -41,20 +42,21 @@ import LanguageSwitcher from './LanguageSwitcher';
 // On the dark left panel the touches are a right-edge hairline + a value-prop
 // icon tint; never a glow.
 
-// The page ground is the HOME PAGE's warm off-white, so arriving at the login from the
-// landing page is one continuous surface rather than a step down onto a grey app screen.
-const PAGE_GROUND = '#f7f6f2';
+// The page ground is the landing page's cream (from the videos), so arriving at the
+// login from the landing page is one continuous surface rather than a step down onto a
+// grey app screen.
+const PAGE_GROUND = '#fbf5e7';
 
 const ACCENTS = {
   ink: {
     hairline: 'via-white/15',
-    icon: 'text-white/80',
+    icon: 'text-[#e9a23b]',
     badgeDark: 'bg-white/10 border border-white/20 text-white',
     badgeLight: 'bg-transparent border border-slate-300 text-slate-900',
   },
   agent: {
     hairline: 'via-white/25',
-    icon: 'text-slate-400',
+    icon: 'text-[#fcd38a]',
     badgeDark: 'bg-white/20 border border-white/30 text-white',
     // Same outline treatment as `ink` — the badge marks which sign-up page this is,
     // not the account type's brand, so it shouldn't carry its own accent weight.
@@ -109,16 +111,16 @@ const AuthShell = ({
           slate family, which is deliberately blue-cast (#020617) — next to the warm
           off-white ground on the right that cast reads as navy rather than as black.
           neutral-950 is the same weight with the blue taken out. */}
-      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-1/2 xl:w-2/5 bg-neutral-950 text-white relative overflow-hidden">
-        {/* Diagonal hairline field — flat, faint slate rules on the dark
-            ground. The same understated device the app frame uses. */}
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:w-1/2 xl:w-2/5 pub-starfield text-white relative overflow-hidden">
+        {/* The videos' night sky (from .pub-starfield) with two flat shapes in their
+            colours, the same pair the landing page hero uses. */}
         <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(135deg, rgba(148,163,184,0.05) 0px, rgba(148,163,184,0.05) 1px, transparent 1px, transparent 22px)',
-          }}
           aria-hidden="true"
+          className="pointer-events-none absolute -left-16 -bottom-16 h-56 w-56 rounded-[45%_55%_50%_50%] bg-[#f08a6c] opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 top-24 h-32 w-32 rotate-[14deg] rounded-[1.75rem] bg-[#2f9c8f] opacity-80"
         />
         {/* Hairline accent on the right edge — the panel's single accent touch */}
         <div

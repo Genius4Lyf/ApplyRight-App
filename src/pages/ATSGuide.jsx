@@ -76,7 +76,7 @@ const ATSGuide = () => {
       <PublicNavbar />
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-24 lg:pt-48 lg:pb-32 overflow-hidden bg-slate-50">
+      <section className="pub-hero pub-hero--peach pub-curve-bottom pt-32 pb-24 lg:pt-48 lg:pb-32">
         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
           <motion.div initial="hidden" animate="visible" variants={fadeIn}>
             <span className="block font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-900 mb-5">
@@ -144,7 +144,7 @@ const ATSGuide = () => {
       </section>
 
       {/* The Golden Rules — dark, flat editorial columns */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -253,7 +253,7 @@ const ATSGuide = () => {
       </section>
 
       {/* CTA — flat ink band with Aria's orbit mark on the right */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -273,10 +273,7 @@ const ATSGuide = () => {
               <p className="text-lg text-slate-400 mb-8 leading-relaxed max-w-[52ch]">
                 Build your professional, ATS-optimized resume in minutes with ApplyRight.
               </p>
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 bg-white text-slate-900 font-bold py-4 px-10 rounded-md hover:bg-slate-100 transition-all shadow-sm hover:-translate-y-0.5"
-              >
+              <Link to="/register" className="pub-btn pub-btn-gold">
                 Build My Resume Now <ArrowRight className="w-5 h-5" />
               </Link>
             </div>

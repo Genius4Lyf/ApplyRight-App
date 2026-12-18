@@ -161,7 +161,7 @@ const CVBuilderGuide = () => {
       <PublicNavbar />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-24 lg:pt-48 lg:pb-32 overflow-hidden bg-slate-50">
+      <section className="pub-hero pub-hero--butter pub-curve-bottom pt-32 pb-24 lg:pt-48 lg:pb-32">
         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
           <motion.div initial="hidden" animate="visible" variants={fadeIn}>
             <span className="block font-mono text-[0.72rem] uppercase tracking-[0.18em] text-slate-900 mb-5">
@@ -253,7 +253,7 @@ const CVBuilderGuide = () => {
       </section>
 
       {/* Aria's builder panel — flat editorial cards */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 pub-bg-cream">
         <div className="max-w-7xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -367,7 +367,7 @@ const CVBuilderGuide = () => {
       </section>
 
       {/* Pro tips — flat editorial cards */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 pub-bg-cream">
         <div className="max-w-7xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -411,7 +411,7 @@ const CVBuilderGuide = () => {
       </section>
 
       {/* CTA — flat ink band with Aria's orbit mark on the right */}
-      <section className="py-24 bg-slate-900 text-white">
+      <section className="pub-starfield pub-band-starfield py-24 text-white">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div
             initial="hidden"
@@ -432,10 +432,7 @@ const CVBuilderGuide = () => {
                 Put the guide into practice. Create your CV, watch your CV Health score climb, and
                 download an ATS-ready PDF — your first one is free.
               </p>
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white py-4 px-8 rounded-md shadow-sm font-semibold transition-colors"
-              >
+              <Link to="/register" className="pub-btn pub-btn-gold">
                 Start building free
                 <ArrowRight size={20} />
               </Link>
