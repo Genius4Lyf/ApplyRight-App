@@ -2,7 +2,7 @@ import React from 'react';
 
 const TemplateThumbnail = ({ type, className = '' }) => {
   // Base card style - added className prop for flexibility
-  const cardBase = `w-full h-full bg-white shadow-sm border border-slate-200 relative overflow-hidden text-[0px] flex flex-col ${className}`;
+  const cardBase = `ar-fixed-colours w-full h-full bg-white shadow-sm border border-slate-200 relative overflow-hidden text-[0px] flex flex-col ${className}`;
 
   switch (type) {
     case 'applyright-band-twin':

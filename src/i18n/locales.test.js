@@ -253,6 +253,11 @@ describe('locale files', () => {
       'ariaStudio.ariaLive.settings.pace.normal', // "Normal" is the French word too
       'ariaStudio.ariaLive.settings.voice.marin', // a voice's name, not a word
       'ariaStudio.ariaLive.settings.voice.cedar', // a voice's name, not a word
+      // Colour theme names: names, not words (Classique and Atlantique are translated).
+      'nav.account.palette.starfield',
+      'nav.account.palette.ember',
+      'nav.account.palette.hibiscus',
+      'nav.account.palette.harmattan',
     ]);
     const same = Object.keys(EN).filter((k) => EN[k] === FR[k] && !ALLOWED_IDENTICAL.has(k));
     expect(same).toEqual([]);

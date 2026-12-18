@@ -152,6 +152,15 @@
           } catch (e) {}
           var dark = stored === 'dark'; // default light; explicit 'dark' choice opts in
           if (dark) document.documentElement.classList.add('dark');
+          // Colour palette (src/utils/palette.js): starfield unless the user picked another.
+          var pal = null;
+          try {
+            pal = localStorage.getItem('applyright-palette');
+          } catch (e) {}
+          var known = ['starfield', 'classic', 'ember', 'violet', 'hibiscus', 'harmattan', 'atlantic'];
+          if (known.indexOf(pal) === -1) pal = 'starfield';
+          document.documentElement.classList.add('pal-' + pal);
+          if (pal !== 'classic') document.documentElement.classList.add('pal-brand');
         } catch (e) {}
       })();
     </script>

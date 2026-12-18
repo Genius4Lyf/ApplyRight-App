@@ -186,6 +186,16 @@
       "manageAccount": "Gérer mon compte",
       "creditsAndBilling": "Crédits et facturation",
       "darkMode": "Mode sombre",
+      "colours": "Couleurs",
+      "palette": {
+        "starfield": "Starfield",
+        "classic": "Classique",
+        "ember": "Lagos Ember",
+        "violet": "Violet ARIA",
+        "hibiscus": "Hibiscus",
+        "harmattan": "Harmattan",
+        "atlantic": "Atlantique"
+      },
       "getMinutes": "Obtenir des minutes"
     },
     "agentPlanAria": "Formule rédacteur — appuyez pour voir les formules",

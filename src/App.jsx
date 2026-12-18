@@ -29,6 +29,7 @@ import SessionTimeoutModal from './components/SessionTimeoutModal';
 import TopProgressBar from './components/TopProgressBar';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { isDarkEligibleRoute } from './utils/theme';
+import { applyPaletteClass } from './utils/palette';
 import { homePathFor, SEEKER_HOME } from './lib/home';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import AppUpdateGate from './components/AppUpdateGate';
@@ -146,7 +147,7 @@ const AgentRoute = ({ children }) => {
 const RootLayout = () => {
   const location = useLocation();
   const element = useOutlet();
-  const { theme } = useTheme();
+  const { theme, palette } = useTheme();
 
   // Dark mode is scoped to the authenticated user UI only. Toggle `.dark` on
   // <html> (so React portals rendered to document.body inherit it) whenever the
@@ -156,6 +157,12 @@ const RootLayout = () => {
     const on = theme === 'dark' && isDarkEligibleRoute(location.pathname);
     document.documentElement.classList.toggle('dark', on);
   }, [location.pathname, theme]);
+
+  // The colour palette follows the same rule: app routes only, so public pages keep
+  // their own look. Light and dark mode are independent of it.
+  useEffect(() => {
+    applyPaletteClass(palette, isDarkEligibleRoute(location.pathname));
+  }, [location.pathname, palette]);
 
   // Custom key function to prevent CVBuilderLayout from remounting on step changes
   const getPageKey = (pathname) => {

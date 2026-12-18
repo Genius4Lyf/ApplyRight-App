@@ -24,6 +24,7 @@ import { toast } from 'sonner';
 import CustomSelect from '../components/ui/CustomSelect';
 import Modal from '../components/ui/Modal'; // Assuming Modal is created or exists
 import { useTheme } from '../context/ThemeContext';
+import PalettePicker from '../components/PalettePicker';
 
 import CVService from '../services/cv.service';
 import ApplicationService from '../services/application.service';
@@ -882,6 +883,18 @@ const Profile = () => {
                         Dark
                       </button>
                     </div>
+                  </div>
+                  <div className="mt-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-700">
+                    <div className="mb-3">
+                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        Colours
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                        The colour of buttons and ARIA across the app on this device. Your CV keeps
+                        its own template colours.
+                      </div>
+                    </div>
+                    <PalettePicker variant="cards" />
                   </div>
                 </div>
 
