@@ -7,6 +7,24 @@ import './index.css';
 import i18n from './i18n';
 import { initLang } from './lib/lang';
 import App from './App.jsx';
+import { isChunkLoadError, reloadForNewBuild } from './lib/lazyWithRetry';
+
+// Vite raises this when a chunk's preloaded dependency (shared JS or CSS) is gone after
+// a deploy. Left alone it rejects inside a route and breaks the page; one fresh document
+// fixes it. The sessionStorage stamp stops a loop when the failure is real (offline).
+window.addEventListener('vite:preloadError', (event) => {
+  if (!isChunkLoadError(event.payload ?? event)) return;
+  let recent = false;
+  try {
+    recent = Date.now() - Number(sessionStorage.getItem('applyright:preload-reload')) < 60_000;
+    if (!recent) sessionStorage.setItem('applyright:preload-reload', String(Date.now()));
+  } catch {
+    /* storage blocked: reload anyway; the page is broken either way */
+  }
+  if (recent) return;
+  event.preventDefault();
+  reloadForNewBuild();
+});
 
 // Reconcile storage with the detector so `lang` only ever holds a supported code
 // — api.js reads that key verbatim for the X-App-Language header.

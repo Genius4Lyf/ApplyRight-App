@@ -93,8 +93,12 @@ describe('lazyWithRetry', () => {
     mountLazy(() => Promise.reject(mimeError()), 'AriaStudio');
 
     await waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
-    // The CURRENT url — the route the user just asked for, served by a fresh document.
-    expect(replace).toHaveBeenCalledWith('https://applyright.com.ng/aria-studio');
+    // The CURRENT url — the route the user just asked for, served by a fresh document —
+    // with a one-off marker, because iOS Safari answers a same-URL reload from cache and
+    // would hand back the very stale index.html this is escaping.
+    const target = new URL(replace.mock.calls[0][0]);
+    expect(target.origin + target.pathname).toBe('https://applyright.com.ng/aria-studio');
+    expect(target.searchParams.get('_fresh')).toMatch(/^\d+$/);
     // Not an error screen for the frame before the document goes away.
     expect(screen.getByText('loading')).toBeTruthy();
   });
@@ -144,5 +148,28 @@ describe('lazyWithRetry', () => {
     mountLazy(() => Promise.reject(mimeError()), 'AriaStudio');
 
     await waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('isChunkLoadError', () => {
+  it("recognises each browser's wording for a missing chunk", async () => {
+    const { isChunkLoadError } = await import('./lazyWithRetry');
+    // The exact text from the iPhone report on Dec 18.
+    expect(isChunkLoadError(new TypeError('Importing a module script failed.'))).toBe(true);
+    expect(isChunkLoadError(mimeError())).toBe(true);
+    expect(
+      isChunkLoadError(new TypeError('error loading dynamically imported module: /assets/x.js'))
+    ).toBe(true);
+    expect(isChunkLoadError(new Error('Unable to preload CSS for /assets/LandingPage.css'))).toBe(
+      true
+    );
+  });
+
+  it('leaves ordinary bugs alone, so they are shown rather than reloaded away', async () => {
+    const { isChunkLoadError } = await import('./lazyWithRetry');
+    expect(
+      isChunkLoadError(new TypeError("Cannot read properties of undefined (reading 'x')"))
+    ).toBe(false);
+    expect(isChunkLoadError(null)).toBe(false);
   });
 });
