@@ -253,6 +253,11 @@ describe('locale files', () => {
       'ariaStudio.ariaLive.settings.pace.normal', // "Normal" is the French word too
       'ariaStudio.ariaLive.settings.voice.marin', // a voice's name, not a word
       'ariaStudio.ariaLive.settings.voice.cedar', // a voice's name, not a word
+      // Colour theme names: names, not words (Classique and Atlantique are translated).
+      'nav.account.palette.starfield',
+      'nav.account.palette.ember',
+      'nav.account.palette.hibiscus',
+      'nav.account.palette.harmattan',
       // Landing page: names and the wordmark, the same in both languages.
       'landing.home.visual.cvName', // a sample person's name on the CV card
       'landing.home.visual.aria', // "ARIA" — the coach's name

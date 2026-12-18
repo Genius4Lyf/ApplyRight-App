@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+// Unlayered, after index.css, so the palette rules win over Tailwind's layered utilities.
+import './styles/palettes.css';
 // i18n must initialise before anything renders, and before lib/lang normalizes
 // the stored language. The import runs i18n.init() as a side effect; the instance
 // itself is needed below to wait for a non-English locale chunk.

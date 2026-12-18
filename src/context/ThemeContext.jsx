@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { THEME_STORAGE_KEY } from '../utils/theme';
+import { PALETTE_STORAGE_KEY, isPalette, readStoredPalette } from '../utils/palette';
 
 const ThemeContext = createContext(null);
 
@@ -18,6 +19,18 @@ const getInitialTheme = () => {
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setThemeState] = useState(getInitialTheme);
+  // The colour palette (starfield / classic / ember), separate from light and dark.
+  const [palette, setPaletteState] = useState(readStoredPalette);
+
+  const setPalette = useCallback((next) => {
+    if (!isPalette(next)) return;
+    setPaletteState(next);
+    try {
+      localStorage.setItem(PALETTE_STORAGE_KEY, next);
+    } catch {
+      // ignore persistence failures
+    }
+  }, []);
 
   // Persist an explicit user choice. Once stored, we stop following the OS.
   const setTheme = useCallback((next) => {
@@ -34,7 +47,7 @@ export const ThemeProvider = ({ children }) => {
   }, [theme, setTheme]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, palette, setPalette }}>
       {children}
     </ThemeContext.Provider>
   );

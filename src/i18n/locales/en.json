@@ -190,6 +190,16 @@
       "manageAccount": "Manage account",
       "creditsAndBilling": "Credits & billing",
       "darkMode": "Dark mode",
+      "colours": "Colours",
+      "palette": {
+        "starfield": "Starfield",
+        "classic": "Classic",
+        "ember": "Lagos Ember",
+        "violet": "ARIA Violet",
+        "hibiscus": "Hibiscus",
+        "harmattan": "Harmattan",
+        "atlantic": "Atlantic"
+      },
       "getMinutes": "Get minutes"
     },
     "agentPlanAria": "Agent plan — tap for plans",
