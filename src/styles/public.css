@@ -91,6 +91,17 @@
     radial-gradient(1px 1px at 15% 70%, rgba(255, 255, 255, 0.4), transparent 60%);
   background-size: 190px 190px;
   animation: pub-twinkle 6s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+/* On phones the twinkle repaints a full-height layer behind every starfield section on
+   every frame, and iOS Safari fell behind while scrolling, showing blank page colour
+   where a section should be. The stars stay; they just hold still on small screens. */
+@media (max-width: 767px) {
+  .pub-starfield::after {
+    animation: none;
+    opacity: 0.7;
+    will-change: auto;
+  }
 }
 @keyframes pub-twinkle {
   from {
