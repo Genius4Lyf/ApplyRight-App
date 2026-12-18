@@ -55,7 +55,11 @@ export const LEFT_DRAWER_WIDTH = 'min(calc(100vw - 72px), 380px)';
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const StudioOverlay = ({ open, onClose, side = 'left', label, children }) => {
+// `pushesPage`: the page behind slides itself aside as a dimmed card (Aria Studio does
+// this with LEFT_DRAWER_WIDTH), the way Claude Duet's drawer works. The page then does its
+// own dimming, so the scrim here only catches the tap that closes the drawer, and the
+// drawer drops its shadow so it reads as one surface with the backdrop around the card.
+const StudioOverlay = ({ open, onClose, side = 'left', label, pushesPage = false, children }) => {
   const panelRef = useRef(null);
   const restoreRef = useRef(null);
   const reduce = useReducedMotion();
@@ -140,7 +144,10 @@ const StudioOverlay = ({ open, onClose, side = 'left', label, children }) => {
     // Wide, the way Claude Duet's drawer is: it covers the page and leaves a thin strip
     // of it at the edge (LEFT_DRAWER_WIDTH, which a page can also use to slide itself
     // aside). Opaque, so nothing from the page shows through the list.
-    left: 'absolute inset-y-0 left-0 w-[min(calc(100%-72px),380px)] bg-slate-50 dark:bg-slate-900 shadow-xl outline-none flex flex-col pb-[env(safe-area-inset-bottom)]',
+    // Neutral off-white, no blue tint, to match Claude Duet's.
+    left: `absolute inset-y-0 left-0 w-[min(calc(100%-72px),380px)] bg-[#f9f9f9] dark:bg-slate-900 ${
+      pushesPage ? '' : 'shadow-xl'
+    } outline-none flex flex-col pb-[env(safe-area-inset-bottom)]`,
     // No rounding and no max-height: this is a full-height working surface, and rounded
     // corners on something edge-to-edge only reveal the page behind in two small notches.
     right:
@@ -161,7 +168,9 @@ const StudioOverlay = ({ open, onClose, side = 'left', label, children }) => {
           aria-label={label}
         >
           <motion.div
-            className="absolute inset-0 bg-slate-900/50 dark:bg-black/60"
+            className={
+              pushesPage ? 'absolute inset-0' : 'absolute inset-0 bg-slate-900/50 dark:bg-black/60'
+            }
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

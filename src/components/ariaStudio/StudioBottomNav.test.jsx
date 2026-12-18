@@ -25,6 +25,22 @@ describe('the Studio bottom nav', () => {
     expect(onSelect).toHaveBeenCalledWith('studio');
   });
 
+  it('shows before there is a CV, with Edit and Studio greyed out', () => {
+    // GENIUS noticed the bar missing on first entry. It now shows straight away; the two
+    // pages that need a CV wait until there is one.
+    const onSelect = vi.fn();
+    render(<StudioBottomNav tab="chat" onSelect={onSelect} canSwitch={false} />);
+    const edit = screen.getByRole('button', { name: t('ariaStudio.bottomNav.edit') });
+    const studio = screen.getByRole('button', { name: t('ariaStudio.bottomNav.studio') });
+    expect(edit.disabled).toBe(true);
+    expect(studio.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: t('ariaStudio.bottomNav.chat') }).disabled).toBe(
+      false
+    );
+    fireEvent.click(edit);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it('has no Health tab: CV health stays in the header', () => {
     render(<StudioBottomNav tab="studio" onSelect={vi.fn()} />);
     expect(screen.getAllByRole('button')).toHaveLength(3);

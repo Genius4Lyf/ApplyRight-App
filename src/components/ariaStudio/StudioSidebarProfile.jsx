@@ -94,7 +94,7 @@ const StudioSidebarProfile = ({ onOpenGuide, onBeforeNavigate }) => {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors text-left"
+        className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-black/[0.04] dark:hover:bg-slate-800 transition-colors text-left"
       >
         <div className="h-8 w-8 shrink-0 rounded-full bg-slate-800 dark:bg-slate-200 flex items-center justify-center text-[12px] font-semibold text-white dark:text-slate-900">
           {initials || <User className="w-4 h-4 text-slate-400 dark:text-slate-500" />}

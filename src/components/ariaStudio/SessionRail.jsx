@@ -34,9 +34,9 @@ const TAG = 'shrink-0 text-[12px] sm:text-[10.5px] font-medium';
 // A start-something row, the way a calm sidebar draws one: a soft round glyph, then the
 // word. Shared by New CV and (when enabled) New tailoring.
 const ACTION_ROW =
-  'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-[16px] sm:text-[13.5px] font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/60 transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100';
+  'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-[16px] sm:text-[13.5px] font-medium text-slate-800 dark:text-slate-100 hover:bg-black/[0.04] dark:hover:bg-slate-800/60 transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100';
 const ACTION_ICON =
-  'flex h-7 w-7 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-slate-200/70 text-slate-700 dark:bg-slate-700 dark:text-slate-200';
+  'flex h-7 w-7 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-black/[0.09] text-slate-700 dark:bg-slate-700 dark:text-slate-200';
 
 const SessionRail = ({
   sessions = [],
@@ -261,7 +261,7 @@ const SessionRail = ({
               return (
                 <li key={s._id} className="group relative">
                   {isRenaming ? (
-                    <div className="rounded-xl bg-slate-200/60 px-3 py-2.5 dark:bg-slate-800">
+                    <div className="rounded-xl bg-black/[0.07] px-3 py-2.5 dark:bg-slate-800">
                       <input
                         ref={renameInputRef}
                         type="text"
@@ -287,8 +287,8 @@ const SessionRail = ({
                       aria-current={active ? 'true' : undefined}
                       className={`w-full text-left rounded-xl pl-3 pr-10 py-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100 ${
                         active
-                          ? 'bg-slate-200/60 dark:bg-slate-800'
-                          : 'hover:bg-slate-200/40 dark:hover:bg-slate-800/50'
+                          ? 'bg-black/[0.07] dark:bg-slate-800'
+                          : 'hover:bg-black/[0.04] dark:hover:bg-slate-800/50'
                       }`}
                     >
                       {/* gap-1.5, not 2: the tag, the dash and the score read as one
@@ -465,7 +465,7 @@ const SessionRail = ({
       <SidebarWallet
         surface="studio"
         onBeforeNavigate={onBeforeCreditStore}
-        className="shrink-0 mx-4 border-t border-slate-200/80 pt-3 pb-2 dark:border-slate-800"
+        className="shrink-0 mx-4 border-t border-black/[0.08] pt-3 pb-2 dark:border-slate-800"
       />
       <StudioSidebarProfile onOpenGuide={onOpenGuide} onBeforeNavigate={onBeforeCreditStore} />
     </div>
