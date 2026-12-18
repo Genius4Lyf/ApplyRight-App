@@ -22,83 +22,55 @@ const ModeChooser = ({ onPick }) => {
   // the build conversation. Giving it its own composition makes the Studio feel like it
   // is ready to help someone begin, rather than presenting a lone item in a menu.
   if (!STUDIO_TAILORING_ENABLED) {
-    const steps = [
-      t('ariaStudio.modeChooser.buildStepOne'),
-      t('ariaStudio.modeChooser.buildStepTwo'),
-      t('ariaStudio.modeChooser.buildStepThree'),
-    ];
+    // COMPACT ON PURPOSE (GENIUS, Dec 2026: "too big as well at the opener"). This used
+    // to be a hero: an eyebrow, a big title, a paragraph, three numbered steps, a button,
+    // a note, and the second door in a tinted footer. Now it is the question and two
+    // rows, like a menu: tap the one you want. Creating keeps the filled icon because it
+    // is the longer, more common job; checking a CV sits under it as the other option.
+    const row =
+      'group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 dark:hover:bg-white/5 dark:focus-visible:ring-white';
+    const label =
+      'aria-keep-size block text-[16px] font-semibold leading-snug text-slate-900 dark:text-white sm:text-[15px]';
+    const body =
+      'aria-keep-size mt-0.5 block text-[14px] leading-snug text-slate-500 dark:text-slate-400 sm:text-[13.5px]';
+    const arrow =
+      'h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 dark:text-slate-500';
 
     return (
       <AriaCard cardKey="mode">
-        <section className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white shadow-md dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20">
-          <div className="relative border-b border-slate-100 px-5 pb-5 pt-5 pr-16 dark:border-slate-800 sm:px-6 sm:pb-6 sm:pt-6 sm:pr-[5.5rem]">
-            <span className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-950 text-white shadow-sm dark:bg-white dark:text-slate-950 sm:right-6 sm:top-6">
-              <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
-              {t('ariaStudio.modeChooser.buildEyebrow')}
-            </p>
-            <h2 className="mt-1.5 text-[22px] font-bold tracking-[-0.03em] text-slate-950 dark:text-white">
-              {t('ariaStudio.modeChooser.buildTitle')}
-            </h2>
-            <p className="mt-2 max-w-[34rem] text-[14px] leading-relaxed text-slate-500 dark:text-slate-400">
-              {t('ariaStudio.modeChooser.buildBody')}
-            </p>
-          </div>
+        <section className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <p className="px-4 pb-1 pt-3.5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+            {t('ariaStudio.modeChooser.whatAreWeDoing')}
+          </p>
 
-          <div className="px-5 py-4 dark:bg-slate-950/30 sm:px-6">
-            <ol
-              className="grid gap-2.5 sm:grid-cols-3 sm:gap-3"
-              aria-label={t('ariaStudio.modeChooser.buildStepsLabel')}
+          <button type="button" onClick={() => onPick('build')} className={row}>
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900"
             >
-              {steps.map((step, index) => (
-                <li
-                  key={step}
-                  className="flex items-center gap-2.5 text-[12px] font-medium leading-snug text-slate-600 dark:text-slate-300"
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-200 text-[10px] font-bold text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                    {index + 1}
-                  </span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-
-            <button
-              type="button"
-              onClick={() => onPick('build')}
-              className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-[14px] font-semibold text-white transition-transform hover:-translate-y-0.5 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 active:translate-y-0 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100 dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-900 sm:w-auto sm:min-w-52"
-            >
-              {t('ariaStudio.modeChooser.buildCta')}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <p className="mt-3 text-[11px] text-slate-400 dark:text-slate-500">
-              {t('ariaStudio.modeChooser.buildNote')}
-            </p>
-          </div>
-
-          {/* The second door. Inside the same card, on a tinted footer: it is the other
-              half of one offer, not a competing card. */}
-          <button
-            type="button"
-            onClick={() => onPick('prep')}
-            className="group flex w-full items-center gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4 text-left transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-950 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:bg-slate-800/50 dark:focus-visible:ring-white sm:px-6"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
-              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              <FilePlus2 className="h-4 w-4" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-bold tracking-[-0.01em] text-slate-950 dark:text-white">
-                {t('ariaStudio.modeChooser.prepTitle')}
-              </span>
-              <span className="mt-0.5 block text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
-                {t('ariaStudio.modeChooser.prepBody')}
-              </span>
+              <span className={label}>{t('ariaStudio.modeChooser.buildTitle')}</span>
+              <span className={body}>{t('ariaStudio.modeChooser.buildShort')}</span>
             </span>
-            <ArrowRight
-              className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 dark:text-slate-500"
+            <ArrowRight className={arrow} aria-hidden="true" />
+          </button>
+
+          <div className="mx-4 border-t border-slate-100 dark:border-slate-800" />
+
+          <button type="button" onClick={() => onPick('prep')} className={row}>
+            <span
               aria-hidden="true"
-            />
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            >
+              <ClipboardCheck className="h-4 w-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={label}>{t('ariaStudio.modeChooser.prepTitle')}</span>
+              <span className={body}>{t('ariaStudio.modeChooser.prepShort')}</span>
+            </span>
+            <ArrowRight className={arrow} aria-hidden="true" />
           </button>
         </section>
       </AriaCard>
