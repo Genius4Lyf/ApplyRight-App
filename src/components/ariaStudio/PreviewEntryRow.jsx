@@ -91,29 +91,21 @@ const PreviewEntryRow = ({
       ref={setNodeRef}
       style={style}
       className={`group relative py-3.5 first:pt-0 last:pb-0 transition-colors ${
-        showControls ? 'pr-12 sm:pr-9' : 'pr-1'
-      } ${
-        // The control stack sits absolutely at the row's top-right and is taller than a
-        // short row (a degree and a year), so without a floor it hung past the row and
-        // into the "Add education" footer's buttons. Reserve the stack's height.
-        showControls && !confirming
-          ? showReorder
-            ? 'min-h-[88px] sm:min-h-[104px]'
-            : 'min-h-[88px] sm:min-h-[72px]'
-          : ''
+        showControls ? (showReorder ? 'pr-[84px] sm:pr-[100px]' : 'pr-[84px] sm:pr-[68px]') : 'pr-1'
       } ${
         isActive
           ? 'rounded-xl bg-slate-50 px-2 ring-1 ring-slate-300 dark:bg-white/5 dark:ring-slate-600'
           : ''
       }`}
     >
-      {/* Stacked, not side-by-side — a phone has no hover state so these two controls
-          sit permanently visible; stacking them keeps the reserved right-margin to ONE
-          button's width instead of two, leaving a long title/company line more room
-          before it has to wrap. */}
+      {/* Side by side on the title's line. They used to stack, which made the column
+          taller than a short row (a degree and a year) so the ⋮ hung down into the
+          section footer's "Add manually" button. One line of buttons can't do that. The
+          drag grip only shows from `sm:` on a pointer device; a phone moves rows from
+          the ⋮ menu instead, so a phone row always reserves room for two buttons. */}
       {showControls && !confirming && (
         <div
-          className={`absolute right-0 top-0 z-20 flex flex-col items-end gap-1 transition-opacity ${
+          className={`absolute right-0 top-3 group-first:top-0 z-20 flex items-center gap-1 transition-opacity ${
             menuOpen ? 'opacity-100' : visibility
           }`}
         >
@@ -131,7 +123,7 @@ const PreviewEntryRow = ({
               }
               // A drag needs a long-press on touch, which nobody discovers; the menu's
               // Move up / Move down does the same job there, so the grip is for pointers.
-              className={`${control} cursor-grab touch-none active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40 [@media(hover:none)]:hidden`}
+              className={`${control.replace('inline-flex ', '')} hidden sm:inline-flex cursor-grab touch-none active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40 [@media(hover:none)]:hidden`}
             >
               <GripVertical className="h-3.5 w-3.5" />
             </button>
