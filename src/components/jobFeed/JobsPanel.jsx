@@ -329,7 +329,7 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
           jobs &&
           jobs.length > 0 &&
           (tab === 'saved' || view === 'list') && (
-            <ul className="mt-1">
+            <ul data-job-list className="mt-1">
               {jobs.map((job) => (
                 <JobRow key={job.id} job={job} onOpen={setOpenId} />
               ))}

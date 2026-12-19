@@ -102,7 +102,7 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
 
   return (
     <div className="h-full min-h-0 overflow-y-auto chat-scroll">
-      <div className="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95">
+      <div className="sticky top-0 z-10 bg-white dark:bg-slate-900">
         <div className="mx-auto flex w-full max-w-2xl items-center justify-between px-3 pb-1 pt-3 sm:px-6">
           <button
             type="button"
@@ -209,11 +209,17 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
                     )}
                   </div>
                   {picking && (
+                    // A box of about five rows that scrolls on its own, so ten CVs never
+                    // push the checklist off the screen. The best fit is listed first.
                     <ul
+                      data-cv-list
                       aria-label={t('jobFeed.detail.yourCvs')}
-                      className="mt-3 overflow-hidden rounded-2xl border border-black/[0.08] dark:border-slate-800"
+                      className="mt-3 max-h-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-black/[0.08] bg-white dark:border-slate-700 dark:bg-slate-900"
                     >
-                      {cvs.map((c, i) => {
+                      {[
+                        ...cvs.filter((c) => c.id === bestCvId),
+                        ...cvs.filter((c) => c.id !== bestCvId),
+                      ].map((c, i) => {
                         const current = c.id === data.cv.id;
                         return (
                           <li
