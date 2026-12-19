@@ -466,20 +466,19 @@ const StudioDesk = () => {
       if (phonePage) goToPhoneTab('chat');
       setShowThemePicker(true);
     },
-    // Jobs for you (voice plan stage 5): in place on a phone, as its own page on a computer.
-    onOpenJobs: async () => {
-      layout.setRailOverlay(false);
-      if (layout.isMobile) {
-        goToPhoneTab('jobs');
-        return;
-      }
-      try {
-        await flushChats?.();
-      } catch {
-        /* Leaving still works if a best-effort save fails. */
-      }
-      navigate('/my-jobs');
-    },
+    // Jobs for you (voice plan stage 5) opens as its own page on a computer. A phone has
+    // Jobs in its bottom nav already, so its drawer leaves the row out (GENIUS, Dec 19).
+    onOpenJobs: layout.isMobile
+      ? undefined
+      : async () => {
+          layout.setRailOverlay(false);
+          try {
+            await flushChats?.();
+          } catch {
+            /* Leaving still works if a best-effort save fails. */
+          }
+          navigate('/my-jobs');
+        },
     onOpenGuide: () => {
       // A guide is a foreground surface; on a phone it must replace, not sit beside,
       // the sessions drawer that launched it.
@@ -654,7 +653,10 @@ const StudioDesk = () => {
           so the card's rounded corners read against it, as in Claude Duet. Portalled
           under everything (-z-10) because it must not move with the page. */}
       {createPortal(
-        <div aria-hidden="true" className="fixed inset-0 -z-10 bg-[#f9f9f9] dark:bg-slate-900" />,
+        <div
+          aria-hidden="true"
+          className="ar-drawer fixed inset-0 -z-10 bg-[#f9f9f9] dark:bg-slate-900"
+        />,
         document.body
       )}
       {/* The pushed-aside card's own dim. It fades with the slide and never takes taps:

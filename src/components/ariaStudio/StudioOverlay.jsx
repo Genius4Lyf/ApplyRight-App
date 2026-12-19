@@ -145,7 +145,7 @@ const StudioOverlay = ({ open, onClose, side = 'left', label, pushesPage = false
     // of it at the edge (LEFT_DRAWER_WIDTH, which a page can also use to slide itself
     // aside). Opaque, so nothing from the page shows through the list.
     // Neutral off-white, no blue tint, to match Claude Duet's.
-    left: `absolute inset-y-0 left-0 w-[min(calc(100%-72px),380px)] bg-[#f9f9f9] dark:bg-slate-900 ${
+    left: `ar-drawer absolute inset-y-0 left-0 w-[min(calc(100%-72px),380px)] bg-[#f9f9f9] dark:bg-slate-900 ${
       pushesPage ? '' : 'shadow-xl'
     } outline-none flex flex-col pb-[env(safe-area-inset-bottom)]`,
     // No rounding and no max-height: this is a full-height working surface, and rounded

@@ -363,6 +363,11 @@ html.pal-applyright:not(.dark) .ar-section-title {
   color: #0d1728 !important;
 }
 
+/* The drawer's own panel and what shows around the page while the drawer pushes it
+   aside: cream too, so no white edge shows past the rounded page card (asked Dec 19). */
+html.pal-applyright:not(.dark) .ar-drawer {
+  background-color: #fbf5e7 !important;
+}
 /* The drawer: cream, with the open CV on the landing page's butter. */
 html.pal-applyright:not(.dark) .ar-page [aria-current='true'] {
   background-color: #fcefc6 !important;
