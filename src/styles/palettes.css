@@ -308,9 +308,9 @@ html.pal-applyright:not(.dark) .bg-\[rgb\(242\,240\,240\)\] {
 /* The chat's top fade becomes the cap: the header pills float on it, and the
    transcript scrolls under it the same way it scrolled under the fade. */
 html.pal-applyright:not(.dark) .studio-top-fade {
-  height: 64px !important;
-  border-bottom-left-radius: 50% 18px;
-  border-bottom-right-radius: 50% 18px;
+  height: 86px !important; /* the transcript starts at 7rem, so nothing hides under it */
+  border-bottom-left-radius: 50% 26px;
+  border-bottom-right-radius: 50% 26px;
   background-color: #0d1728 !important;
   background-image:
     radial-gradient(1px 1px at 12% 30%, rgba(255, 255, 255, 0.8), transparent 60%),
