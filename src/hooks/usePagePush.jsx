@@ -62,7 +62,10 @@ export default function usePagePush(open) {
     <>
       {backdropOn &&
         createPortal(
-          <div aria-hidden="true" className="fixed inset-0 -z-10 bg-[#f9f9f9] dark:bg-slate-900" />,
+          <div
+            aria-hidden="true"
+            className="ar-drawer fixed inset-0 -z-10 bg-[#f9f9f9] dark:bg-slate-900"
+          />,
           document.body
         )}
       {/* The card's own dim. It never takes taps: the drawer's scrim closes the drawer. */}
