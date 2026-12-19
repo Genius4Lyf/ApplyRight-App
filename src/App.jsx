@@ -1,3 +1,4 @@
+import BuildCallDemo from './pages/BuildCallDemo';
 import {
   createBrowserRouter,
   RouterProvider,
@@ -365,6 +366,10 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       // ... existing routes ...
+      {
+        path: '/__build-call-demo',
+        element: <BuildCallDemo />,
+      },
       {
         path: '/how-it-works',
         element: <ApplicationReview />,
