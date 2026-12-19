@@ -218,7 +218,7 @@ const SwipeDeck = ({
           <div
             role="dialog"
             aria-label={t('jobFeed.swipe.hintTitle')}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[28px] bg-white/95 px-8 text-center dark:bg-slate-900/95"
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[28px] border border-black/[0.08] bg-white px-8 text-center shadow-[0_8px_28px_rgba(15,23,42,0.08)] dark:border-slate-700 dark:bg-slate-900"
           >
             <p className="font-heading text-[24px] font-bold text-slate-900 dark:text-white">
               {t('jobFeed.swipe.hintTitle')}
