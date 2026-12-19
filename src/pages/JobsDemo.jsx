@@ -72,6 +72,12 @@ jobFeedService.myPosts = async () => ({
 });
 
 const JobsDemo = () => {
+  React.useEffect(() => {
+    const th = params.get('theme');
+    if (!th) return undefined;
+    const id = setTimeout(() => applyPaletteClass(th, true), 300);
+    return () => clearTimeout(id);
+  }, []);
   if (view === 'post') return <PostJob />;
   if (view === 'desk') return <MyJobs />;
   if (view === 'deskdetail')
