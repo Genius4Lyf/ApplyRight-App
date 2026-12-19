@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18n from '../../i18n';
 import JobsPanel from './JobsPanel';
-import { fitLabel, postedWhen } from './jobText';
+import { descriptionBlocks, fitLabel, postedWhen } from './jobText';
 
 const svc = vi.hoisted(() => ({
   getWeek: vi.fn(),
@@ -180,6 +180,28 @@ describe('the jobs as cards', () => {
     fireEvent.click(screen.getByRole('button', { name: t('jobFeed.swipe.seeList') }));
     expect(await screen.findByText('Admin Officer')).toBeTruthy();
     expect(localStorage.getItem('arJobsView')).toBe('list');
+  });
+});
+
+describe("laying out the job's own text", () => {
+  it('turns headings, bullets and paragraphs into blocks', () => {
+    const text =
+      'About the role\nWe move goods for shops across Lagos, and we are growing fast.\n\n' +
+      "What you'll do\n• Keep stock records\n• Match invoices to deliveries\n\n" +
+      'Requirements:\n• A degree in any discipline';
+    expect(descriptionBlocks(text)).toEqual([
+      { type: 'p', text: 'We move goods for shops across Lagos, and we are growing fast.' },
+      { type: 'h', text: "What you'll do" },
+      { type: 'ul', items: ['Keep stock records', 'Match invoices to deliveries'] },
+      { type: 'h', text: 'Requirements' },
+      { type: 'ul', items: ['A degree in any discipline'] },
+    ]);
+  });
+
+  it('keeps a plain paragraph whole', () => {
+    expect(descriptionBlocks('One line here.\nAnd the next one.')).toEqual([
+      { type: 'p', text: 'One line here. And the next one.' },
+    ]);
   });
 });
 

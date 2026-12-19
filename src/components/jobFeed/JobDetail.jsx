@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Bookmark, Check, ChevronLeft, ArrowUpRight } from 'lucide-react';
 import jobFeedService from '../../services/jobFeedService';
 import AriaLoader from '../ui/AriaLoader';
-import { placeOf, postedWhen } from './jobText';
+import { descriptionBlocks, placeOf, postedWhen } from './jobText';
 
 // ONE JOB, AND HOW THE CV FITS IT (voice plan stage 5).
 //
@@ -14,7 +14,8 @@ import { placeOf, postedWhen } from './jobText';
 //
 // Calling or chatting with ARIA to tailor a copy for this job is stage 6, so it is not here.
 const FIRST_ROWS = 4;
-const DESC_PREVIEW = 700;
+// Blocks shown before "Read more".
+const DESC_PREVIEW_BLOCKS = 5;
 
 const JobDetail = ({ id, onBack, onSavedChange }) => {
   const { t } = useTranslation();
@@ -68,7 +69,9 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
   const met = requirements.filter((r) => r.met).length;
   const rows = showAll ? requirements : requirements.slice(0, FIRST_ROWS);
   const desc = job?.description || '';
-  const longDesc = desc.length > DESC_PREVIEW;
+  const blocks = descriptionBlocks(desc);
+  const longDesc = blocks.length > DESC_PREVIEW_BLOCKS;
+  const shown = readMore || !longDesc ? blocks : blocks.slice(0, DESC_PREVIEW_BLOCKS);
   const meta = job
     ? [
         placeOf(job, t),
@@ -228,9 +231,32 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
             {desc && (
               <section className="mt-6 border-t border-black/[0.08] pt-6 dark:border-slate-800">
                 <h2 className="text-[20px] font-bold">{t('jobFeed.detail.about')}</h2>
-                <p className="mt-2 whitespace-pre-line text-[15.5px] leading-relaxed text-slate-700 dark:text-slate-200">
-                  {readMore || !longDesc ? desc : `${desc.slice(0, DESC_PREVIEW).trimEnd()}…`}
-                </p>
+                <div className="mt-2 space-y-3 text-[15.5px] leading-relaxed text-slate-700 dark:text-slate-200">
+                  {shown.map((b, i) =>
+                    b.type === 'h' ? (
+                      <h3
+                        key={i}
+                        className="!font-sans pt-2 text-[16px] font-semibold text-slate-900 dark:text-white"
+                      >
+                        {b.text}
+                      </h3>
+                    ) : b.type === 'ul' ? (
+                      <ul key={i} className="space-y-1.5">
+                        {b.items.map((item, j) => (
+                          <li key={j} className="flex gap-3">
+                            <span
+                              aria-hidden="true"
+                              className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500"
+                            />
+                            <span className="min-w-0">{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p key={i}>{b.text}</p>
+                    )
+                  )}
+                </div>
                 {longDesc && (
                   <button
                     type="button"
