@@ -363,6 +363,11 @@ html.pal-applyright:not(.dark) .ar-section-title {
   color: #0d1728 !important;
 }
 
+/* The drawer's own panel and what shows around the page while the drawer pushes it
+   aside: cream too, so no white edge shows past the rounded page card (asked Dec 19). */
+html.pal-applyright:not(.dark) .ar-drawer {
+  background-color: #fbf5e7 !important;
+}
 /* The drawer: cream, with the open CV on the landing page's butter. */
 html.pal-applyright:not(.dark) .ar-page [aria-current='true'] {
   background-color: #fcefc6 !important;
@@ -714,4 +719,41 @@ html.pal-applyright:not(.dark) .studio-col-chat .max-w-\[760px\].bg-white {
 }
 html.pal-applyright:not(.dark) .studio-col-chat .absolute.inset-0.z-30.bg-white {
   background-color: #fbf5e7 !important;
+}
+
+/* ── Scrollbars wear the theme (asked Dec 19) ─────────────────────────────────────
+   Every scrolling list in the signed-in app gets a thin, round thumb in a soft tint of
+   the theme's accent (ApplyRight's gold, Ember's coral, Violet's violet) on a clear track, and the lighter tone in dark mode. Places that
+   hide their scrollbar on purpose (the chat, swipe rows) keep it hidden. Chrome and
+   Safari take the ::-webkit rules; Firefox, which has none, gets the standard ones. */
+html[class*='pal-'] {
+  --ar-scroll-thumb: color-mix(in srgb, var(--aria-accent, #1a1a1a) 55%, transparent);
+  --ar-scroll-thumb-hover: color-mix(in srgb, var(--aria-accent, #1a1a1a) 80%, transparent);
+}
+html[class*='pal-'].dark {
+  --ar-scroll-thumb: color-mix(in srgb, var(--brand-dk, #a3a3a3) 50%, transparent);
+  --ar-scroll-thumb-hover: color-mix(in srgb, var(--brand-dk, #a3a3a3) 75%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  html[class*='pal-'] :not(.chat-scroll, .scrollbar-none) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ar-scroll-thumb) transparent;
+  }
+}
+html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar-track,
+html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar-thumb {
+  background-color: var(--ar-scroll-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ar-scroll-thumb-hover);
 }
