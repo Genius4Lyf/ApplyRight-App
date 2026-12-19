@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18n from '../../i18n';
 import JobsPanel from './JobsPanel';
-import { descriptionBlocks, fitLabel, postedWhen } from './jobText';
+import { descriptionBlocks, fitLabel, postedWhen, stripLinks } from './jobText';
 
 const svc = vi.hoisted(() => ({
   getWeek: vi.fn(),
@@ -202,6 +202,14 @@ describe("laying out the job's own text", () => {
       { type: 'h', text: 'Requirements' },
       { type: 'ul', items: ['A degree in any discipline'] },
     ]);
+  });
+
+  it('shows no link addresses in square brackets', () => {
+    expect(
+      stripLinks(
+        'Read our story [https://acme.example/about] and apply. See [our values](https://acme.example/values). Jobs at https://acme.example/jobs.'
+      )
+    ).toBe('Read our story and apply. See our values. Jobs at acme.example/jobs.');
   });
 
   it('keeps a plain paragraph whole', () => {
