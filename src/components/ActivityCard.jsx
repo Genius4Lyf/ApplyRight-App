@@ -49,7 +49,7 @@ const Sparkline = ({ points }) => {
 const StatTile = ({ icon, value, label, accent }) => {
   const Icon = icon; // capitalized local so JSX/lint recognize it as a component
   return (
-    <div className="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700 p-3">
+    <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3">
       <div className={`flex items-center gap-1.5 ${accent || 'text-slate-400'}`}>
         <Icon className="w-4 h-4" />
         <span className="font-heading text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
@@ -85,7 +85,7 @@ const ActivityCard = () => {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm animate-pulse">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 animate-pulse">
         <div className="h-5 w-32 bg-slate-100 dark:bg-slate-800 rounded mb-4" />
         <div className="grid grid-cols-3 gap-3">
           <div className="h-16 bg-slate-100 dark:bg-slate-800 rounded-xl" />
@@ -112,8 +112,8 @@ const ActivityCard = () => {
 
   if (nothingYet) {
     return (
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm text-center">
-        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 flex items-center justify-center mx-auto mb-3">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 text-center">
+        <div className="w-11 h-11 rounded-full border border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 flex items-center justify-center mx-auto mb-3">
           <TrendingUp className="w-5 h-5" />
         </div>
         <h3 className="text-md font-bold text-slate-900 dark:text-slate-100 mb-1">
@@ -135,9 +135,9 @@ const ActivityCard = () => {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6">
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-9 h-9 rounded-lg bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 flex items-center justify-center shrink-0">
           <TrendingUp className="w-4 h-4" />
         </div>
         <h3 className="text-md font-bold text-slate-900 dark:text-slate-100">Your activity</h3>

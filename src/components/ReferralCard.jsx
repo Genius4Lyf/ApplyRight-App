@@ -34,7 +34,7 @@ const ReferralCard = () => {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm animate-pulse">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 animate-pulse">
         <div className="h-5 w-40 bg-slate-100 dark:bg-slate-800 rounded mb-4" />
         <div className="h-12 bg-slate-100 dark:bg-slate-800 rounded-lg mb-3" />
         <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg" />
@@ -78,9 +78,9 @@ const ReferralCard = () => {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6">
       <div className="flex items-center gap-2 mb-1">
-        <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 flex items-center justify-center shrink-0">
           <Gift className="w-4 h-4" />
         </div>
         <h3 className="text-md font-bold text-slate-900 dark:text-slate-100">Refer & earn</h3>
@@ -93,7 +93,7 @@ const ReferralCard = () => {
 
       {/* Code + copy */}
       <div className="flex items-center gap-2 mb-4">
-        <div className="flex-1 px-3 py-2.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 font-mono font-bold tracking-widest text-center text-slate-900 dark:text-slate-100 select-all">
+        <div className="flex-1 px-3 py-2.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono font-bold tracking-widest text-center text-slate-900 dark:text-slate-100 select-all">
           {referralCode}
         </div>
         <button
@@ -110,7 +110,7 @@ const ReferralCard = () => {
       <button
         type="button"
         onClick={share}
-        className="w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white transition-colors transform active:scale-[0.98]"
+        className="w-full h-11 rounded-xl font-semibold flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 transition-colors transform active:scale-[0.98]"
       >
         <Share2 className="w-4 h-4" />
         Share invite link
@@ -118,7 +118,7 @@ const ReferralCard = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 mt-4">
-        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700 p-3 text-center">
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 text-center">
           <div className="flex items-center justify-center gap-1 font-heading text-lg font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
             <Users className="w-4 h-4 text-slate-400" />
             {referralCount}
@@ -127,7 +127,7 @@ const ReferralCard = () => {
             {referralCount === 1 ? 'Friend joined' : 'Friends joined'}
           </div>
         </div>
-        <div className="rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700 p-3 text-center">
+        <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 text-center">
           <div className="font-heading text-lg font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
             {creditsEarned}
           </div>
