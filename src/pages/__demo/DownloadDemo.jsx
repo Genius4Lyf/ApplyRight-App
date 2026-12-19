@@ -20,6 +20,8 @@ const DownloadDemo = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Hide the Netlify preview toolbar so screenshots show only the app. */}
+      <style>{`iframe { display: none !important; }`}</style>
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <span className="text-[15px] font-semibold text-slate-900">Adaeze Okafor · CV</span>
       </div>
