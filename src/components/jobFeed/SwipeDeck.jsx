@@ -45,6 +45,9 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   // How many requirement rows fit in the room the card has; the rest are left out whole
   // rather than cut in half on a short screen.
   const checksRef = useRef(null);
+  // A drag ends with the pointer let go over the card, which the browser counts as a tap:
+  // that tap must not open the job.
+  const dragged = useRef(false);
   const [rowsShown, setRowsShown] = useState(99);
   useLayoutEffect(() => {
     const box = checksRef.current;
@@ -76,6 +79,12 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
       style={{ x, rotate, zIndex: top ? 2 : 1 }}
       drag={top ? 'x' : false}
       dragElastic={0.6}
+      onPointerDown={() => {
+        dragged.current = false;
+      }}
+      onDragStart={() => {
+        dragged.current = true;
+      }}
       onDragEnd={(_, info) => {
         if (info.offset.x > SWIPE_AT || info.velocity.x > 600) onDecide('save');
         else if (info.offset.x < -SWIPE_AT || info.velocity.x < -600) onDecide('skip');
@@ -103,7 +112,10 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
         type="button"
         tabIndex={top ? 0 : -1}
         aria-hidden={top ? undefined : true}
-        onClick={() => top && onOpen(job.id)}
+        onClick={() => {
+          if (!top || dragged.current) return;
+          onOpen(job.id);
+        }}
         onKeyDown={(e) => {
           if (!top) return;
           if (e.key === 'ArrowRight') onDecide('save');
