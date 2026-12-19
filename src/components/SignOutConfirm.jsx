@@ -7,9 +7,8 @@ import { useTranslation } from 'react-i18next';
 // profile popover) shows the exact same confirm, rather than each mount owning its own
 // copy. Each caller owns its own `open` boolean; this component is purely controlled.
 //
-// Calm on purpose: no red alarm icon, just the question and two clear choices. On a
-// phone it rises from the bottom as a sheet, where the thumb already is; on a wider
-// screen it sits in the middle. Escape or a tap outside cancels.
+// Calm on purpose: no red alarm icon, just the question and two clear choices, in a
+// card in the middle of the screen (GENIUS, 2026-12-19). Escape or a tap outside cancels.
 const SignOutConfirm = ({ open, onCancel, onConfirm }) => {
   const { t } = useTranslation();
   const cancelRef = useRef(null);
@@ -27,7 +26,7 @@ const SignOutConfirm = ({ open, onCancel, onConfirm }) => {
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-end justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-in fade-in duration-200 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-5 animate-in fade-in duration-200">
       <button
         type="button"
         tabIndex={-1}
