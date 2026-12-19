@@ -291,6 +291,26 @@ html.pal-brand.dark .ar-initials-soft {
    than tinted: white cards sit on it, the chat bubble takes a light tone of ARIA's
    colour. `bg-adaptive` goes on <html> with the palette, app routes only; Classic has no
    colour to take, so it stays plain. The CV itself never changes. */
+/* Each theme's wash pairs a warm light (top left) with its own colour (top right), so no
+   page is a flat tint of one hue. */
+html.pal-starfield {
+  --wash-warm: #e9a23b;
+}
+html.pal-ember {
+  --wash-warm: #f2b84b;
+}
+html.pal-violet {
+  --wash-warm: #f4a87c;
+}
+html.pal-hibiscus {
+  --wash-warm: #f6b38f;
+}
+html.pal-harmattan {
+  --wash-warm: #f1c26b;
+}
+html.pal-atlantic {
+  --wash-warm: #e9a23b;
+}
 html.bg-adaptive.pal-brand:not(.dark) {
   --ar-paper: #fbf8f3;
   --color-background: var(--ar-paper);
@@ -302,12 +322,12 @@ html.bg-adaptive.pal-brand:not(.dark) :is(.studio-col-chat, .ar-page) {
   background-image:
     radial-gradient(
       120% 55% at 0% 0%,
-      color-mix(in srgb, var(--aria-accent) 17%, transparent),
+      color-mix(in srgb, var(--wash-warm) 20%, transparent),
       transparent 70%
     ),
     radial-gradient(
       90% 45% at 100% 6%,
-      color-mix(in srgb, var(--brand) 11%, transparent),
+      color-mix(in srgb, var(--brand) 12%, transparent),
       transparent 72%
     ) !important;
   background-attachment: local;
