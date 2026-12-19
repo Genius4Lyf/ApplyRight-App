@@ -5987,6 +5987,12 @@
       "applyByEmail": "Postuler par e-mail :",
       "closed": "L’entreprise a retiré cette annonce.",
       "howYouFit": "Votre profil",
+      "checkedAgainst": "Comparé à",
+      "untitledCv": "CV sans titre",
+      "changeCv": "Changer",
+      "closeCvs": "Fermer",
+      "yourCvs": "Vos CV",
+      "bestFit": "Le plus adapté",
       "fitLine": "{{met}} exigences sur {{total}} figurent déjà sur votre CV.",
       "onCv": "Sur votre CV",
       "notOnCv": "Pas sur votre CV",
@@ -6009,12 +6015,12 @@
       "openSaved": "Ouvrir les offres enregistrées",
       "seeList": "Les voir en liste",
       "matched": "Choisie pour votre CV cette semaine",
+      "matchedTo": "Correspond à {{title}}",
       "keysHint": "Appuyez sur la flèche droite pour enregistrer cette offre, ou gauche pour la passer.",
       "hintTitle": "Parcourez vos offres",
-      "hintSkip": "Pas pour vous",
-      "hintSave": "Gardez-la dans Enregistrées",
       "hintTap": "Touchez une carte pour voir votre profil pour l’offre.",
-      "hintOk": "Compris"
+      "hintOk": "Compris",
+      "hintShort": "Glissez à droite pour enregistrer une offre, à gauche pour la passer."
     },
     "view": {
       "label": "Afficher les offres en",

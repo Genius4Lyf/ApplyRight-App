@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bookmark, Check, ChevronLeft, ArrowUpRight } from 'lucide-react';
+import { Bookmark, Check, ChevronLeft, ArrowUpRight, FileText } from 'lucide-react';
 import jobFeedService from '../../services/jobFeedService';
 import AriaLoader from '../ui/AriaLoader';
-import { placeOf, postedWhen } from './jobText';
+import { descriptionBlocks, placeOf, postedWhen } from './jobText';
 
 // ONE JOB, AND HOW THE CV FITS IT (voice plan stage 5).
 //
@@ -14,7 +14,8 @@ import { placeOf, postedWhen } from './jobText';
 //
 // Calling or chatting with ARIA to tailor a copy for this job is stage 6, so it is not here.
 const FIRST_ROWS = 4;
-const DESC_PREVIEW = 700;
+// Blocks shown before "Read more".
+const DESC_PREVIEW_BLOCKS = 5;
 
 const JobDetail = ({ id, onBack, onSavedChange }) => {
   const { t } = useTranslation();
@@ -23,17 +24,21 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
   const [showAll, setShowAll] = useState(false);
   const [readMore, setReadMore] = useState(false);
   const [saving, setSaving] = useState(false);
+  // The CV the fit is checked against. Empty means the server's pick: the CV that ranks
+  // highest on this job out of all of the person's CVs.
+  const [cvId, setCvId] = useState('');
+  const [picking, setPicking] = useState(false);
 
   const load = useCallback(
     () =>
       jobFeedService
-        .getJob(id)
+        .getJob(id, cvId)
         .then((d) => {
           setError(false);
           setData(d);
         })
         .catch(() => setError(true)),
-    [id]
+    [id, cvId]
   );
 
   useEffect(() => {
@@ -48,6 +53,18 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
 
   const job = data?.job;
   const requirements = data?.requirements || [];
+  // Null while the fit is checked again against another CV.
+  const fitLoading = !!data && data.requirements == null;
+  const cvs = data?.cvs || [];
+  const bestCvId = data?.bestCvId || '';
+
+  const pickCv = (next) => {
+    setPicking(false);
+    if (next === (data?.cv?.id || '')) return;
+    setData((d) => (d ? { ...d, requirements: null } : d));
+    setShowAll(false);
+    setCvId(next === bestCvId ? '' : next);
+  };
 
   const toggleSave = async () => {
     if (!job || saving) return;
@@ -68,7 +85,9 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
   const met = requirements.filter((r) => r.met).length;
   const rows = showAll ? requirements : requirements.slice(0, FIRST_ROWS);
   const desc = job?.description || '';
-  const longDesc = desc.length > DESC_PREVIEW;
+  const blocks = descriptionBlocks(desc);
+  const longDesc = blocks.length > DESC_PREVIEW_BLOCKS;
+  const shown = readMore || !longDesc ? blocks : blocks.slice(0, DESC_PREVIEW_BLOCKS);
   const meta = job
     ? [
         placeOf(job, t),
@@ -168,7 +187,77 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
 
             <section className="mt-6 border-t border-black/[0.08] pt-6 dark:border-slate-800">
               <h2 className="text-[20px] font-bold">{t('jobFeed.detail.howYouFit')}</h2>
-              {!data.cv ? (
+              {data.cv && (
+                <div className="mt-2">
+                  <div className="flex items-center gap-2 text-[15px] text-slate-600 dark:text-slate-300">
+                    <FileText className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+                    <p className="min-w-0 flex-1 truncate">
+                      {t('jobFeed.detail.checkedAgainst')}{' '}
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {data.cv.title || t('jobFeed.detail.untitledCv')}
+                      </span>
+                    </p>
+                    {cvs.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setPicking((v) => !v)}
+                        aria-expanded={picking}
+                        className="shrink-0 rounded-lg px-2 py-1 text-[15px] font-semibold text-[#1c2a5e] hover:bg-black/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.06]"
+                      >
+                        {picking ? t('jobFeed.detail.closeCvs') : t('jobFeed.detail.changeCv')}
+                      </button>
+                    )}
+                  </div>
+                  {picking && (
+                    <ul
+                      aria-label={t('jobFeed.detail.yourCvs')}
+                      className="mt-3 overflow-hidden rounded-2xl border border-black/[0.08] dark:border-slate-800"
+                    >
+                      {cvs.map((c, i) => {
+                        const current = c.id === data.cv.id;
+                        return (
+                          <li
+                            key={c.id}
+                            className={
+                              i ? 'border-t border-black/[0.06] dark:border-slate-800' : ''
+                            }
+                          >
+                            <button
+                              type="button"
+                              onClick={() => pickCv(c.id)}
+                              aria-current={current ? 'true' : undefined}
+                              className="flex w-full items-center gap-3 px-4 py-3 text-left text-[16px] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                            >
+                              <span className="min-w-0 flex-1 truncate text-slate-900 dark:text-white">
+                                {c.title || t('jobFeed.detail.untitledCv')}
+                              </span>
+                              {c.id === bestCvId && (
+                                <span className="shrink-0 text-[13px] font-semibold text-slate-500 dark:text-slate-400">
+                                  {t('jobFeed.detail.bestFit')}
+                                </span>
+                              )}
+                              <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                                {current && (
+                                  <Check className="h-[18px] w-[18px] text-slate-900 dark:text-white" />
+                                )}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              )}
+              {fitLoading ? (
+                <div
+                  role="status"
+                  aria-label={t('jobFeed.loading')}
+                  className="flex justify-center py-8"
+                >
+                  <AriaLoader size={28} />
+                </div>
+              ) : !data.cv ? (
                 <p className="mt-2 text-[16px] text-slate-600 dark:text-slate-300">
                   {t('jobFeed.detail.noCv')}
                 </p>
@@ -228,9 +317,32 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
             {desc && (
               <section className="mt-6 border-t border-black/[0.08] pt-6 dark:border-slate-800">
                 <h2 className="text-[20px] font-bold">{t('jobFeed.detail.about')}</h2>
-                <p className="mt-2 whitespace-pre-line text-[15.5px] leading-relaxed text-slate-700 dark:text-slate-200">
-                  {readMore || !longDesc ? desc : `${desc.slice(0, DESC_PREVIEW).trimEnd()}…`}
-                </p>
+                <div className="mt-2 space-y-3 text-[15.5px] leading-relaxed text-slate-700 dark:text-slate-200">
+                  {shown.map((b, i) =>
+                    b.type === 'h' ? (
+                      <h3
+                        key={i}
+                        className="!font-sans pt-2 text-[16px] font-semibold text-slate-900 dark:text-white"
+                      >
+                        {b.text}
+                      </h3>
+                    ) : b.type === 'ul' ? (
+                      <ul key={i} className="space-y-1.5">
+                        {b.items.map((item, j) => (
+                          <li key={j} className="flex gap-3">
+                            <span
+                              aria-hidden="true"
+                              className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500"
+                            />
+                            <span className="min-w-0">{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p key={i}>{b.text}</p>
+                    )
+                  )}
+                </div>
                 {longDesc && (
                   <button
                     type="button"

@@ -5991,6 +5991,12 @@
       "applyByEmail": "Apply by email:",
       "closed": "The company has taken this post down.",
       "howYouFit": "How you fit",
+      "checkedAgainst": "Checked against",
+      "untitledCv": "Untitled CV",
+      "changeCv": "Change",
+      "closeCvs": "Close",
+      "yourCvs": "Your CVs",
+      "bestFit": "Best fit",
       "fitLine": "{{met}} of {{total}} requirements are already on your CV.",
       "onCv": "On your CV",
       "notOnCv": "Not on your CV",
@@ -6013,12 +6019,12 @@
       "openSaved": "Open saved jobs",
       "seeList": "See them as a list",
       "matched": "Matched to your CV this week",
+      "matchedTo": "Matched to {{title}}",
       "keysHint": "Press the right arrow to save this job, or the left arrow to skip it.",
       "hintTitle": "Swipe through your jobs",
-      "hintSkip": "Not for you",
-      "hintSave": "Keep it in Saved",
       "hintTap": "Tap a card to see how your CV fits the job.",
-      "hintOk": "Got it"
+      "hintOk": "Got it",
+      "hintShort": "Swipe right to save a job, left to skip it."
     },
     "view": {
       "label": "Show jobs as",

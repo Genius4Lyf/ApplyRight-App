@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18n from '../../i18n';
 import JobsPanel from './JobsPanel';
-import { fitLabel, postedWhen } from './jobText';
+import { descriptionBlocks, fitLabel, postedWhen, stripLinks } from './jobText';
 
 const svc = vi.hoisted(() => ({
   getWeek: vi.fn(),
@@ -102,6 +102,50 @@ describe('the Jobs tab', () => {
     expect(await screen.findByText('Admin Officer')).toBeTruthy();
   });
 
+  it('names the CV the fit is checked against, and lets the person check another', async () => {
+    svc.getWeek.mockResolvedValue({ cv: { id: 'd1' }, jobs: [JOB] });
+    const cvs = [
+      { id: 'd1', title: 'Operations CV' },
+      { id: 'd2', title: 'Sales CV' },
+    ];
+    svc.getJob.mockImplementation((id, cvId) =>
+      Promise.resolve({
+        job: { ...JOB, description: 'Keep stock records.' },
+        cv: cvId === 'd2' ? cvs[1] : cvs[0],
+        bestCvId: 'd1',
+        cvs,
+        requirements: [{ name: 'Excel for stock records', met: cvId !== 'd2' }],
+      })
+    );
+    renderPanel();
+    fireEvent.click(await screen.findByText('Admin Officer'));
+    expect(await screen.findByText('Operations CV')).toBeTruthy();
+    expect(svc.getJob).toHaveBeenLastCalledWith('j1', '');
+
+    fireEvent.click(screen.getByRole('button', { name: t('jobFeed.detail.changeCv') }));
+    const list = screen.getByRole('list', { name: t('jobFeed.detail.yourCvs') });
+    expect(list.textContent).toContain(t('jobFeed.detail.bestFit'));
+    fireEvent.click(screen.getByRole('button', { name: /Sales CV/ }));
+    await waitFor(() => expect(svc.getJob).toHaveBeenLastCalledWith('j1', 'd2'));
+    expect(await screen.findByText(t('jobFeed.detail.notOnCv'))).toBeTruthy();
+    expect(screen.getByText('Sales CV')).toBeTruthy();
+  });
+
+  it('shows no CV switch when the person has one CV', async () => {
+    svc.getWeek.mockResolvedValue({ cv: { id: 'd1' }, jobs: [JOB] });
+    svc.getJob.mockResolvedValue({
+      job: JOB,
+      cv: { id: 'd1', title: 'Operations CV' },
+      bestCvId: 'd1',
+      cvs: [{ id: 'd1', title: 'Operations CV' }],
+      requirements: [{ name: 'Excel for stock records', met: true }],
+    });
+    renderPanel();
+    fireEvent.click(await screen.findByText('Admin Officer'));
+    expect(await screen.findByText('Operations CV')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('jobFeed.detail.changeCv') })).toBeNull();
+  });
+
   it('says so when the jobs do not load, and tries again', async () => {
     svc.getWeek.mockRejectedValueOnce(new Error('down'));
     svc.getWeek.mockResolvedValueOnce({ cv: { id: 'd1' }, jobs: [JOB] });
@@ -126,9 +170,9 @@ describe('the jobs as cards', () => {
   it('shows how to swipe the first time, once', async () => {
     localStorage.removeItem('arJobsSwipeHintSeen');
     renderPanel();
-    expect(await screen.findByRole('dialog', { name: t('jobFeed.swipe.hintTitle') })).toBeTruthy();
+    expect(await screen.findByRole('note', { name: t('jobFeed.swipe.hintTitle') })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t('jobFeed.swipe.hintOk') }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('note')).toBeNull();
     expect(localStorage.getItem('arJobsSwipeHintSeen')).toBe('1');
   });
 
@@ -157,12 +201,29 @@ describe('the jobs as cards', () => {
     expect(screen.queryByText(/Hiring/)).toBeNull();
   });
 
+  it("names the person's best CV for the job on the card", async () => {
+    svc.getWeek.mockResolvedValue({
+      cv: { id: 'd1' },
+      weekOf: '2026-12-14',
+      jobs: [{ ...JOB, cv: { id: 'd2', title: 'Sales CV' } }],
+    });
+    renderPanel();
+    await topCard('Admin Officer');
+    expect(screen.getByText(t('jobFeed.swipe.matchedTo', { title: 'Sales CV' }))).toBeTruthy();
+  });
+
   it('saves the job on the right, which then shows in Saved', async () => {
     svc.save.mockResolvedValue({ saved: true });
     renderPanel();
     fireEvent.keyDown(await topCard('Admin Officer'), { key: 'ArrowRight' });
     await waitFor(() => expect(svc.save).toHaveBeenCalledWith('j1'));
     expect(await topCard('Sales Executive')).toBeTruthy();
+  });
+
+  it('shows no words on the card behind the top one', async () => {
+    renderPanel();
+    await topCard('Admin Officer');
+    expect(screen.queryByText('Sales Executive')).toBeNull();
   });
 
   it('skips on the left without saving, and remembers it for the week', async () => {
@@ -180,6 +241,36 @@ describe('the jobs as cards', () => {
     fireEvent.click(screen.getByRole('button', { name: t('jobFeed.swipe.seeList') }));
     expect(await screen.findByText('Admin Officer')).toBeTruthy();
     expect(localStorage.getItem('arJobsView')).toBe('list');
+  });
+});
+
+describe("laying out the job's own text", () => {
+  it('turns headings, bullets and paragraphs into blocks', () => {
+    const text =
+      'About the role\nWe move goods for shops across Lagos, and we are growing fast.\n\n' +
+      "What you'll do\n• Keep stock records\n• Match invoices to deliveries\n\n" +
+      'Requirements:\n• A degree in any discipline';
+    expect(descriptionBlocks(text)).toEqual([
+      { type: 'p', text: 'We move goods for shops across Lagos, and we are growing fast.' },
+      { type: 'h', text: "What you'll do" },
+      { type: 'ul', items: ['Keep stock records', 'Match invoices to deliveries'] },
+      { type: 'h', text: 'Requirements' },
+      { type: 'ul', items: ['A degree in any discipline'] },
+    ]);
+  });
+
+  it('shows no link addresses in square brackets', () => {
+    expect(
+      stripLinks(
+        'Read our story [https://acme.example/about] and apply. See [our values](https://acme.example/values). Jobs at https://acme.example/jobs.'
+      )
+    ).toBe('Read our story and apply. See our values. Jobs at acme.example/jobs.');
+  });
+
+  it('keeps a plain paragraph whole', () => {
+    expect(descriptionBlocks('One line here.\nAnd the next one.')).toEqual([
+      { type: 'p', text: 'One line here. And the next one.' },
+    ]);
   });
 });
 
