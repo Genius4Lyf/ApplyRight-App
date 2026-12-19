@@ -254,7 +254,7 @@ const SwipeDeck = ({
       {/* Tall enough to reach the nav, so there is no empty band under the card. */}
       <div
         className={`relative select-none touch-pan-y ${
-          showHint ? 'h-[calc(100dvh-370px)] min-h-[360px]' : 'h-[calc(100dvh-290px)] min-h-[400px]'
+          showHint ? 'h-[calc(100dvh-325px)] min-h-[320px]' : 'h-[calc(100dvh-250px)] min-h-[360px]'
         } max-h-[680px]`}
       >
         <AnimatePresence custom={exitDir} initial={false}>
