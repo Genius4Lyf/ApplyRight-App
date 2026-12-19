@@ -36,6 +36,10 @@ import UserService from '../../services/user.service';
 import BillingService from '../../services/billing.service';
 import GenerationModelRow from '../cv/GenerationModelRow';
 import { createAriaCall, isAriaLiveSupported, END_REASONS } from '../../lib/ariaLive';
+import AriaCallScreen from './AriaCallScreen';
+import CallBulletsSheet from './CallBulletsSheet';
+import { choosePicks, readAloudInstruction } from '../../lib/ariaPicks';
+import { readTalkMode, writeTalkMode } from '../../lib/ariaTalkMode';
 
 // The focused build-with, ported to the Studio. This is a COPY OF THE PROTOCOL from
 // the CV builder's AskAriaGenerate — not of the file, which is bound to CVContext and
@@ -207,6 +211,23 @@ const SectionCoach = ({
   // Set when the interview closes; handed to onDone so the parent can offer the
   // cross-history hunt AFTER the bullets land. See the readyToDraft branch below.
   const [huntOffers, setHuntOffers] = useState([]);
+  // ── The full-screen call (stage 1 of the voice plan, Dec 2026) ──
+  // ARIA's current line (her words only; the user's are never shown on the call screen),
+  // talking mode, and the hold sheet that opens when she finishes.
+  const [callExpanded, setCallExpanded] = useState(true);
+  const [ariaLine, setAriaLine] = useState('');
+  const [callElapsed, setCallElapsed] = useState(0);
+  const [preferredTalkMode, setPreferredTalkMode] = useState(readTalkMode);
+  const [talkMode, setTalkMode] = useState('hands-free');
+  const [modePending, setModePending] = useState(false);
+  const [pressing, setPressing] = useState(false);
+  const [callMuted, setCallMuted] = useState(false);
+  const [holdSheet, setHoldSheet] = useState(false);
+  const [reading, setReading] = useState(null); // 'picks' | 'all' | null
+  const [picks, setPicks] = useState(() => new Set());
+  const readingHeardRef = useRef(false);
+  // The live call, for the few handlers above where `call` itself is declared.
+  const holdCallRef = useRef(null);
   const inputRef = useRef(null);
 
   // Re-sync when a pending generation lands AFTER this mounted.
@@ -527,7 +548,15 @@ const SectionCoach = ({
       });
       setBullets(res.bullets || []);
       setBulletDetails(res.bulletDetails || []);
-      setSelected(new Set((res.bullets || []).map((_, i) => i))); // all on by default
+      // On a call's hold sheet ARIA marks her picks and only those start ticked, as in the
+      // approved design. Everywhere else every bullet starts on, as before.
+      const pickIdx = choosePicks(res.bulletDetails || [], res.bullets || []);
+      setPicks(new Set(pickIdx));
+      setSelected(
+        holdSheet && pickIdx.length
+          ? new Set(pickIdx)
+          : new Set((res.bullets || []).map((_, i) => i))
+      );
       setWasFree(!!res.wasFree);
       await persistPending({
         kind: 'bullets',
@@ -577,6 +606,13 @@ const SectionCoach = ({
     setApplying(false);
     if (res?.ok) {
       if (!(await persistPending(null))) return;
+      // Saved from the hold sheet: the call has done its job, so the line closes now.
+      if (holdSheet) {
+        holdCallRef.current?.interrupt?.();
+        holdCallRef.current?.endHold?.();
+        setHoldSheet(false);
+        setReading(null);
+      }
       onDone?.({ entry, applied: add, huntOffers });
     } else if (res && !res.found) {
       toast.error(
@@ -629,6 +665,53 @@ const SectionCoach = ({
     setCallStream(null);
     setCallSecondsLeft(null);
     setCallState('connecting');
+    setPressing(false);
+  };
+
+  // Close the hold: the line (if it is still open) and the sheet.
+  const closeHold = () => {
+    call?.interrupt?.();
+    call?.endHold?.();
+    setHoldSheet(false);
+    setReading(null);
+  };
+
+  const changeTalkMode = (mode) => {
+    if (!call || modePending) return;
+    setPreferredTalkMode(mode);
+    writeTalkMode(mode);
+    setModePending(true);
+    call.setTalkMode(mode);
+  };
+  const pressTalk = () => {
+    if (call?.pressTalk?.()) setPressing(true);
+  };
+  const releaseTalk = () => {
+    setPressing(false);
+    call?.releaseTalk?.();
+  };
+  const toggleCallMute = () => {
+    const muted = call?.toggleMute?.();
+    if (typeof muted === 'boolean') setCallMuted(muted);
+  };
+
+  // "Listen to ARIA's picks" / "Read all aloud": ARIA reads them on the held line, in her
+  // own voice. Free to the user (the meter is stopped on hold).
+  const readAloud = (which) => {
+    if (!call?.isHolding?.()) return;
+    const lines =
+      which === 'picks'
+        ? [...picks].sort((a, b) => a - b).map((i) => bullets[i])
+        : bullets;
+    const text = readAloudInstruction(lines, { picks: which === 'picks' });
+    if (text && call.speak(text)) {
+      readingHeardRef.current = false;
+      setReading(which);
+    }
+  };
+  const stopReading = () => {
+    call?.interrupt?.();
+    setReading(null);
   };
 
   // ── TAPPING A REQUIREMENT ───────────────────────────────────────────────────
@@ -735,7 +818,7 @@ const SectionCoach = ({
     // answered is not part of the evidence anyway. Her earlier turns are all still here — they
     // are the questions the answers belong to.
     while (messages.length && messages[messages.length - 1].who === 'aria') messages.pop();
-    if (messages.filter((m) => m.who === 'user').length < 1 || messages.length < 2) return;
+    if (messages.filter((m) => m.who === 'user').length < 1 || messages.length < 2) return false;
 
     setBankFailed(null);
     setThinking(true);
@@ -772,6 +855,7 @@ const SectionCoach = ({
       setDescription(desc);
       setHuntOffers(Array.isArray(r.huntOffers) ? r.huntOffers : []);
       setPhase('picking');
+      return true;
     } catch (err) {
       console.error('[AriaLive] could not bank the call', err);
       // NOT A TOAST. This is the moment someone has just spent paid minutes, and a red line
@@ -781,6 +865,7 @@ const SectionCoach = ({
       //
       // The turns are kept so every one of those doors still has the call to work from.
       setBankFailed({ reason: bankFailureReason(err), turns });
+      return true;
     } finally {
       setThinking(false);
     }
@@ -793,7 +878,36 @@ const SectionCoach = ({
     setCallOutOfMinutes(false);
     let spokenTurns = [];
     setBankFailed(null);
+    setCallExpanded(true);
+    setAriaLine('');
+    setCallElapsed(0);
+    setCallMuted(false);
+    setPressing(false);
+    setTalkMode('hands-free');
+    setModePending(preferredTalkMode === 'hold');
     const controller = createAriaCall({
+      preferTalkMode: preferredTalkMode,
+      onTalkMode: (mode) => {
+        setTalkMode(mode);
+        setModePending(false);
+      },
+      onAriaText: setAriaLine,
+      // ARIA finishing puts the call on hold, and the bullets sheet opens over it.
+      holdOnFinish: true,
+      onHold: () => {
+        const turns = spokenTurns;
+        spokenTurns = [];
+        setPressing(false);
+        setCallExpanded(true);
+        setHoldSheet(true);
+        Promise.resolve(bankCallTranscript(turns)).then((started) => {
+          // Nothing to write from (she finished before they said anything): close the line.
+          if (started === false) {
+            controller.endHold();
+            setHoldSheet(false);
+          }
+        });
+      },
       draftId,
       section: entry.section,
       // WHICH entry. Without it the server falls back to "the newest one in the list", which is
@@ -813,6 +927,15 @@ const SectionCoach = ({
         setCall(null);
         setCallStream(null);
         setCallSecondsLeft(null);
+        setPressing(false);
+        setModePending(false);
+        // A held call closing: the transcript was handed over when the hold began, and the
+        // sheet (if still open) carries on without the line.
+        if (holdCallRef.current === controller) holdCallRef.current = null;
+        if (reason === END_REASONS.HOLD_CLOSED) {
+          setReading(null);
+          return;
+        }
         const turns = spokenTurns;
         spokenTurns = [];
 
@@ -842,6 +965,7 @@ const SectionCoach = ({
       onError: (err) => console.error('[AriaLive]', err),
     });
 
+    holdCallRef.current = controller;
     try {
       await controller.start();
       setCall(controller);
@@ -1007,7 +1131,10 @@ const SectionCoach = ({
   // longer true — Realtime never tells our server the session id.)
   useEffect(() => {
     if (!call) return undefined;
-    const tick = () => setCallSecondsLeft(call.secondsLeft());
+    const tick = () => {
+      setCallSecondsLeft(call.secondsLeft());
+      setCallElapsed(call.activeSeconds?.() || 0);
+    };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
@@ -1028,7 +1155,7 @@ const SectionCoach = ({
   // (which readyToDraft does on its own) would leave a paid call running with nobody
   // talking to it.
   useEffect(() => {
-    if (call && phase !== 'chat') endCall();
+    if (call && phase !== 'chat' && !holdSheet) endCall();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
@@ -1039,12 +1166,24 @@ const SectionCoach = ({
     [call]
   );
 
+  // Reading aloud ends when ARIA has spoken and gone quiet again.
+  useEffect(() => {
+    if (!reading) return;
+    if (callState === 'speaking') readingHeardRef.current = true;
+    else if (callState === 'listening' && readingHeardRef.current) {
+      readingHeardRef.current = false;
+      setReading(null);
+    }
+  }, [callState, reading]);
+
   // ── THE CALL, standing where the textarea does ──
   //
   // Replaces the composer rather than joining it: during a call there is nothing to type
   // into, and a disabled textarea is just furniture. The coach already renders no input at
   // all in three of its four phases, so this is the seam, not a new one.
-  const callComposer = phase === 'chat' && call && (
+  // Only when the full-screen call is collapsed (the chevron) does the slim strip stand in the
+  // composer's place; tapping it opens the call again.
+  const callComposer = phase === 'chat' && call && !callExpanded && !holdSheet && (
     // The whole input surface changing hands. Given its own entrance so the orb arrives
     // rather than replacing the textarea between two frames.
     <motion.div
@@ -1073,6 +1212,7 @@ const SectionCoach = ({
         stream={callStream}
         secondsLeft={callSecondsLeft}
         onEnd={endCall}
+        onExpand={() => setCallExpanded(true)}
       />
     </motion.div>
   );
@@ -1336,7 +1476,7 @@ const SectionCoach = ({
 
       <AnimatePresence>
         {/* Count picker — the first point anything costs, priced before the click. */}
-        {phase === 'picking' && (
+        {phase === 'picking' && !holdSheet && (
           <AriaCard cardKey="picking" key="picking">
             {/* Duet-style (GENIUS, Dec 2026): one white card, the question and its note up
                 top, the count as one row of equal tiles, the model as its own row, and the
@@ -1433,12 +1573,12 @@ const SectionCoach = ({
           </AriaCard>
         )}
 
-        {phase === 'generating' && (
+        {phase === 'generating' && !holdSheet && (
           <AriaThinking variant="draft" label={t('ariaStudio.sectionCoach.generatingBullets')} />
         )}
 
         {/* Results — per-bullet toggles, a free-re-roll offer, and Apply. */}
-        {phase === 'results' && bullets.length > 0 && (
+        {phase === 'results' && bullets.length > 0 && !holdSheet && (
           <AriaCard wide cardKey="results" key="results">
             {/* ONE CARD. The rows used to sit in a bordered list inside the bordered card,
                 so on a phone the eye met two outlines before any words. Now the card is
@@ -1558,6 +1698,86 @@ const SectionCoach = ({
           stays pinned while the messages scroll. Inline fallback covers the one frame
           before the slot attaches (or if StudioChat provided none). */}
       {callComposer ? (dockNode ? createPortal(callComposer, dockNode) : callComposer) : null}
+      {((call && callExpanded) || holdSheet) && (
+        <AriaCallScreen
+          state={callState}
+          stream={callStream}
+          ariaLine={ariaLine}
+          entryLabel={entry?.title || ''}
+          elapsedSec={callElapsed}
+          secondsLeft={callSecondsLeft}
+          talkMode={modePending ? preferredTalkMode : talkMode}
+          modePending={modePending}
+          pressing={pressing}
+          muted={callMuted}
+          holding={holdSheet}
+          onCollapse={() => setCallExpanded(false)}
+          onTalkModeChange={changeTalkMode}
+          onPressTalk={pressTalk}
+          onReleaseTalk={releaseTalk}
+          onToggleMute={toggleCallMute}
+          onEnd={endCall}
+          onCloseHold={closeHold}
+          holdContent={
+            <CallBulletsSheet
+              title={entry?.title || ''}
+              stage={
+                phase === 'results' && bullets.length
+                  ? 'results'
+                  : phase === 'generating'
+                    ? 'generating'
+                    : phase === 'picking'
+                      ? 'picking'
+                      : 'wrapping'
+              }
+              count={count}
+              per={per}
+              rec={REC}
+              onCount={setCount}
+              onWrite={() => generate(false)}
+              bullets={bullets}
+              picks={picks}
+              selected={selected}
+              onToggle={toggle}
+              canListen={!!call && call.isHolding?.()}
+              reading={reading}
+              onListenPicks={() => readAloud('picks')}
+              onReadAll={() => readAloud('all')}
+              onStopReading={stopReading}
+              onSave={apply}
+              applying={applying}
+              onReroll={() => generate(true)}
+              failure={
+                bankFailed ? (
+                  <CallRecoveryCard
+                    reason={bankFailed.reason}
+                    busy={thinking}
+                    onGetCredits={() => onGetMinutes?.()}
+                    onRetry={() => bankCallTranscript(bankFailed.turns, { force: true })}
+                    onContinueChat={() => {
+                      const turns = bankFailed.turns;
+                      closeHold();
+                      continueInChatFrom(turns, bankFailed.reason);
+                    }}
+                  />
+                ) : generateFailed ? (
+                  <CallRecoveryCard
+                    reason={generateFailed}
+                    busy={thinking}
+                    onGetCredits={() => onGetMinutes?.()}
+                    onRetry={() => generate(false)}
+                    onContinueChat={() => {
+                      setGenerateFailed(null);
+                      closeHold();
+                      setPhase('chat');
+                    }}
+                  />
+                ) : null
+              }
+            />
+          }
+        />
+      )}
       {/* ── The two call dialogs ──
           Each is mounted ONLY while open, which starts them clean every time: the tips box
           keeps no tick from a dialog that was cancelled, and the announcement keeps no tab.

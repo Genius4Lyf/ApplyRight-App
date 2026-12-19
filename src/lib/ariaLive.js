@@ -53,7 +53,17 @@ export const END_REASONS = {
   // from here on — what was said still counts — but named separately so the user is told the
   // truth about why their call stopped.
   DROPPED: 'dropped',
+  // The call was on hold (ARIA finished and the bullets sheet is open) and has now been
+  // closed: the user saved, or the hold ran up against the reservation. The transcript was
+  // already handed over when the hold began, so there is nothing more to bank.
+  HOLD_CLOSED: 'hold_closed',
 };
+
+// The server charges a reservation in full if it has not been settled within reservedSec + 60s
+// of the call starting (ariaLive.controller STALE_GRACE_SEC). A held call is closed this long
+// before that, so the settle that reports the real talking time always lands first.
+const SERVER_SETTLE_GRACE_SEC = 60;
+const HOLD_SAFETY_MARGIN_SEC = 20;
 
 // Transport errors there is no coming back from. A call that hits one of these is over,
 // whatever the UI still shows.
@@ -89,11 +99,27 @@ export function createAriaCall({
   onState,
   onEnded,
   onError,
+  // 'hold' | 'hands-free'. Push to talk is asked for once the call connects; onTalkMode
+  // reports the mode actually in force (it falls back to hands-free if the switch is refused).
+  preferTalkMode = 'hands-free',
+  onTalkMode,
+  // ARIA's current line as she says it, for the call screen's caption.
+  onAriaText,
+  // When true, ARIA finishing the interview puts the call ON HOLD instead of ending it: the
+  // mic goes off, the minute meter stops, and the line stays open so she can read the bullets
+  // aloud. onHold({ durationSec }) fires once, with the talking time so far.
+  holdOnFinish = false,
+  onHold,
 }) {
   let session = null;
   let reservationId = null;
   let reservedSec = 0;
   let startedAt = 0;
+  // Talking time, which is what the user pays for. Wall time minus time on hold.
+  let activeMs = 0;
+  let runningSince = 0;
+  let holding = false;
+  let holdTimer = null;
   let closed = false;
   let clock = null;
   let warned = false;
@@ -109,10 +135,33 @@ export function createAriaCall({
   // Tear-down, idempotent. Settles the reservation so the balance is right before the user
   // looks at it. The server settles it anyway — on a timer, and by sweeping a stale one on
   // the next call — so a failed request here costs nothing but a moment's staleness.
+  const activeSec = () =>
+    Math.round((activeMs + (runningSince ? Date.now() - runningSince : 0)) / 1000);
+
+  // ARIA is done and the bullets are being written. Nothing the user says now is part of the
+  // interview, so the mic goes off and the meter stops. The line stays open only so she can
+  // read the bullets aloud when asked.
+  const hold = () => {
+    if (closed || holding) return;
+    holding = true;
+    if (runningSince) activeMs += Date.now() - runningSince;
+    runningSince = 0;
+    try {
+      session?.setHoldMuted?.(true);
+    } catch {
+      /* the meter is already stopped, which is what matters */
+    }
+    const wallSec = startedAt ? (Date.now() - startedAt) / 1000 : 0;
+    const budgetSec = reservedSec + SERVER_SETTLE_GRACE_SEC - HOLD_SAFETY_MARGIN_SEC - wallSec;
+    holdTimer = setTimeout(() => finish(END_REASONS.HOLD_CLOSED), Math.max(0, budgetSec) * 1000);
+    safely(onHold, { durationSec: activeSec() });
+  };
+
   const finish = async (reason = END_REASONS.USER_ENDED) => {
     if (closed) return;
     closed = true;
     if (clock) clearInterval(clock);
+    if (holdTimer) clearTimeout(holdTimer);
     safely(onState, 'ended');
 
     try {
@@ -121,7 +170,7 @@ export function createAriaCall({
       /* already stopped */
     }
 
-    const durationSec = startedAt ? Math.round((Date.now() - startedAt) / 1000) : 0;
+    const durationSec = startedAt ? activeSec() : 0;
 
     // TELL THE UI FIRST, settle in the background.
     //
@@ -164,6 +213,15 @@ export function createAriaCall({
     reservedSec = data.reservedSec || 0;
 
     session = createRealtimeSession({
+      preferTalkMode,
+      onTalkMode: (mode, info) => {
+        try {
+          onTalkMode?.(mode, info);
+        } catch {
+          /* a listener must never take the call down */
+        }
+      },
+      onAriaText: (text) => safely(onAriaText, text),
       clientSecret: data.clientSecret,
       model: data.model,
       onState: (s) => safely(onState, s),
@@ -199,11 +257,13 @@ export function createAriaCall({
       autoGreet: true,
       // She decided the interview is done AND the user agreed — and her goodbye has finished
       // playing. The one ending that means "write the bullets now".
-      onFinish: () => finish(END_REASONS.ARIA_FINISHED),
+      // With holdOnFinish the call goes on hold instead, so the bullets can be read aloud.
+      onFinish: () => (holdOnFinish ? hold() : finish(END_REASONS.ARIA_FINISHED)),
     });
 
     await session.start();
     startedAt = Date.now();
+    runningSince = startedAt;
 
     // THE CLOCK. Two jobs, and the second one was missing entirely.
     //
@@ -217,7 +277,9 @@ export function createAriaCall({
     //    reached 0:00 and the call simply carried on, on our OpenAI bill, past the minutes the
     //    user had paid for. The clamp meant the USER was never overcharged; WE were.
     clock = setInterval(() => {
-      const left = reservedSec - Math.round((Date.now() - startedAt) / 1000);
+      // On hold the meter is stopped, and the hold has its own deadline (see hold()).
+      if (holding) return;
+      const left = reservedSec - activeSec();
       if (!warned && left <= WRAP_UP_WARNING_SEC && reservedSec > WRAP_UP_WARNING_SEC) {
         warned = true;
         try {
@@ -239,10 +301,43 @@ export function createAriaCall({
     start,
     stop: () => finish(END_REASONS.USER_ENDED),
     /** Seconds left in this call, for the countdown chip. */
-    secondsLeft: () =>
-      startedAt
-        ? Math.max(0, reservedSec - Math.round((Date.now() - startedAt) / 1000))
-        : reservedSec,
+    secondsLeft: () => (startedAt ? Math.max(0, reservedSec - activeSec()) : reservedSec),
+    /** Talking time so far, in seconds. Time on hold is not counted. */
+    activeSeconds: () => (startedAt ? activeSec() : 0),
+    isHolding: () => holding,
+    /** Close a held call. The transcript was handed over when the hold began. */
+    endHold: () => finish(END_REASONS.HOLD_CLOSED),
+    /**
+     * On hold only: have ARIA say something, in her own voice, on the open line. Used to read
+     * the bullets aloud. The mic stays off, so this never starts a turn for the user.
+     */
+    speak: (text) => {
+      if (closed || !holding || !text) return false;
+      try {
+        session?.interrupt?.();
+        session?.sendInstruction?.(text, true);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    /** Stop ARIA mid-sentence (the Stop control while she reads). */
+    interrupt: () => {
+      try {
+        session?.interrupt?.();
+      } catch {
+        /* nothing playing */
+      }
+    },
+    pressTalk: () => (!closed && !holding ? !!session?.pressTalk?.() : false),
+    releaseTalk: () => session?.releaseTalk?.(),
+    setTalkMode: (mode) => {
+      if (closed || holding) return;
+      session?.setTalkMode?.(mode);
+    },
+    getTalkMode: () => session?.getTalkMode?.() || 'hands-free',
+    /** Hands-free only: mute or unmute the mic. Returns the new muted state. */
+    toggleMute: () => (closed || holding ? undefined : session?.toggleMute?.()),
     /** The live remote stream, for the orb's audio analyser. */
     getRemoteStream: () => session?.getRemoteStream() || null,
     getLocalStream: () => session?.getLocalStream() || null,

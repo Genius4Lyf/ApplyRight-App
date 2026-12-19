@@ -21,7 +21,9 @@ import { Mic, PhoneOff } from 'lucide-react';
 // would re-render the chat stream underneath it. Same rule VoiceVisualizer follows.
 const BARS = 28;
 
-const AriaLiveOrb = ({ state = 'connecting', stream, secondsLeft, onEnd }) => {
+// `onExpand` (Dec 2026): the call now runs full screen and this strip is its collapsed form,
+// so the label area opens the full call again.
+const AriaLiveOrb = ({ state = 'connecting', stream, secondsLeft, onEnd, onExpand }) => {
   const { t } = useTranslation();
   const canvasRef = useRef(null);
   const rafRef = useRef(0);
@@ -132,7 +134,19 @@ const AriaLiveOrb = ({ state = 'connecting', stream, secondsLeft, onEnd }) => {
           />
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div
+          className={`min-w-0 flex-1 ${onExpand ? 'cursor-pointer' : ''}`}
+          role={onExpand ? 'button' : undefined}
+          tabIndex={onExpand ? 0 : undefined}
+          aria-label={onExpand ? t('ariaStudio.ariaLive.screen.open') : undefined}
+          onClick={onExpand}
+          onKeyDown={(e) => {
+            if (onExpand && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              onExpand();
+            }
+          }}
+        >
           {/* aria-live so a screen-reader user is told the call connected and who has the
               floor — the canvas says nothing to them at all. */}
           <p
@@ -142,7 +156,7 @@ const AriaLiveOrb = ({ state = 'connecting', stream, secondsLeft, onEnd }) => {
             {label}
           </p>
           <p className="mt-0.5 text-[12.5px] text-slate-500 dark:text-slate-400">
-            {t('ariaStudio.ariaLive.justTalk')}
+            {onExpand ? t('ariaStudio.ariaLive.screen.tapToOpen') : t('ariaStudio.ariaLive.justTalk')}
           </p>
         </div>
 
