@@ -16,7 +16,7 @@ import TargetJobAskCard from '../components/ariaStudio/TargetJobAskCard';
 import HuntOfferCard from '../components/ariaStudio/HuntOfferCard';
 import WorkspaceSidebar from '../components/workspace/WorkspaceSidebar';
 import SidebarToggle from '../components/workspace/SidebarToggle';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, UNSAFE_RouteContext } from 'react-router-dom';
 import api from '../services/api';
 import CreditStore from './CreditStore';
 import Profile from './Profile';
@@ -231,6 +231,8 @@ const stubFor = (url = '', method = 'get') => {
     };
   if (/\/cv\/[^/]+$/.test(url)) return SAMPLE;
   if (url.includes('/studio/sessions')) return { sessions: [] };
+  if (/\/applications$/.test(url)) return [];
+  if (url.includes('/auth/me')) return SAMPLE_USER;
   return {};
 };
 const installStub = () => {
@@ -349,14 +351,17 @@ const StudioDemo = () => {
     installStub();
     localStorage.setItem('token', 'demo-token');
     localStorage.setItem('user', JSON.stringify(SAMPLE_USER));
+    // Reset the parent route so <Routes location> may point anywhere.
     return (
-      <Routes location={PAGE_ROUTES[key] || '/credits'}>
-        <Route path="/credits" element={<CreditStore />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/cv-studio" element={<CvStudioIndex />} />
-        <Route path="/resume/:id" element={<ResumeReview />} />
-        <Route path="/billing/return" element={<BillingReturn />} />
-      </Routes>
+      <UNSAFE_RouteContext.Provider value={{ outlet: null, matches: [], isDataRoute: false }}>
+        <Routes location={PAGE_ROUTES[key] || '/credits'}>
+          <Route path="/credits" element={<CreditStore />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/cv-studio" element={<CvStudioIndex />} />
+          <Route path="/resume/:id" element={<ResumeReview />} />
+          <Route path="/billing/return" element={<BillingReturn />} />
+        </Routes>
+      </UNSAFE_RouteContext.Provider>
     );
   }
 
