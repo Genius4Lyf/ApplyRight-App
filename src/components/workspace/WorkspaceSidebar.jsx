@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, FileText, Plus, Trash2 } from 'lucide-react';
+import { X, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BAND_TEXT } from '../../lib/noteStyles';
 import AriaOrbit from '../cv/AriaOrbit';
@@ -110,11 +110,7 @@ const WorkspaceSidebar = ({
         filter appears only when there is something to filter, and never on a surface
         whose list holds only one kind of thing. */}
       {showList && (
-        <div className="shrink-0 flex items-center gap-2 px-3 pb-1.5">
-          <FileText
-            aria-hidden="true"
-            className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500"
-          />
+        <div className="shrink-0 flex items-center gap-2 pl-4 pr-2 pt-3 pb-2">
           {filterOptions?.length && rows.length > 0 ? (
             <RailFilter
               value={filter}
@@ -123,7 +119,7 @@ const WorkspaceSidebar = ({
               ariaLabel={t('workspace.list.filterAria')}
             />
           ) : (
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+            <span className="text-[22px] sm:text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-100">
               {listLabel}
             </span>
           )}
@@ -153,32 +149,25 @@ const WorkspaceSidebar = ({
           )}
 
           {rows.length > 0 && (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800">
+            <ul className="px-2 space-y-0.5">
               {rows.map((row) => {
                 const active = row.id === activeId;
                 return (
                   <li key={row.id} className="group relative">
-                    {/* Active marker — a rule, not a fill. */}
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-0 inset-y-0 w-0.5 bg-slate-900 dark:bg-white"
-                      />
-                    )}
                     <button
                       type="button"
                       onClick={() => onSelect?.(row)}
                       aria-current={active ? 'true' : undefined}
-                      className={`w-full text-left pl-4 py-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100 ${
+                      className={`w-full text-left rounded-xl pl-3 py-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100 ${
                         onDelete ? 'pr-10' : 'pr-4'
-                      } ${active ? 'bg-transparent' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}`}
+                      } ${active ? 'bg-black/[0.07] dark:bg-slate-800' : 'hover:bg-black/[0.04] dark:hover:bg-slate-800/50'}`}
                     >
                       <span className="flex items-baseline gap-2">
                         <span
-                          className={`min-w-0 flex-1 truncate text-[17px] sm:text-[13px] ${
+                          className={`min-w-0 flex-1 truncate text-[16px] sm:text-[13.5px] ${
                             active
-                              ? 'font-semibold text-slate-900 dark:text-slate-50'
-                              : 'font-medium text-slate-700 dark:text-slate-300'
+                              ? 'font-medium text-slate-900 dark:text-slate-50'
+                              : 'text-slate-800 dark:text-slate-200'
                           }`}
                         >
                           {row.heading}
@@ -196,7 +185,7 @@ const WorkspaceSidebar = ({
                         )}
                       </span>
                       {row.meta && (
-                        <span className="mt-0.5 block truncate font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+                        <span className="mt-0.5 block truncate text-[13px] sm:text-[11.5px] text-slate-500 dark:text-slate-400">
                           {row.meta}
                         </span>
                       )}
@@ -223,14 +212,14 @@ const WorkspaceSidebar = ({
                         aria-label={t('ariaStudio.sessionRail.deleteAria', {
                           heading: row.heading,
                         })}
-                        className="absolute right-1 top-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:text-slate-500 dark:hover:text-rose-400"
+                        className="absolute right-1 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:text-slate-500 dark:hover:text-rose-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
 
                     {onDelete && confirmingId === row.id && (
-                      <div className="flex items-center gap-3 border-t border-slate-100 bg-rose-50/50 px-4 py-2 dark:border-slate-800 dark:bg-rose-500/5">
+                      <div className="mt-0.5 flex items-center gap-3 rounded-xl bg-rose-50/60 px-3 py-2 dark:bg-rose-500/5">
                         <span className="min-w-0 flex-1 truncate text-[12px] text-slate-600 dark:text-slate-300">
                           {t('workspace.delete.ask')}
                         </span>
