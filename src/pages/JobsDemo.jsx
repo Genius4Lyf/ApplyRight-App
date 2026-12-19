@@ -1,0 +1,80 @@
+import React from 'react';
+import JobsPanel from '../components/jobFeed/JobsPanel';
+import JobDetail from '../components/jobFeed/JobDetail';
+import StudioBottomNav from '../components/ariaStudio/StudioBottomNav';
+import PostJob from './PostJob';
+import MyJobs from './MyJobs';
+import AccountShell from '../components/workspace/AccountShell';
+import jobFeedService from '../services/jobFeedService';
+
+// Screenshot harness (do not merge): sample data only.
+const day = (n) => new Date(Date.now() - n * 86400000).toISOString();
+const JOBS = [
+  { id: 'a', title: 'Graduate Trainee, Customer Experience', company: 'Coastline Energy', location: 'Port Harcourt', postedAt: day(0), source: 'Company site', url: 'https://example.com/1', active: true, fit: { level: 'strong', met: 7, total: 8 } },
+  { id: 'b', title: 'Admin Officer', company: 'Brightpath Logistics', location: 'Lagos', postedAt: day(2), source: 'Posted on ApplyRight', url: '', applyEmail: 'jobs@brightpath.example', active: true, fit: { level: 'good', met: 6, total: 8 } },
+  { id: 'c', title: 'Customer Service Associate', company: 'Halcyon Bank', location: 'Lagos', postedAt: day(2), source: 'Company site', url: 'https://example.com/3', active: true, fit: { level: 'strong', met: 6, total: 6 } },
+  { id: 'd', title: 'Junior Data Analyst', company: 'Kora Health', location: '', remote: true, postedAt: day(3), source: 'Company site', url: 'https://example.com/4', active: true, fit: { level: 'stretch', met: 2, total: 6 } },
+  { id: 'e', title: 'Sales Executive', company: 'Nwafor Motors', location: 'Port Harcourt', postedAt: day(4), source: 'Company site', url: 'https://example.com/5', active: true, fit: { level: 'good', met: 5, total: 6 } },
+];
+const params = new URLSearchParams(window.location.search);
+const view = params.get('view') || 'feed';
+try {
+  localStorage.setItem('arJobsView', params.get('as') || 'cards');
+  localStorage.removeItem('arJobsSkipped:2026-12-14');
+  if (params.get('hint') === '1') localStorage.removeItem('arJobsSwipeHintSeen');
+  else localStorage.setItem('arJobsSwipeHintSeen', '1');
+} catch {
+  /* demo */
+}
+jobFeedService.getWeek = async () =>
+  view === 'nocv' ? { cv: null, jobs: [] } : { cv: { id: 'd' }, weekOf: '2026-12-14', jobs: JOBS };
+jobFeedService.getSaved = async () => ({ jobs: [JOBS[1]] });
+jobFeedService.save = async () => ({ saved: true });
+jobFeedService.getJob = async (id) => ({
+  job: {
+    ...JOBS.find((j) => j.id === id),
+    employmentType: 'Full time',
+    url: 'https://example.com/2',
+    source: 'Company site',
+    description:
+      'About the role\nBrightpath moves goods for shops across Lagos. You will keep stock records up to date, match supplier invoices to deliveries, and look after the front desk.\n\n• Keep stock records in Excel\n• Match supplier invoices to deliveries\n• Look after the front desk\n\nYou will need a degree in any discipline, some customer service experience, and to be comfortable with Excel.',
+  },
+  cv: { id: 'd' },
+  requirements: [
+    { name: 'Degree in any discipline', met: true },
+    { name: 'Customer service experience', met: true },
+    { name: 'Excel for stock records', met: false },
+    { name: 'Handling supplier invoices', met: false },
+    { name: 'Good written English', met: true },
+    { name: 'Front desk or reception work', met: true },
+    { name: 'NYSC completed', met: true },
+    { name: 'Lives in or near Lagos', met: true },
+  ],
+});
+jobFeedService.myPosts = async () => ({
+  posts: [
+    { id: 'p1', title: 'Admin Officer', company: 'Brightpath Logistics', status: 'approved', live: true, expiresAt: day(-28) },
+    { id: 'p2', title: 'Dispatch Rider', company: 'Brightpath Logistics', status: 'pending', live: false },
+  ],
+});
+
+const JobsDemo = () => {
+  if (view === 'post') return <PostJob />;
+  if (view === 'desk') return <MyJobs />;
+  if (view === 'deskdetail')
+    return (
+      <AccountShell>
+        <JobDetail id="b" onBack={() => {}} />
+      </AccountShell>
+    );
+  return (
+    <div className="flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
+      <div className="min-h-0 flex-1">
+        {view === 'detail' ? <JobDetail id="b" onBack={() => {}} /> : <JobsPanel onBuildCv={() => {}} onOpenMenu={() => {}} />}
+      </div>
+      {view !== 'detail' && <StudioBottomNav tab="jobs" onSelect={() => {}} />}
+    </div>
+  );
+};
+
+export default JobsDemo;
