@@ -5949,9 +5949,6 @@
   },
   "jobFeed": {
     "title": "Jobs for you",
-    "subtitle_one": "{{count}} job this week, matched to your CV",
-    "subtitle_other": "{{count}} jobs this week, matched to your CV",
-    "subtitleNoCv": "Matched to your CV every week",
     "tabsLabel": "Your jobs",
     "tabs": {
       "week": "This week",
@@ -5965,8 +5962,6 @@
     "buildCv": "Build my CV",
     "emptyWeek": "No matches this week yet. New jobs come in as companies post them, so check back in a few days.",
     "emptySaved": "Jobs you save show here.",
-    "hiring": "Hiring?",
-    "postJob": "Post a job for free",
     "remote": "Remote",
     "source": {
       "company": "Company site",
@@ -6012,15 +6007,18 @@
     "swipe": {
       "save": "Save",
       "skip": "Skip",
-      "tapHint": "Swipe right to save, left to skip. Tap to see how you fit.",
-      "left_one": "{{count}} job left this week",
-      "left_other": "{{count}} jobs left this week",
+      "tapHint": "Tap to see how you fit.",
       "doneTitle": "That's this week's jobs.",
       "doneBody": "The ones you saved are in Saved. New matches come in next week.",
       "openSaved": "Open saved jobs",
       "seeList": "See them as a list",
-      "skipAria": "Skip {{title}}",
-      "saveAria": "Save {{title}}"
+      "matched": "Matched to your CV this week",
+      "keysHint": "Press the right arrow to save this job, or the left arrow to skip it.",
+      "hintTitle": "Swipe through your jobs",
+      "hintSkip": "Not for you",
+      "hintSave": "Keep it in Saved",
+      "hintTap": "Tap a card to see how your CV fits the job.",
+      "hintOk": "Got it"
     },
     "view": {
       "label": "Show jobs as",

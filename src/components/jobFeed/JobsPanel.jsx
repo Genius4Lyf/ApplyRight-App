@@ -184,75 +184,76 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
   const jobs = tab === 'saved' ? saved : week?.jobs;
   const loading = !error && (tab === 'saved' ? saved === null : week === null);
   const noCv = tab === 'week' && week && !week.cv;
-  const count = week?.jobs?.length || 0;
 
   return (
     <div className={`h-full min-h-0 overflow-y-auto chat-scroll ${className}`}>
-      {/* In Aria Studio on a phone this page stands in for the chat, so it carries the
-          same round menu button the chat header has. */}
-      {onOpenMenu && (
-        <div className="px-3 pt-3">
-          <SidebarToggle onClick={onOpenMenu} />
-        </div>
-      )}
-      <div
-        className={`mx-auto w-full max-w-2xl px-5 pb-28 sm:px-8 ${onOpenMenu ? 'pt-4' : 'pt-6'}`}
-      >
-        <h1 className="text-[34px] font-bold leading-tight sm:text-[40px]">{t('jobFeed.title')}</h1>
-        <p className="mt-1 text-[16px] text-slate-500 dark:text-slate-400">
-          {noCv ? t('jobFeed.subtitleNoCv') : week ? t('jobFeed.subtitle', { count }) : '\u00a0'}
-        </p>
-
-        <div className="mt-5 flex items-end justify-between border-b border-black/[0.08] dark:border-slate-800">
-          <div role="tablist" aria-label={t('jobFeed.tabsLabel')} className="flex gap-7">
-            {TABS.map((id) => {
-              const active = tab === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setTab(id)}
-                  className={`-mb-px border-b-2 pb-2.5 text-[16px] font-semibold transition-colors focus:outline-none ${
-                    active
-                      ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
-                      : 'border-transparent text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'
-                  }`}
-                >
-                  {t(`jobFeed.tabs.${id}`)}
-                </button>
-              );
-            })}
+      {/* The top bar: the drawer's menu button on the left where this page stands in for
+          the chat (Aria Studio on a phone), and the cards / list switch on the right. */}
+      <div className="flex h-14 items-center justify-between px-3 pt-3">
+        {onOpenMenu ? <SidebarToggle onClick={onOpenMenu} /> : <span />}
+        {tab === 'week' && week && !noCv && (
+          <div
+            role="group"
+            aria-label={t('jobFeed.view.label')}
+            className="flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-white p-0.5 shadow-[0_2px_10px_rgba(15,23,42,0.06)] dark:border-slate-700/80 dark:bg-slate-900"
+          >
+            {[
+              ['cards', GalleryHorizontalEnd],
+              ['list', LayoutList],
+              // eslint-disable-next-line no-unused-vars
+            ].map(([id, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={view === id}
+                aria-label={t(`jobFeed.view.${id}`)}
+                onClick={() => setView(id)}
+                className={`flex h-9 w-10 items-center justify-center rounded-full transition-colors ${
+                  view === id
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
           </div>
-          {tab === 'week' && !noCv && (
-            <div
-              role="group"
-              aria-label={t('jobFeed.view.label')}
-              className="mb-1.5 flex items-center gap-0.5 rounded-full border border-slate-200 p-0.5 dark:border-slate-700"
-            >
-              {[
-                ['cards', GalleryHorizontalEnd],
-                ['list', LayoutList],
-                // eslint-disable-next-line no-unused-vars
-              ].map(([id, Icon]) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={view === id}
-                  aria-label={t(`jobFeed.view.${id}`)}
-                  onClick={() => setView(id)}
-                  className={`flex h-8 w-9 items-center justify-center rounded-full transition-colors ${
-                    view === id
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                      : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                </button>
-              ))}
-            </div>
-          )}
+        )}
+      </div>
+      <div
+        className={`mx-auto w-full max-w-2xl px-5 pt-1 sm:px-8 ${
+          tab === 'week' && view === 'cards' ? 'pb-6' : 'pb-28'
+        }`}
+      >
+        {/* Centred, with the two tabs under it (GENIUS, 2026-12-19). */}
+        <h1 className="text-center text-[34px] font-bold leading-tight sm:text-[40px]">
+          {t('jobFeed.title')}
+        </h1>
+
+        <div
+          role="tablist"
+          aria-label={t('jobFeed.tabsLabel')}
+          className="mt-4 flex justify-center gap-8 border-b border-black/[0.08] dark:border-slate-800"
+        >
+          {TABS.map((id) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(id)}
+                className={`-mb-px border-b-2 pb-2.5 text-[16px] font-semibold transition-colors focus:outline-none ${
+                  active
+                    ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
+                    : 'border-transparent text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'
+                }`}
+              >
+                {t(`jobFeed.tabs.${id}`)}
+              </button>
+            );
+          })}
         </div>
 
         {loading && (
@@ -312,6 +313,7 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
               skipped={skipped}
               onDecide={onDecide}
               onOpen={setOpenId}
+              matchedLine={t('jobFeed.swipe.matched')}
               onShowList={() => setView('list')}
               onShowSaved={() => setTab('saved')}
             />
@@ -329,17 +331,6 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
               ))}
             </ul>
           )}
-
-        <p className="mt-10 text-[14px] text-slate-500 dark:text-slate-400">
-          {t('jobFeed.hiring')}{' '}
-          <button
-            type="button"
-            onClick={() => navigate('/post-a-job')}
-            className="font-semibold text-[#1c2a5e] underline-offset-4 hover:underline dark:text-slate-100"
-          >
-            {t('jobFeed.postJob')}
-          </button>
-        </p>
       </div>
     </div>
   );
