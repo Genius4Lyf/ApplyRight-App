@@ -5985,6 +5985,24 @@
       "readMore": "Lire la suite",
       "readLess": "Afficher moins",
       "error": "Cette offre ne s’est pas chargée."
+    },
+    "swipe": {
+      "save": "Enregistrer",
+      "skip": "Passer",
+      "tapHint": "Glissez à droite pour enregistrer, à gauche pour passer. Touchez pour voir votre profil.",
+      "left_one": "{{count}} offre restante cette semaine",
+      "left_other": "{{count}} offres restantes cette semaine",
+      "doneTitle": "Voilà les offres de la semaine.",
+      "doneBody": "Celles que vous avez enregistrées sont dans Enregistrées. De nouvelles arrivent la semaine prochaine.",
+      "openSaved": "Ouvrir les offres enregistrées",
+      "seeList": "Les voir en liste",
+      "skipAria": "Passer {{title}}",
+      "saveAria": "Enregistrer {{title}}"
+    },
+    "view": {
+      "label": "Afficher les offres en",
+      "cards": "Cartes",
+      "list": "Liste"
     }
   },
   "postJob": {

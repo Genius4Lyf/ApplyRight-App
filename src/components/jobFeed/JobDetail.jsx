@@ -83,26 +83,28 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
 
   return (
     <div className="h-full min-h-0 overflow-y-auto chat-scroll">
-      <div className="sticky top-0 z-10 flex items-center justify-between bg-white/95 px-3 pb-1 pt-3 dark:bg-slate-900/95">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={t('jobFeed.detail.back')}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-slate-800 hover:bg-black/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.06]"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </button>
-        {job && (
+      <div className="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-between px-3 pb-1 pt-3 sm:px-6">
           <button
             type="button"
-            onClick={toggleSave}
-            aria-pressed={!!job.saved}
-            aria-label={job.saved ? t('jobFeed.detail.unsave') : t('jobFeed.detail.save')}
+            onClick={onBack}
+            aria-label={t('jobFeed.detail.back')}
             className="flex h-10 w-10 items-center justify-center rounded-full text-slate-800 hover:bg-black/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.06]"
           >
-            <Bookmark className="h-5 w-5" fill={job.saved ? 'currentColor' : 'none'} />
+            <ChevronLeft className="h-6 w-6" />
           </button>
-        )}
+          {job && (
+            <button
+              type="button"
+              onClick={toggleSave}
+              aria-pressed={!!job.saved}
+              aria-label={job.saved ? t('jobFeed.detail.unsave') : t('jobFeed.detail.save')}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-slate-800 hover:bg-black/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.06]"
+            >
+              <Bookmark className="h-5 w-5" fill={job.saved ? 'currentColor' : 'none'} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="mx-auto w-full max-w-2xl px-5 pb-28 pt-3 sm:px-8">

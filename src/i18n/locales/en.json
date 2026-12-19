@@ -5989,6 +5989,24 @@
       "readMore": "Read more",
       "readLess": "Show less",
       "error": "This job didn't load."
+    },
+    "swipe": {
+      "save": "Save",
+      "skip": "Skip",
+      "tapHint": "Swipe right to save, left to skip. Tap to see how you fit.",
+      "left_one": "{{count}} job left this week",
+      "left_other": "{{count}} jobs left this week",
+      "doneTitle": "That's this week's jobs.",
+      "doneBody": "The ones you saved are in Saved. New matches come in next week.",
+      "openSaved": "Open saved jobs",
+      "seeList": "See them as a list",
+      "skipAria": "Skip {{title}}",
+      "saveAria": "Save {{title}}"
+    },
+    "view": {
+      "label": "Show jobs as",
+      "cards": "Cards",
+      "list": "List"
     }
   },
   "postJob": {
