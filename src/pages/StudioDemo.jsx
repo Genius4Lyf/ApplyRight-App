@@ -256,7 +256,7 @@ const PickCard = ({ picked, setPicked, t }) => (
 const ChatView = ({ t, picked, setPicked }) => {
   const [draft, setDraft] = useState('I also trained two new interns');
   return (
-    <div className="relative flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
+    <div className="ar-page relative flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <button
           type="button"
@@ -394,7 +394,7 @@ const PickerMock = ({ t }) => {
         : 'text-slate-500 dark:text-slate-400'
     }`;
   return (
-    <div className="min-h-[100dvh] bg-white px-3 pt-16 dark:bg-slate-900">
+    <div className="ar-page min-h-[100dvh] bg-white px-3 pt-16 dark:bg-slate-900">
       <div className="mx-auto w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-4 shadow-[0_18px_50px_-12px_rgba(15,23,42,0.35)] dark:border-slate-700 dark:bg-slate-900">
         <p className="text-[17px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
           {t('ariaStudio.themePicker.title')}
@@ -412,8 +412,8 @@ const PickerMock = ({ t }) => {
         </div>
         <p className="mt-2 text-[12.5px] text-slate-500 dark:text-slate-400">
           {adaptive
-            ? 'The whole app takes your theme colour.'
-            : 'White pages (near-black in dark mode).'}
+            ? 'A warm page with a soft wash of your theme colour. Light mode only.'
+            : 'Plain white pages.'}
         </p>
         <div className="mt-4 flex justify-end">
           <button type="button" className="btn-primary rounded-full px-5 py-2 text-sm">
