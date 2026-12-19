@@ -315,10 +315,10 @@ html.pal-applyright:not(.dark) .studio-top-fade {
   border-bottom-right-radius: 50% 26px;
   background-color: #0d1728 !important;
   background-image:
-    radial-gradient(circle at 7% 108%, #f08a6c 0 24px, transparent 25px),
-    radial-gradient(circle at 62% 86%, #ffde3c 0 4px, transparent 5px),
-    radial-gradient(circle at 91% 84%, transparent 0 7px, #2f9c8f 8px 11px, transparent 12px),
-    radial-gradient(circle at 36% 90%, #e9a23b 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 26% 104%, #f08a6c 0 17px, transparent 18px),
+    radial-gradient(circle at 57% 80%, #ffde3c 0 4px, transparent 5px),
+    radial-gradient(circle at 73% 82%, transparent 0 5px, #2f9c8f 6px 8.5px, transparent 9.5px),
+    radial-gradient(circle at 42% 88%, #e9a23b 0 2.5px, transparent 3.5px),
     radial-gradient(1px 1px at 12% 30%, rgba(255, 255, 255, 0.8), transparent 60%),
     radial-gradient(1px 1px at 46% 76%, rgba(255, 255, 255, 0.6), transparent 60%),
     radial-gradient(1.5px 1.5px at 63% 22%, rgba(252, 211, 138, 0.8), transparent 60%),
