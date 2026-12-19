@@ -1,3 +1,4 @@
+import CallDemo from './pages/CallDemo';
 import {
   createBrowserRouter,
   RouterProvider,
@@ -365,6 +366,10 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       // ... existing routes ...
+      {
+        path: '/__call-demo',
+        element: <CallDemo />,
+      },
       {
         path: '/how-it-works',
         element: <ApplicationReview />,
