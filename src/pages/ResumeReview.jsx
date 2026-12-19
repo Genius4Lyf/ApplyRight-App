@@ -121,6 +121,7 @@ import {
   ZoomOut,
   Maximize2,
   Palette,
+  MessageCircle,
   Expand,
   Shrink,
   SlidersHorizontal,
@@ -199,10 +200,13 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
   // Every CV you own, not just the ones the wizard built — this is where a finished CV
   // lives, whoever wrote it, so the list here has to match. Drawn over the page: the
   // studio spends its whole width on the document and its design controls.
-  const { openSidebar, closeSidebar, sidebar } = useWorkspaceSidebar({
+  const { openSidebar, closeSidebar, sidebar, pagePush } = useWorkspaceSidebar({
     scope: 'cvStudio',
     activeId: id,
+    chatStyle: true,
   });
+  // Embedded in Aria Studio's Studio tab there is no drawer here, so nothing to push.
+  const push = embedded ? null : pagePush;
   const toggleImmersive = () => setImmersive((v) => !v);
 
   // Accuracy advisory — reminds users that AI-generated content can include
@@ -1333,10 +1337,13 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
 
   return (
     <div
+      ref={push?.pageProps.ref}
+      style={push?.pageProps.style}
       className={`${
         embedded ? 'h-full overflow-y-auto' : 'min-h-screen lg:h-screen lg:overflow-hidden'
-      } bg-[#f9f9f9] dark:bg-slate-900 flex flex-col relative`}
+      } bg-[#f9f9f9] dark:bg-slate-900 flex flex-col relative ${push?.pageProps.className || ''}`}
     >
+      {push?.backdrop}
       <DownloadPaywallModal
         open={showDownloadPaywall}
         onClose={() => setShowDownloadPaywall(false)}
@@ -1715,6 +1722,18 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
                 way the sidebar toggle begins it, leaving the page indicator alone in the
                 middle. Only when the panel is NOT already an inline column: at ≥1024px
                 it is permanently on screen and a button to open it opens nothing. */}
+            {/* The way back to the chat: the drawer no longer carries page links. */}
+            {!embedded && (
+              <button
+                type="button"
+                onClick={() => navigate('/aria-studio')}
+                aria-label={t('workspace.backToChat')}
+                title={t('workspace.backToChat')}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+              >
+                <MessageCircle className="w-[18px] h-[18px]" />
+              </button>
+            )}
             {!railInline && (
               <button
                 type="button"

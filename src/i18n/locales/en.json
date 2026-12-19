@@ -4357,7 +4357,8 @@
     "interview": {
       "label": "Check my CV against a job",
       "short": "Check a job"
-    }
+    },
+    "backToChat": "Back to chat"
   },
   "ariaStudio": {
     "studioFlow": {

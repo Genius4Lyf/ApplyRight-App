@@ -46,6 +46,10 @@ const WorkspaceSidebar = ({
   onClose,
   onBuildWithAria,
   inline = false,
+  // False in the chat-style drawer: no page links in it (the page header has the way back
+  // to the chat) and no close button, as in Aria Studio's drawer, where tapping the page
+  // beside it closes it.
+  chatStyle = false,
   // Passed straight through to the account block so it names the right minute balance.
   surface = 'prep',
 }) => {
@@ -70,7 +74,7 @@ const WorkspaceSidebar = ({
         <span className="min-w-0 flex-1 truncate text-[18px] sm:text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
           {title}
         </span>
-        {!inline && onClose && (
+        {!inline && !chatStyle && onClose && (
           <button
             type="button"
             onClick={onClose}
@@ -99,7 +103,7 @@ const WorkspaceSidebar = ({
         </button>
       </div>
 
-      <StudioSidebarNav surface={surface} />
+      <StudioSidebarNav surface={surface} showStudioLink={inline || !chatStyle} />
 
       {/* An account surface has no list — see the 'account' scope in useWorkspaceSidebar.
         The spacer is what keeps the profile block pinned to the bottom in its absence,

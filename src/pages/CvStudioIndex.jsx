@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceSidebar } from '../hooks/useWorkspaceSidebar';
 import WorkspaceShell from '../components/workspace/WorkspaceShell';
 import SidebarToggle from '../components/workspace/SidebarToggle';
+import ChatButton from '../components/workspace/ChatButton';
 
 // The CV Studio with no CV open — the address the studio needs in order to be LINKABLE,
 // and the counterpart of /cv-builder.
@@ -17,9 +18,10 @@ import SidebarToggle from '../components/workspace/SidebarToggle';
 // lives in the one place that has them.
 const CvStudioIndex = () => {
   const { t } = useTranslation();
-  const { openSidebar, sidebar, inlineSidebar, railInline } = useWorkspaceSidebar({
+  const { openSidebar, sidebar, inlineSidebar, railInline, pagePush } = useWorkspaceSidebar({
     scope: 'cvStudio',
     persistent: true,
+    chatStyle: true,
   });
 
   useEffect(() => {
@@ -36,11 +38,17 @@ const CvStudioIndex = () => {
       <span className="text-[17px] sm:text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
         {t('workspace.cvStudio.title')}
       </span>
+      {!railInline && <ChatButton className="ml-auto" />}
     </div>
   );
 
   return (
-    <WorkspaceShell sidebar={sidebar} inlineSidebar={inlineSidebar} header={header}>
+    <WorkspaceShell
+      sidebar={sidebar}
+      inlineSidebar={inlineSidebar}
+      header={header}
+      pagePush={pagePush}
+    >
       {/* JUST THE SENTENCE. This used to repeat the New CV menu, which sits three inches
           away at the top of the sidebar — the same two buttons twice on one screen, and
           the copy underneath pointing at the sidebar while the controls sat here. The
