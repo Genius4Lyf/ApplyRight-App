@@ -10,7 +10,7 @@ export const TIER_ORDER = ['light', 'advanced', 'flagship'];
 
 export const AI_MODELS = {
   models: [], // [{ id, tier: 'light'|'advanced'|'flagship', provider }] — EXPOSED only
-  defaultModel: 'gpt-4o-mini',
+  defaultModel: 'gpt-6-luna',
   // action → credit cost, per metered tier. Light costs live in CREDIT_COSTS.
   flagshipCreditCosts: {},
   advancedCreditCosts: {},
@@ -92,13 +92,13 @@ export const tierLabelKey = (tier) => TIER_LABEL_KEYS[tier] || TIER_LABEL_KEYS.l
 // Human labels + a single-glyph provider mark for the picker (no external icon deps).
 export const MODEL_LABELS = {
   'deepseek-v4-flash': 'DeepSeek V4 Flash',
-  'gpt-4o-mini': 'GPT-4o mini',
+  'gpt-6-luna': 'GPT-6 Luna',
   'gpt-5-mini': 'GPT-5 mini',
   'kimi-k2.5': 'Kimi K2.5',
   'gpt-5': 'GPT-5.6',
   'gemini-3.5-flash': 'Gemini 3.5 Flash',
   'claude-sonnet-5': 'Claude Sonnet 5',
-  'gpt-4o': 'GPT-4o',
+  'gpt-6.1-terra': 'GPT-6.1 Terra',
 };
 export const PROVIDER_GLYPH = {
   openai: '◇',

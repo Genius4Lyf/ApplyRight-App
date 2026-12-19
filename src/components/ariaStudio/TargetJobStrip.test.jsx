@@ -40,7 +40,7 @@ beforeEach(() => {
 
 describe('TargetJobStrip', () => {
   it('keeps the target job distinct and opens a prefilled editor', () => {
-    render(<TargetJobStrip model="gpt-4o-mini" />);
+    render(<TargetJobStrip model="gpt-6-luna" />);
 
     expect(screen.getByText('Wireline Field Operator')).toBeTruthy();
     expect(screen.getByText('JD added')).toBeTruthy();
@@ -76,7 +76,7 @@ describe('TargetJobStrip', () => {
 
   it('becomes an Add JD action when the draft has no job description', () => {
     mockCvData = { _id: 'draft-1', targetJob: { title: 'Field Operator', description: '' } };
-    render(<TargetJobStrip model="gpt-4o-mini" />);
+    render(<TargetJobStrip model="gpt-6-luna" />);
 
     expect(screen.getByText('No job description')).toBeTruthy();
     expect(screen.getByRole('button', { name: /add jd/i })).toBeTruthy();
@@ -85,7 +85,7 @@ describe('TargetJobStrip', () => {
   it('stays hidden until the target-job card has been completed', () => {
     mockCvData = { _id: 'draft-1', targetJob: {} };
     mockStudioPhase = 'build:job';
-    const { container } = render(<TargetJobStrip model="gpt-4o-mini" />);
+    const { container } = render(<TargetJobStrip model="gpt-6-luna" />);
 
     expect(container.firstChild).toBeNull();
   });
@@ -94,7 +94,7 @@ describe('TargetJobStrip', () => {
     'hides during the active %s workflow',
     (phase) => {
       mockStudioPhase = phase;
-      const { container } = render(<TargetJobStrip model="gpt-4o-mini" />);
+      const { container } = render(<TargetJobStrip model="gpt-6-luna" />);
 
       expect(container.firstChild).toBeNull();
     }
@@ -103,7 +103,7 @@ describe('TargetJobStrip', () => {
 
 describe('TargetJobStrip as the header pill', () => {
   it('opens the job description in a full-screen viewer when there is one', () => {
-    render(<TargetJobStrip variant="pill" model="gpt-4o-mini" />);
+    render(<TargetJobStrip variant="pill" model="gpt-6-luna" />);
     fireEvent.click(screen.getByRole('button', { name: /read the job description/i }));
     const room = document.querySelector('[data-focus-room]');
     expect(room).not.toBeNull();
@@ -113,7 +113,7 @@ describe('TargetJobStrip as the header pill', () => {
   });
 
   it('shrinks to an icon while a role is being built, and still opens the viewer', () => {
-    render(<TargetJobStrip variant="pill" compact model="gpt-4o-mini" />);
+    render(<TargetJobStrip variant="pill" compact model="gpt-6-luna" />);
     expect(screen.queryByText('Wireline Field Operator')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Open the job description' }));
     expect(document.querySelector('[data-focus-room]')).not.toBeNull();
@@ -121,7 +121,7 @@ describe('TargetJobStrip as the header pill', () => {
 
   it('opens the editor instead when no job description has been added', () => {
     mockCvData = { _id: 'draft-1', targetJob: { title: 'Wireline Field Operator' } };
-    render(<TargetJobStrip variant="pill" model="gpt-4o-mini" />);
+    render(<TargetJobStrip variant="pill" model="gpt-6-luna" />);
     fireEvent.click(screen.getByRole('button', { name: /wireline field operator/i }));
     expect(document.querySelector('[data-focus-room]')).toBeNull();
     expect(screen.getByLabelText('Target role')).toBeTruthy();

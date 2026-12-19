@@ -137,7 +137,7 @@ describe('the generation controls', () => {
   it('offers 10/15/20 and stops there', () => {
     // 25 is deliberately absent: past twenty a skills section reads as keyword stuffing
     // and every weak entry dilutes the strong ones beside it.
-    render(<SkillsGenerationOptions count={SKILL_COUNT_DEFAULT} modelId="gpt-4o-mini" />);
+    render(<SkillsGenerationOptions count={SKILL_COUNT_DEFAULT} modelId="gpt-6-luna" />);
 
     expect(SKILL_COUNTS).toEqual([10, 15, 20]);
     SKILL_COUNTS.forEach((n) => expect(screen.getByText(String(n))).toBeTruthy());
@@ -145,7 +145,7 @@ describe('the generation controls', () => {
   });
 
   it('marks 15 as the best fit and shows the current pick as pressed', () => {
-    render(<SkillsGenerationOptions count={20} modelId="gpt-4o-mini" />);
+    render(<SkillsGenerationOptions count={20} modelId="gpt-6-luna" />);
 
     expect(
       screen.getByText(t('cvBuilder.askAria.bestFit')).closest('button').textContent
@@ -156,7 +156,7 @@ describe('the generation controls', () => {
 
   it('reports the pick', () => {
     const onCount = vi.fn();
-    render(<SkillsGenerationOptions count={15} onCount={onCount} modelId="gpt-4o-mini" />);
+    render(<SkillsGenerationOptions count={15} onCount={onCount} modelId="gpt-6-luna" />);
 
     fireEvent.click(screen.getByText('20').closest('button'));
     expect(onCount).toHaveBeenCalledWith(20);
@@ -164,7 +164,7 @@ describe('the generation controls', () => {
 
   it('says plainly that the number is a ceiling', () => {
     // Otherwise a user who asks for 20 and gets 11 counts them and concludes it is broken.
-    render(<SkillsGenerationOptions count={15} modelId="gpt-4o-mini" />);
+    render(<SkillsGenerationOptions count={15} modelId="gpt-6-luna" />);
 
     expect(screen.getByText(t('cvBuilder.skillsOptions.ceilingNote'))).toBeTruthy();
   });
