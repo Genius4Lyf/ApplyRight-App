@@ -254,6 +254,7 @@ describe('locale files', () => {
       'ariaStudio.ariaLive.settings.voice.marin', // a voice's name, not a word
       'ariaStudio.ariaLive.settings.voice.cedar', // a voice's name, not a word
       // Colour theme names: names, not words (Classique and Atlantique are translated).
+      'nav.account.palette.applyright',
       'nav.account.palette.starfield',
       'nav.account.palette.ember',
       'nav.account.palette.hibiscus',

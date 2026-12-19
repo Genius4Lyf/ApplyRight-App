@@ -589,7 +589,7 @@ const StudioLivePreview = ({ onClose, isSheet = false }) => {
       // grey is just a band around a card that has nothing to be distinguished from — and
       // on a phone it cost 16px of gutter plus the card's own border on each side.
       className={`h-full min-h-0 flex flex-col overflow-hidden ${
-        isSheet ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-950'
+        isSheet ? 'ar-page bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-950'
       } ${
         // Edge to edge in the sheet: card chrome at the screen edge reads as a rendering
         // fault, and the rounded corners would show the scrim through four notches.

@@ -185,7 +185,7 @@
           try {
             pal = localStorage.getItem('applyright-palette');
           } catch (e) {}
-          var known = ['starfield', 'classic', 'ember', 'violet', 'hibiscus', 'harmattan', 'atlantic'];
+          var known = ['applyright', 'starfield', 'classic', 'ember', 'violet', 'hibiscus', 'harmattan', 'atlantic'];
           if (known.indexOf(pal) === -1) pal = 'starfield';
           document.documentElement.classList.add('pal-' + pal);
           if (pal !== 'classic') document.documentElement.classList.add('pal-brand');

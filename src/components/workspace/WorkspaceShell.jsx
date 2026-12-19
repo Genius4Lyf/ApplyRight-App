@@ -45,7 +45,7 @@ const WorkspaceShell = ({
     <div className="flex-1 min-h-0 w-full flex min-w-0">
       {inlineSidebar}
 
-      <div className="min-w-0 min-h-0 flex-1 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
+      <div className="ar-page min-w-0 min-h-0 flex-1 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
         {header}
         {/* THE scroll container. `overflow-y-auto` rather than `chat-scroll`, because this
             holds a long document and a document that scrolls should say so with a

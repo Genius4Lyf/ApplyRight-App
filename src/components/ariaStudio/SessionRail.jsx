@@ -142,7 +142,7 @@ const SessionRail = ({
   };
 
   return (
-    <div className="h-full min-h-0 flex flex-col">
+    <div className="ar-page h-full min-h-0 flex flex-col">
       {/* ARIA mark + wordmark — the rail's only branding. Plain sans, sentence weight:
         the calm a sidebar gets from type that doesn't shout. */}
       <div className="shrink-0 flex items-center gap-2.5 px-4 pt-4 pb-2">
