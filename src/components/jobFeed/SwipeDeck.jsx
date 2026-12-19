@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   // eslint-disable-next-line no-unused-vars
   motion,
@@ -41,6 +41,27 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   const skipHint = useTransform(x, [-SWIPE_AT, -20], [1, 0]);
   const place = placeOf(job, t);
   const when = postedWhen(job.postedAt, t);
+  // How many requirement rows fit in the room the card has; the rest are left out whole
+  // rather than cut in half on a short screen.
+  const checksRef = useRef(null);
+  const [rowsShown, setRowsShown] = useState(99);
+  useLayoutEffect(() => {
+    const box = checksRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => {
+      const room = box.clientHeight;
+      let n = 0;
+      for (const row of box.children) {
+        if (row.offsetTop + row.offsetHeight > room + 1) break;
+        n += 1;
+      }
+      setRowsShown(n);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    measure();
+    return () => ro.disconnect();
+  }, [top]);
   const fitLine =
     job.fit && job.fit.total
       ? t('jobFeed.detail.fitLine', { met: job.fit.met, total: job.fit.total })
@@ -102,7 +123,7 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
             <span className="block shrink-0 text-[13px] font-medium text-slate-400 dark:text-slate-500">
               {matchedLine}
             </span>
-            <span className="mt-6 block shrink-0 text-[15px] text-slate-600 dark:text-slate-300">
+            <span className="mt-4 block shrink-0 text-[15px] text-slate-600 dark:text-slate-300">
               {job.company}
             </span>
             <span className="mt-1 line-clamp-3 shrink-0 font-heading text-[28px] font-bold leading-tight text-slate-900 dark:text-white">
@@ -112,11 +133,16 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
               {[place, when].filter(Boolean).join(' · ')}
             </span>
             {/* The first few requirements, so the card is worth reading before it is opened. */}
-            {/* As many as fit. Rows that do not fit wrap into a second column out of sight,
-            so a short screen loses whole rows rather than cutting one in half. */}
-            <span className="mt-5 flex min-h-0 flex-1 flex-col flex-wrap content-start gap-y-2.5 overflow-hidden">
-              {(job.fit?.checks || []).map((q) => (
-                <span key={q.name} className="flex w-full items-start gap-3 text-[15.5px]">
+            {/* As many as fit: a row that would be cut is hidden whole (see rowsShown). */}
+            <span
+              ref={checksRef}
+              className="relative mt-4 block min-h-0 flex-1 space-y-2.5 overflow-hidden"
+            >
+              {(job.fit?.checks || []).map((q, i) => (
+                <span
+                  key={q.name}
+                  className={`flex items-start gap-3 text-[15.5px] ${i >= rowsShown ? 'invisible' : ''}`}
+                >
                   <span className="mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center">
                     {q.met ? (
                       <Check className="h-[18px] w-[18px] text-slate-900 dark:text-white" />
