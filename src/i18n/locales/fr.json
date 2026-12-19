@@ -6011,10 +6011,9 @@
       "matched": "Choisie pour votre CV cette semaine",
       "keysHint": "Appuyez sur la flèche droite pour enregistrer cette offre, ou gauche pour la passer.",
       "hintTitle": "Parcourez vos offres",
-      "hintSkip": "Pas pour vous",
-      "hintSave": "Gardez-la dans Enregistrées",
       "hintTap": "Touchez une carte pour voir votre profil pour l’offre.",
-      "hintOk": "Compris"
+      "hintOk": "Compris",
+      "hintShort": "Glissez à droite pour enregistrer une offre, à gauche pour la passer."
     },
     "view": {
       "label": "Afficher les offres en",

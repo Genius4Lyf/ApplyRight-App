@@ -6015,10 +6015,9 @@
       "matched": "Matched to your CV this week",
       "keysHint": "Press the right arrow to save this job, or the left arrow to skip it.",
       "hintTitle": "Swipe through your jobs",
-      "hintSkip": "Not for you",
-      "hintSave": "Keep it in Saved",
       "hintTap": "Tap a card to see how your CV fits the job.",
-      "hintOk": "Got it"
+      "hintOk": "Got it",
+      "hintShort": "Swipe right to save a job, left to skip it."
     },
     "view": {
       "label": "Show jobs as",

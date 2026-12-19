@@ -126,9 +126,9 @@ describe('the jobs as cards', () => {
   it('shows how to swipe the first time, once', async () => {
     localStorage.removeItem('arJobsSwipeHintSeen');
     renderPanel();
-    expect(await screen.findByRole('dialog', { name: t('jobFeed.swipe.hintTitle') })).toBeTruthy();
+    expect(await screen.findByRole('note', { name: t('jobFeed.swipe.hintTitle') })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t('jobFeed.swipe.hintOk') }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('note')).toBeNull();
     expect(localStorage.getItem('arJobsSwipeHintSeen')).toBe('1');
   });
 
@@ -163,6 +163,12 @@ describe('the jobs as cards', () => {
     fireEvent.keyDown(await topCard('Admin Officer'), { key: 'ArrowRight' });
     await waitFor(() => expect(svc.save).toHaveBeenCalledWith('j1'));
     expect(await topCard('Sales Executive')).toBeTruthy();
+  });
+
+  it('shows no words on the card behind the top one', async () => {
+    renderPanel();
+    await topCard('Admin Officer');
+    expect(screen.queryByText('Sales Executive')).toBeNull();
   });
 
   it('skips on the left without saving, and remembers it for the week', async () => {
