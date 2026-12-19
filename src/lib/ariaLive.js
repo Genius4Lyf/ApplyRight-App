@@ -38,6 +38,11 @@ import { createPipelineSession } from './ariaPipeline';
 // this and keep the textarea reachable rather than rendering a button that fails when pressed.
 export const isAriaLiveSupported = () => isRealtimeSupported();
 
+// What a call costs once any bought minutes are used up (voice plan stage 4, owner's
+// decision 2026-12-19). Billed per 30 seconds; time on hold is free. The server's
+// config/catalog.js ARIA_CALL_CREDITS_PER_MINUTE is what is actually charged.
+export const CALL_CREDITS_PER_MINUTE = 8;
+
 // Whether the whole-CV call (voice mode, stage 3) is on: it needs the three-part engine,
 // which admin switches on. Asked once per page load; a failure reads as off.
 let buildCallCheck = null;

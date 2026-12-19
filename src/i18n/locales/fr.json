@@ -5411,8 +5411,8 @@
       "end": "Terminer l'appel",
       "couldntStart": "Impossible de démarrer l'appel. Vous pouvez continuer à écrire.",
       "couldntFinish": "Je n'ai pas pu transformer cet appel en puces — tout ce que vous avez dit est toujours dans la conversation, nous pouvons continuer à partir de là.",
-      "outOfMinutes": "Parler à Aria utilise des minutes d'appel Aria, et vous n'en avez pas pour le moment. Obtenez-en pour démarrer un appel — ou continuez à écrire, et Aria construira ceci avec vous ici.",
-      "getMinutes": "Obtenir plus de minutes",
+      "outOfMinutes": "Un appel avec Aria coûte 8 crédits par minute, ou utilise les minutes d'appel que vous avez achetées, et vous n'en avez pas assez pour le moment. Rechargez pour lancer un appel, ou continuez à écrire et Aria construira cela avec vous ici.",
+      "getMinutes": "Obtenir des crédits",
       "keepTyping": "Continuer à écrire",
       "intro": {
         "eyebrow": "Nouveau",
@@ -5430,7 +5430,7 @@
           "title": "La formulation, ce n'est pas votre travail",
           "body": "Oubliez le langage CV et ce qui doit aller où. Parlez du poste à Aria comme à un ami ; en faire un CV, c'est sa moitié du travail."
         },
-        "getMinutes": "Obtenir des minutes d'appel",
+        "getMinutes": "Obtenir des crédits",
         "keepTyping": "Continuer à écrire"
       },
       "tips": {
@@ -5595,7 +5595,8 @@
         "cta": "En parler avec ARIA",
         "label": "Votre CV",
         "dropped": "L'appel a été coupé. Tout ce qui a été enregistré est sur votre CV.",
-        "noMinutes": "Vous n'avez plus de minutes d'appel. Rechargez pour construire votre CV en appel."
+        "noMinutes": "Vous n'avez pas assez de crédits pour un appel. Rechargez pour construire votre CV en appel.",
+        "price": "{{n}} crédits par minute. L'attente est gratuite."
       }
     },
     "sectionCoach": {

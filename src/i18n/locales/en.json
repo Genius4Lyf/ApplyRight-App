@@ -5415,8 +5415,8 @@
       "end": "End call",
       "couldntStart": "Couldn't start the call. You can keep typing.",
       "couldntFinish": "I couldn't turn that call into bullet points — everything you said is still in the chat, so we can carry on from there.",
-      "outOfMinutes": "Talking to Aria uses Aria call minutes, and you have none right now. Get some to start a call — or carry on typing, and Aria will build this with you here.",
-      "getMinutes": "Get more minutes",
+      "outOfMinutes": "A call with Aria uses 8 credits a minute, or call minutes you've bought, and you don't have enough right now. Top up to start a call, or keep typing and Aria will build this with you here.",
+      "getMinutes": "Get credits",
       "keepTyping": "Keep typing",
       "intro": {
         "eyebrow": "New",
@@ -5434,7 +5434,7 @@
           "title": "You don't do the wording",
           "body": "Forget CV language and what should go where. Tell Aria about the job like you'd tell a friend; turning it into a CV is her half."
         },
-        "getMinutes": "Get call minutes",
+        "getMinutes": "Get credits",
         "keepTyping": "Continue typing"
       },
       "tips": {
@@ -5599,7 +5599,8 @@
         "cta": "Talk it through with ARIA",
         "label": "Your CV",
         "dropped": "The call dropped. Everything saved so far is on your CV.",
-        "noMinutes": "You're out of call minutes. Top up to build your CV on a call."
+        "noMinutes": "You don't have enough credits for a call. Top up to build your CV on a call.",
+        "price": "{{n}} credits a minute. Time on hold is free."
       }
     },
     "sectionCoach": {
