@@ -612,7 +612,7 @@
   }
   .dark .aria-theme-grid,
   .dark .aria-theme-ledger {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
   }
 
   /* Library — a restrained rhythm of shelves and book spines. */
@@ -623,7 +623,7 @@
       repeating-linear-gradient(0deg, transparent 0 127px, rgba(71, 85, 105, 0.065) 127px 128px);
   }
   .dark .aria-theme-studio {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image:
       repeating-linear-gradient(90deg, transparent 0 55px, rgba(148, 163, 184, 0.045) 55px 56px),
       repeating-linear-gradient(0deg, transparent 0 127px, rgba(148, 163, 184, 0.065) 127px 128px);
@@ -637,7 +637,7 @@
       repeating-linear-gradient(0deg, transparent 0 27px, rgba(100, 116, 139, 0.11) 27px 28px);
   }
   .dark .aria-theme-paper {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image:
       linear-gradient(
         90deg,
@@ -659,7 +659,7 @@
       240px 180px;
   }
   .dark .aria-theme-slate {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image:
       linear-gradient(
         16deg,
@@ -707,7 +707,7 @@
     background-size: 230px 230px;
   }
   .dark .aria-theme-campus {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image: url('/aria-doodle-dark.svg');
     background-size: 230px 230px;
   }
@@ -820,7 +820,7 @@
       repeating-linear-gradient(0deg, transparent 0 12px, rgba(71, 85, 105, 0.16) 12px 13px);
   }
   .dark .aria-swatch-studio {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image:
       repeating-linear-gradient(90deg, transparent 0 10px, rgba(148, 163, 184, 0.12) 10px 11px),
       repeating-linear-gradient(0deg, transparent 0 12px, rgba(148, 163, 184, 0.16) 12px 13px);
@@ -832,7 +832,7 @@
       repeating-linear-gradient(0deg, transparent 0 5px, rgba(100, 116, 139, 0.2) 5px 6px);
   }
   .dark .aria-swatch-paper {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image:
       linear-gradient(90deg, transparent 8px, rgba(248, 113, 113, 0.18) 8px 9px, transparent 9px),
       repeating-linear-gradient(0deg, transparent 0 5px, rgba(148, 163, 184, 0.16) 5px 6px);
@@ -847,7 +847,7 @@
     );
   }
   .dark .aria-swatch-slate {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image: linear-gradient(
       16deg,
       transparent 47%,
@@ -863,7 +863,7 @@
     background-size: 8px 8px;
   }
   .dark .aria-swatch-grid {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image:
       linear-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px),
       linear-gradient(90deg, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
@@ -879,7 +879,7 @@
     );
   }
   .dark .aria-swatch-ledger {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image: repeating-linear-gradient(
       to bottom,
       rgba(148, 163, 184, 0.2),
@@ -895,7 +895,7 @@
     background-position: center;
   }
   .dark .aria-swatch-campus {
-    background-color: #070c16;
+    background-color: var(--color-slate-950);
     background-image: url('/aria-doodle-dark.svg');
   }
 
@@ -1181,10 +1181,10 @@
 .dark .studio-top-fade {
   background: linear-gradient(
     to bottom,
-    rgb(15 23 42) 0%,
-    rgb(15 23 42) 45%,
-    rgb(15 23 42 / 0.85) 67%,
-    rgb(15 23 42 / 0) 100%
+    var(--color-slate-900) 0%,
+    var(--color-slate-900) 45%,
+    color-mix(in srgb, var(--color-slate-900) 85%, transparent) 67%,
+    transparent 100%
   );
 }
 
