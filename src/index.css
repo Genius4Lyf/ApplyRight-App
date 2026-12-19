@@ -106,28 +106,28 @@
   }
 }
 
-/* Dark mode: the navy of the boot screen (#0d1728, index.html) is the page itself, so
-   opening the app and the app being open look like one place. Layers step up in
-   lighter navy (cards, drawer, text box) so they read without heavy borders; nothing
-   is grey. Muted text is lifted so it still passes WCAG AA on the page and on cards:
-   slate-500 here is 5.7:1 on the page and 5.1:1 on a card (Tailwind's own #64748b was
-   3.8:1). Light mode keeps Tailwind's default slate. */
+/* Dark mode: the same calm neutral dark as Claude's own apps (asked for Dec 19): a soft
+   near-black page, lifted greys for the text box, chat bubbles and cards, and off-white
+   text. No navy or blue tint, so each colour theme's tone is the only colour on screen.
+   Muted text is lifted so it still passes WCAG AA: slate-500 here is 6.3:1 on the page
+   and 4.7:1 on a raised surface (Tailwind's own #64748b was under 4:1).
+   Light mode keeps Tailwind's default slate. */
 .dark {
-  --color-slate-950: #0a1322; /* inset wells: fields inside cards, CV preview ground */
-  --color-slate-900: #0d1728; /* the page (= boot screen navy) */
-  --color-slate-800: #16223b; /* raised: cards, drawer, bars, text box */
-  --color-slate-700: #22314f; /* hairlines, hover fills */
-  --color-slate-600: #34456a; /* stronger borders, scrollbars */
-  --color-slate-500: #8592ab; /* muted text (AA on page and cards) */
-  --color-slate-400: #a3afc4; /* secondary text */
-  --color-slate-300: #c6cedd;
-  --color-slate-200: #dfe4ee;
-  --color-slate-100: #eef1f7; /* main text: soft off-white, not pure white */
-  --color-slate-50: #f7f8fb;
+  --color-slate-950: #141414; /* inset wells: fields inside cards, CV preview ground */
+  --color-slate-900: #191919; /* the page */
+  --color-slate-800: #303030; /* raised: text box, chat bubbles, hairline borders */
+  --color-slate-700: #3a3a3a; /* hover fills, open tab */
+  --color-slate-600: #4d4d4d; /* stronger borders, scrollbars */
+  --color-slate-500: #9a9a9a; /* muted text (AA on page and raised) */
+  --color-slate-400: #a6a6a6; /* secondary text */
+  --color-slate-300: #c4c4c4;
+  --color-slate-200: #dcdcdc;
+  --color-slate-100: #f1f1f1; /* main text: soft off-white, not pure white */
+  --color-slate-50: #f7f7f7;
 }
 
 /* A CV (and anything marked ar-fixed-colours) must look the same in light and dark
-   mode, so the navy retune above stops at its edge: Tailwind's own slate inside. */
+   mode, so the dark retune above stops at its edge: Tailwind's own slate inside. */
 .dark :is(.cv-template-container, .ar-fixed-colours) {
   --color-slate-950: oklch(12.9% 0.042 264.695);
   --color-slate-900: oklch(20.8% 0.042 265.755);
@@ -181,12 +181,12 @@
      `.clean-card` and anything using bg-surface/bg-background/border-border
      flips automatically via these tokens. */
   .dark {
-    --color-background: #0d1728;
-    /* the page navy, same as the retuned slate-900 above */
-    --color-surface: #16223b;
-    /* raised navy, same as slate-800 */
-    --color-border: #22314f;
-    /* hairline navy, same as slate-700 */
+    --color-background: #191919;
+    /* the page, same as the retuned slate-900 above */
+    --color-surface: #1f1f1f;
+    /* a card a step above the page */
+    --color-border: #303030;
+    /* hairline, same as slate-800 */
   }
 
   html {
