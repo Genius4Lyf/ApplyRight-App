@@ -31,7 +31,7 @@ const SignOutConfirm = ({ open, onCancel, onConfirm }) => {
       <button
         type="button"
         tabIndex={-1}
-        aria-label={t('common.cancel')}
+        aria-hidden="true"
         onClick={onCancel}
         className="absolute inset-0 cursor-default bg-black/40"
       />
