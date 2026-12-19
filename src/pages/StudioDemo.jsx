@@ -8,6 +8,8 @@ import StudioBottomNav from '../components/ariaStudio/StudioBottomNav';
 import PinnedEntryCard from '../components/ariaStudio/PinnedEntryCard';
 import SignOutConfirm from '../components/SignOutConfirm';
 import { toast } from 'sonner';
+import JobsPanel from '../components/jobFeed/JobsPanel';
+import jobFeedService from '../services/jobFeedService';
 import SessionRail from '../components/ariaStudio/SessionRail';
 import { useTranslation } from 'react-i18next';
 import { AriaStudioContext } from '../context/AriaStudioContext';
@@ -421,12 +423,74 @@ const installStub = () => {
   });
 };
 
+// Jobs tab sample data (copied from the Jobs harness).
+// Screenshot harness (do not merge): sample data only.
+const day = (n) => new Date(Date.now() - n * 86400000).toISOString();
+const JOBS = [
+  { id: 'a', title: 'Graduate Trainee, Customer Experience', company: 'Coastline Energy', location: 'Port Harcourt', postedAt: day(0), source: 'Company site', url: 'https://example.com/1', active: true, fit: { level: 'strong', met: 7, total: 8, checks: [{ name: 'Degree in any discipline', met: true }, { name: 'Customer service experience', met: true }, { name: 'Good written English', met: true }, { name: 'Willing to work in Port Harcourt', met: true }] } },
+  { id: 'b', title: 'Admin Officer', company: 'Brightpath Logistics', location: 'Lagos', postedAt: day(2), source: 'Posted on ApplyRight', url: '', applyEmail: 'jobs@brightpath.example', active: true, fit: { level: 'good', met: 6, total: 8, checks: [{ name: 'Degree in any discipline', met: true }, { name: 'Customer service experience', met: true }, { name: 'Excel for stock records', met: false }, { name: 'Handling supplier invoices', met: false }] } },
+  { id: 'c', title: 'Customer Service Associate', company: 'Halcyon Bank', location: 'Lagos', postedAt: day(2), source: 'Company site', url: 'https://example.com/3', active: true, fit: { level: 'strong', met: 6, total: 6 } },
+  { id: 'd', title: 'Junior Data Analyst', company: 'Kora Health', location: '', remote: true, postedAt: day(3), source: 'Company site', url: 'https://example.com/4', active: true, fit: { level: 'stretch', met: 1, total: 6, checks: [{ name: 'SQL', met: false }, { name: 'Python or R', met: false }, { name: 'Degree in a numbers subject', met: true }, { name: 'Dashboards in Power BI', met: false }, { name: 'A year of data work', met: false }, { name: 'Clear written English', met: false }] } },
+  { id: 'e', title: 'Sales Executive', company: 'Nwafor Motors', location: 'Port Harcourt', postedAt: day(4), source: 'Company site', url: 'https://example.com/5', active: true, fit: { level: 'good', met: 5, total: 6 } },
+];
+const params = new URLSearchParams(window.location.search);
+const jview = params.get('view') || '';
+if (jview.startsWith('jobs')) try {
+  localStorage.setItem('arJobsView', params.get('as') || 'cards');
+  localStorage.removeItem('arJobsSkipped:2026-12-14');
+  if (params.get('hint') === '1') localStorage.removeItem('arJobsSwipeHintSeen');
+  else localStorage.setItem('arJobsSwipeHintSeen', '1');
+} catch {
+  /* demo */
+}
+if (jview.startsWith('jobs')) jobFeedService.getWeek = async () =>
+  jview === 'nocv' ? { cv: null, jobs: [] } : { cv: { id: 'd' }, weekOf: '2026-12-14', jobs: JOBS };
+if (jview.startsWith('jobs')) jobFeedService.getSaved = async () => ({ jobs: [JOBS[1]] });
+if (jview.startsWith('jobs')) jobFeedService.save = async () => ({ saved: true });
+if (jview.startsWith('jobs')) jobFeedService.getJob = async (id) => ({
+  job: {
+    ...JOBS.find((j) => j.id === id),
+    employmentType: 'Full time',
+    url: 'https://example.com/2',
+    source: 'Company site',
+    description:
+      "About the role\nBrightpath moves goods for shops across Lagos, and our operations team keeps it all running. We\u2019re looking for an admin officer who likes order.\n\nWhat you\u2019ll do\n\u2022 Keep stock records up to date in Excel\n\u2022 Match supplier invoices to deliveries\n\u2022 Look after the front desk and visitors\n\nWhat you\u2019ll need\n\u2022 A degree in any discipline\n\u2022 Some customer service experience\n\u2022 Comfort with spreadsheets\n\nWhat we offer\nHealth cover, a transport allowance and a team that will teach you the trade.",
+  },
+  cv: { id: 'd' },
+  requirements: [
+    { name: 'Degree in any discipline', met: true },
+    { name: 'Customer service experience', met: true },
+    { name: 'Excel for stock records', met: false },
+    { name: 'Handling supplier invoices', met: false },
+    { name: 'Good written English', met: true },
+    { name: 'Front desk or reception work', met: true },
+    { name: 'NYSC completed', met: true },
+    { name: 'Lives in or near Lagos', met: true },
+  ],
+});
+if (jview.startsWith('jobs')) jobFeedService.myPosts = async () => ({
+  posts: [
+    { id: 'p1', title: 'Admin Officer', company: 'Brightpath Logistics', status: 'approved', live: true, expiresAt: day(-28) },
+    { id: 'p2', title: 'Dispatch Rider', company: 'Brightpath Logistics', status: 'pending', live: false },
+  ],
+});
+
+
 const StudioDemo = () => {
   const { t } = useTranslation();
 
   const view = new URLSearchParams(window.location.search).get('view') || 'edit';
   const [picked, setPicked] = useState(new Set([0, 1, 2]));
 
+  if (view === 'jobs')
+    return (
+      <div className="flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
+        <div className="min-h-0 flex-1">
+          <JobsPanel onBuildCv={() => {}} onOpenMenu={() => {}} />
+        </div>
+        <StudioBottomNav tab="jobs" onSelect={() => {}} />
+      </div>
+    );
   if (view === 'chat') return <ChatView t={t} picked={picked} setPicked={setPicked} />;
   if (view === 'drawer')
     return (
