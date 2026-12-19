@@ -166,6 +166,9 @@ const AriaCallScreen = ({
     status = null;
   } else if (connecting) {
     status = <span>{t('ariaStudio.ariaLive.screen.connecting')}</span>;
+  } else if (state === 'thinking' && !pressing) {
+    // The cheaper engine: the answer is on its way to ARIA and back. Nothing to do yet.
+    status = null;
   } else if (holdMode ? pressing : state === 'listening' && !muted) {
     status = (
       <>
