@@ -5594,6 +5594,12 @@
         "ariasPick": "ARIA's pick",
         "save_one": "Save 1 and continue",
         "save_other": "Save {{count}} and continue"
+      },
+      "buildCall": {
+        "cta": "Talk it through with ARIA",
+        "label": "Your CV",
+        "dropped": "The call dropped. Everything saved so far is on your CV.",
+        "noMinutes": "You're out of call minutes. Top up to build your CV on a call."
       }
     },
     "sectionCoach": {

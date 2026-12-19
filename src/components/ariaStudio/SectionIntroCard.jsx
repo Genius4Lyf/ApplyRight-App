@@ -1,7 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import CardEyebrow from './CardEyebrow';
 import { CAREER_STAGES } from '../../lib/careerStages';
@@ -251,6 +251,8 @@ const SectionIntroCard = ({
   busy = false,
   skip = null,
   skipLabel = '',
+  // Voice mode: build the CV on a call with ARIA instead. Shown only when it is on.
+  onCall = null,
 }) => {
   const { t } = useTranslation();
   const intro = introFor(section);
@@ -276,6 +278,19 @@ const SectionIntroCard = ({
         >
           {busy ? t('ariaStudio.buildRoadmap.settingUp') : cta}
         </button>
+
+        {/* The other way in: talk it through. Quiet, so typing stays the default. */}
+        {onCall && (
+          <button
+            type="button"
+            onClick={onCall}
+            disabled={!!busy}
+            className="aria-keep-size mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-0 text-[16px] font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 sm:h-10 sm:text-[15px]"
+          >
+            <Phone aria-hidden="true" className="h-[17px] w-[17px]" />
+            {t('ariaStudio.ariaLive.buildCall.cta')}
+          </button>
+        )}
 
         {/* Optional sections get a guilt-free out, stated plainly. */}
         {skip && (
