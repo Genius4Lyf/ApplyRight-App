@@ -14,21 +14,21 @@ describe('hydrateModels', () => {
   beforeEach(() => {
     // Reset the live singleton between tests.
     AI_MODELS.models = [];
-    AI_MODELS.defaultModel = 'gpt-4o-mini';
+    AI_MODELS.defaultModel = 'gpt-6-luna';
     AI_MODELS.flagshipCreditCosts = {};
   });
 
   it('hydrates the exposed model list, default, and flagship costs', () => {
     hydrateModels({
       models: [
-        { id: 'gpt-4o-mini', tier: 'light', provider: 'openai' },
+        { id: 'gpt-6-luna', tier: 'light', provider: 'openai' },
         { id: 'claude-sonnet-5', tier: 'flagship', provider: 'anthropic' },
       ],
-      defaultModel: 'gpt-4o-mini',
+      defaultModel: 'gpt-6-luna',
       flagshipCreditCosts: { ARIA_CHAT_MESSAGE: 3 },
     });
     expect(AI_MODELS.models).toHaveLength(2);
-    expect(modelsByTier('light').map((m) => m.id)).toEqual(['gpt-4o-mini']);
+    expect(modelsByTier('light').map((m) => m.id)).toEqual(['gpt-6-luna']);
     expect(modelsByTier('flagship').map((m) => m.id)).toEqual(['claude-sonnet-5']);
     expect(modelById('claude-sonnet-5').provider).toBe('anthropic');
   });
@@ -38,7 +38,7 @@ describe('hydrateModels', () => {
     hydrateModels(null);
     hydrateModels({});
     expect(AI_MODELS.models).toEqual([]);
-    expect(AI_MODELS.defaultModel).toBe('gpt-4o-mini');
+    expect(AI_MODELS.defaultModel).toBe('gpt-6-luna');
   });
 
   it('renames the backend ANALYSIS cost to the frontend FIT_ANALYSIS key', () => {
@@ -51,12 +51,12 @@ describe('hydrateModels', () => {
   it('tierOf reads a model id back to its tier (unknown → light)', () => {
     hydrateModels({
       models: [
-        { id: 'gpt-4o-mini', tier: 'light', provider: 'openai' },
+        { id: 'gpt-6-luna', tier: 'light', provider: 'openai' },
         { id: 'gpt-5', tier: 'flagship', provider: 'openai' },
       ],
     });
     expect(tierOf('gpt-5')).toBe('flagship');
-    expect(tierOf('gpt-4o-mini')).toBe('light');
+    expect(tierOf('gpt-6-luna')).toBe('light');
     expect(tierOf('who-knows')).toBe('light');
   });
 });

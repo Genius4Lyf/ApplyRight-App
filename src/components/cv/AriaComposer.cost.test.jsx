@@ -40,7 +40,7 @@ beforeEach(async () => {
   AI_MODELS.flagshipCreditCosts = {};
   hydrateModels({
     models: [
-      { id: 'gpt-4o-mini', tier: 'light', provider: 'openai' },
+      { id: 'gpt-6-luna', tier: 'light', provider: 'openai' },
       { id: 'gpt-5-mini', tier: 'advanced', provider: 'openai' },
       { id: 'claude-sonnet-5', tier: 'flagship', provider: 'anthropic' },
     ],
@@ -56,7 +56,7 @@ const freeText = () => i18n.t('ariaStudio.sectionCoach.freeBackAndForth');
 describe('the per-message cost notice', () => {
   it('says free on the one tier that actually is', () => {
     mount();
-    selectModel('gpt-4o-mini');
+    selectModel('gpt-6-luna');
     expect(screen.getByRole('status').textContent).toBe(freeText());
   });
 

@@ -547,7 +547,7 @@
       "kicker": "Choisissez votre cerveau",
       "title": "Tous les modèles d’IA sont ouverts à tous.",
       "body": "Aucun modèle n’est réservé aux abonnés. Comptes gratuits et payants choisissent dans la même liste et paient en crédits — le modèle standard au quotidien, un modèle haut de gamme quand la rédaction doit être fine. Les formules payantes offrent le modèle standard.",
-      "gpt4oMini": "GPT-4o mini — 1 crédit",
+      "gpt4oMini": "GPT-6 Luna — 1 crédit",
       "gpt5": "GPT-5.6 — 10 crédits",
       "claude": "Claude Sonnet 5 — 10 crédits"
     },
@@ -1006,7 +1006,7 @@
           "1": "Aria Studio — construisez un CV dans une conversation, avec ou sans offre en tête",
           "2": "Aria dans le créateur de CV — construisez-le avec elle, section par section",
           "3": "Santé du CV et Correspondance au poste en direct — gratuit, toujours",
-          "4": "Choisissez votre modèle IA : GPT-4o mini, GPT-5.6 ou Claude Sonnet 5",
+          "4": "Choisissez votre modèle IA : GPT-6 Luna, GPT-5.6 ou Claude Sonnet 5",
           "5": "CV Studio — mettez en forme votre CV : couleur, espacement, polices, coach de longueur",
           "6": "Des crédits IA offerts pour démarrer (gagnez-en plus par parrainage et publicités)",
           "7": "Tous les modèles de CV, gratuits",

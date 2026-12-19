@@ -26,13 +26,13 @@ vi.mock('../../hooks/useAccountWallet', () => ({
 // catch-all else returned the same Claude row for BOTH advanced and flagship and rendered
 // it twice — a mock lying about the shape of the registry it stands in for.
 const MODELS_BY_TIER = {
-  light: [{ id: 'gpt-4o-mini', tier: 'light', provider: 'openai' }],
+  light: [{ id: 'gpt-6-luna', tier: 'light', provider: 'openai' }],
   advanced: [],
   flagship: [{ id: 'claude-sonnet-5', tier: 'flagship', provider: 'anthropic' }],
 };
 
 vi.mock('../../lib/models', () => ({
-  AI_MODELS: { defaultModel: 'gpt-4o-mini', models: [], flagshipCreditCosts: {} },
+  AI_MODELS: { defaultModel: 'gpt-6-luna', models: [], flagshipCreditCosts: {} },
   TIER_ORDER: ['light', 'advanced', 'flagship'],
   modelsByTier: (tier) => MODELS_BY_TIER[tier] || [],
   costForActionTier: (_action, tier) => (tier === 'light' ? 1 : 4),
@@ -55,7 +55,7 @@ vi.mock('react-i18next', () => ({
 import GenerationModelRow from './GenerationModelRow';
 
 const mount = () =>
-  render(<GenerationModelRow action="experience" value="gpt-4o-mini" onSelect={vi.fn()} />);
+  render(<GenerationModelRow action="experience" value="gpt-6-luna" onSelect={vi.fn()} />);
 
 beforeEach(() => {
   localStorage.setItem('token', 't');

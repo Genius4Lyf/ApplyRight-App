@@ -551,7 +551,7 @@
       "kicker": "Bring your own brain",
       "title": "Every AI model is open to everyone.",
       "body": "There's no model paywall. Free and paid users pick the same models from the same list and pay in credits — the standard model for everyday work, a flagship when the writing has to be sharp. Paid plans get the standard model free.",
-      "gpt4oMini": "GPT-4o mini — 1 credit",
+      "gpt4oMini": "GPT-6 Luna — 1 credit",
       "gpt5": "GPT-5.6 — 10 credits",
       "claude": "Claude Sonnet 5 — 10 credits"
     },
@@ -1010,7 +1010,7 @@
           "1": "ARIA Studio — build a CV in a conversation, with or without a job in mind",
           "2": "Ask ARIA in the CV Builder — build it with her, section by section",
           "3": "Live CV Health & Role Match — free, always",
-          "4": "Pick any AI model: GPT-4o mini, GPT-5.6 or Claude Sonnet 5",
+          "4": "Pick any AI model: GPT-6 Luna, GPT-5.6 or Claude Sonnet 5",
           "5": "CV Studio — design your CV: accent, spacing, fonts, length coach",
           "6": "Free AI credits to start (earn more via referrals & ads)",
           "7": "Every CV template, free",
