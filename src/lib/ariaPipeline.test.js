@@ -1,0 +1,236 @@
+// @vitest-environment jsdom
+//
+// ARIA's cheaper voice engine, browser half (voice plan stage 2, Dec 2026).
+//
+// Every browser API it touches is a fake here: the mic, the recorder, the audio graph, the
+// speaker and the server. What is pinned: ARIA opens the call; push to talk sends one clip
+// per press; a quick tap sends nothing; hands-free ends an answer on a pause; her goodbye
+// plays before the call is reported finished; a lost call on the server ends the call.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPipelineSession } from './ariaPipeline';
+
+let clock = 0;
+let level = 0;
+let recorders = [];
+let audio;
+let post;
+
+class FakeRecorder {
+  static isTypeSupported(t) {
+    return t === 'audio/webm;codecs=opus';
+  }
+  constructor(stream, opts) {
+    this.mimeType = opts?.mimeType || 'audio/webm';
+    this.state = 'inactive';
+    recorders.push(this);
+  }
+  start() {
+    this.state = 'recording';
+  }
+  stop() {
+    this.state = 'inactive';
+    this.ondataavailable?.({ data: new Blob(['voice'], { type: this.mimeType }) });
+    this.onstop?.();
+  }
+}
+
+class FakeCtx {
+  constructor() {
+    this.destination = {};
+  }
+  resume() {}
+  close() {}
+  createMediaStreamSource() {
+    return { connect() {} };
+  }
+  createAnalyser() {
+    return {
+      fftSize: 1024,
+      getFloatTimeDomainData(arr) {
+        arr.fill(level);
+      },
+    };
+  }
+  createMediaElementSource() {
+    return { connect() {} };
+  }
+  createMediaStreamDestination() {
+    return { stream: { id: 'aria-voice' } };
+  }
+}
+
+const reply = (data) => Promise.resolve({ data });
+
+const make = (opts = {}) => {
+  const callbacks = {
+    onState: vi.fn(),
+    onError: vi.fn(),
+    onCaption: vi.fn(),
+    onAriaText: vi.fn(),
+    onFinish: vi.fn(),
+    onTalkMode: vi.fn(),
+  };
+  const session = createPipelineSession(
+    { reservationId: 'r1', ...callbacks, ...opts },
+    {
+      getUserMedia: vi.fn().mockResolvedValue({
+        getAudioTracks: () => [{ enabled: true, stop() {} }],
+        getTracks: () => [{ stop() {} }],
+      }),
+      AudioContextCtor: FakeCtx,
+      MediaRecorderCtor: FakeRecorder,
+      createAudio: () => audio,
+      post,
+      createObjectURL: () => 'blob:x',
+      revokeObjectURL: () => {},
+      now: () => clock,
+    }
+  );
+  return { session, ...callbacks };
+};
+
+const sentForm = (i) => post.mock.calls[i][1];
+
+// start() waits for ARIA's greeting to finish playing, which only happens as fake time moves.
+const boot = async (session) => {
+  const p = session.start();
+  await vi.advanceTimersByTimeAsync(30);
+  await p;
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  clock = 0;
+  level = 0;
+  recorders = [];
+  audio = {
+    play: vi.fn(() => {
+      // The clip "plays" and ends on the next tick.
+      setTimeout(() => audio.onended?.(), 10);
+      return Promise.resolve();
+    }),
+    pause: vi.fn(),
+  };
+  post = vi.fn(() => reply({ userText: '', ariaText: 'Hi, I am ARIA.', audio: 'AAAA' }));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('opening the call', () => {
+  it('ARIA greets first, and her words reach the caption', async () => {
+    const { session, onAriaText, onTalkMode } = make({ preferTalkMode: 'hold' });
+    await boot(session);
+    expect(sentForm(0).get('greet')).toBe('true');
+    expect(onAriaText).toHaveBeenCalledWith('Hi, I am ARIA.');
+    expect(onTalkMode).toHaveBeenCalledWith('hold', { rejected: false });
+    expect(session.getRemoteStream()).toEqual({ id: 'aria-voice' });
+  });
+});
+
+describe('push to talk', () => {
+  const ready = async () => {
+    const m = make({ preferTalkMode: 'hold' });
+    await boot(m.session);
+    post.mockClear();
+    post.mockImplementation(() =>
+      reply({ userText: 'I ran the till.', ariaText: 'What else?', audio: 'AAAA' })
+    );
+    return m;
+  };
+
+  it('sends one clip per press and shows only what comes back', async () => {
+    const { session, onCaption } = await ready();
+    expect(session.pressTalk()).toBe(true);
+    clock += 1500;
+    session.releaseTalk();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(sentForm(0).get('audio')).toBeInstanceOf(Blob);
+    expect(onCaption).toHaveBeenCalledWith({ role: 'candidate', text: 'I ran the till.' });
+    expect(onCaption).toHaveBeenCalledWith({ role: 'interviewer', text: 'What else?' });
+  });
+
+  it('sends nothing for a quick tap', async () => {
+    const { session } = await ready();
+    session.pressTalk();
+    clock += 100;
+    session.releaseTalk();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('pressing while ARIA talks stops her voice', async () => {
+    const { session } = await ready();
+    audio.play.mockImplementation(() => Promise.resolve()); // a long line, still playing
+    session.sendInstruction('Read these aloud', true);
+    await vi.advanceTimersByTimeAsync(5);
+    session.pressTalk();
+    expect(audio.pause).toHaveBeenCalled();
+  });
+
+  it('the hold mute throws away a clip being recorded', async () => {
+    const { session } = await ready();
+    session.pressTalk();
+    clock += 2000;
+    session.setHoldMuted(true);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(post).not.toHaveBeenCalled();
+    expect(session.pressTalk()).toBe(false);
+  });
+});
+
+describe('hands-free', () => {
+  it('ends an answer on a pause and sends it', async () => {
+    const { session } = make({ preferTalkMode: 'hands-free' });
+    await boot(session);
+    post.mockClear();
+    post.mockImplementation(() => reply({ userText: 'Yes.', ariaText: 'Good.', audio: null }));
+
+    level = 0.2; // talking
+    for (let i = 0; i < 30; i += 1) {
+      clock += 50;
+      await vi.advanceTimersByTimeAsync(50);
+    }
+    expect(recorders[0].state).toBe('recording');
+    level = 0; // quiet
+    for (let i = 0; i < 40; i += 1) {
+      clock += 50;
+      await vi.advanceTimersByTimeAsync(50);
+    }
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ending', () => {
+  it('reports the finish only after her goodbye has played', async () => {
+    const { session, onFinish } = make({ preferTalkMode: 'hold' });
+    await boot(session);
+    post.mockImplementation(() =>
+      reply({ userText: "That's all.", ariaText: 'Thanks, bye!', finish: true, audio: 'AAAA' })
+    );
+    session.pressTalk();
+    clock += 1000;
+    session.releaseTalk();
+    await vi.advanceTimersByTimeAsync(225);
+    expect(onFinish).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it('a call the server no longer knows is a lost connection', async () => {
+    post.mockImplementationOnce(() => Promise.reject({ response: { status: 410 } }));
+    const { session, onError } = make();
+    await boot(session);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'CONNECTION_LOST' }));
+  });
+
+  it('a failed turn is recoverable', async () => {
+    post.mockImplementationOnce(() => Promise.reject({ response: { status: 502 } }));
+    const { session, onError, onState } = make();
+    await boot(session);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'TURN_FAILED' }));
+    expect(onState).toHaveBeenLastCalledWith('listening');
+  });
+});

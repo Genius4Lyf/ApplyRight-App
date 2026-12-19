@@ -1,0 +1,481 @@
+import api from '../services/api';
+
+// ARIA's cheaper voice engine, the browser half (voice plan stage 2, Dec 2026).
+//
+// Same controls and callbacks as the realtime session (lib/realtime.js), so lib/ariaLive.js
+// can run a call on either engine. The difference is underneath: instead of a live audio
+// link to a speech-to-speech model, the user's answer is RECORDED here (while the button is
+// held, or until a pause in hands-free mode) and sent to our server as one clip. The server
+// transcribes it (ElevenLabs), asks a light text model for ARIA's next line, and returns her
+// words and her voice (ElevenLabs), which play here.
+//
+// Nothing is sent while nobody is talking, which is most of why this costs about half as
+// much a minute as the realtime model.
+//
+// `deps` exists for the tests: every browser API this touches can be swapped for a fake.
+
+// Hands-free turn taking. A pause this long after speech ends the answer; people stop to
+// think, so it is generous (the realtime engine uses about 1.8 s for the same reason).
+const SILENCE_MS = 1700;
+// Sound above this level (RMS, 0..1) counts as speech.
+const SPEECH_LEVEL = 0.035;
+// Speech must last this long to start an answer, so a door or a cough does not.
+const SPEECH_START_MS = 180;
+// An answer shorter than this is thrown away rather than sent.
+const MIN_CLIP_MS = 450;
+// Longest single answer. Past this the clip is sent and listening starts again.
+const MAX_CLIP_MS = 60000;
+// The mic keeps recording this long after the button is let go, so the last word lands.
+const RELEASE_TAIL_MS = 220;
+const VAD_TICK_MS = 50;
+
+const pickMimeType = (MR) => {
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  if (!MR || typeof MR.isTypeSupported !== 'function') return '';
+  return types.find((t) => MR.isTypeSupported(t)) || '';
+};
+
+const extFor = (type) => (/mp4|m4a|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : 'webm');
+
+const base64ToBlob = (b64, type) => {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+};
+
+const defaultDeps = () => ({
+  getUserMedia: (c) => navigator.mediaDevices.getUserMedia(c),
+  AudioContextCtor:
+    typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : undefined,
+  MediaRecorderCtor: typeof window !== 'undefined' ? window.MediaRecorder : undefined,
+  createAudio: () => new Audio(),
+  post: (url, body, config) => api.post(url, body, config),
+  createObjectURL: (b) => URL.createObjectURL(b),
+  revokeObjectURL: (u) => URL.revokeObjectURL(u),
+  now: () => Date.now(),
+});
+
+export const isPipelineSupported = () =>
+  typeof window !== 'undefined' &&
+  !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) &&
+  typeof window.MediaRecorder !== 'undefined';
+
+/**
+ * @param {object} opts
+ * @param {string} opts.reservationId   from POST /aria-live/session
+ * @param {Function} [opts.onState]     'connecting'|'listening'|'thinking'|'speaking'|'idle'
+ * @param {Function} [opts.onError]     ({ code, message })
+ * @param {Function} [opts.onCaption]   ({ role: 'candidate'|'interviewer', text })
+ * @param {Function} [opts.onAriaText]  her current line
+ * @param {Function} [opts.onFinish]    she finished the interview and her goodbye has played
+ * @param {string}   [opts.preferTalkMode] 'hold' | 'hands-free'
+ * @param {Function} [opts.onTalkMode]  (mode, { rejected })
+ * @param {boolean}  [opts.autoGreet]   ARIA opens the call
+ * @param {object}   [deps]
+ */
+export function createPipelineSession(
+  {
+    reservationId,
+    onState,
+    onError,
+    onCaption,
+    onAriaText,
+    onFinish,
+    preferTalkMode = 'hands-free',
+    onTalkMode,
+    autoGreet = true,
+  },
+  deps = defaultDeps()
+) {
+  let stopped = false;
+  let localStream = null;
+  let micTrack = null;
+  let ctx = null;
+  let analyser = null;
+  let levelData = null;
+  let dest = null;
+  let audioEl = null;
+  let audioUrl = null;
+  let recorder = null;
+  let chunks = [];
+  let clipStartedAt = 0;
+  let sendClip = false;
+  let recording = false;
+  let releaseTimer = null;
+  let vadTimer = null;
+  let voiceSince = 0;
+  let lastVoiceAt = 0;
+  let talkMode = preferTalkMode === 'hold' ? 'hold' : 'hands-free';
+  let pressing = false;
+  let holdMuted = false;
+  let userMuted = false;
+  let speaking = false;
+  let busy = false;
+  let inFlight = null;
+  let pendingFinish = false;
+  let finishFired = false;
+  let pendingNotes = [];
+  const transcript = [];
+
+  const safely = (fn, ...args) => {
+    try {
+      fn?.(...args);
+    } catch {
+      /* a listener must never take the call down */
+    }
+  };
+  const state = (s) => safely(onState, s);
+
+  const applyMic = () => {
+    if (micTrack) micTrack.enabled = !userMuted && !holdMuted;
+  };
+
+  // ── Recording ──
+  const beginClip = () => {
+    if (!recorder || recording || stopped) return;
+    chunks = [];
+    sendClip = false;
+    recording = true;
+    clipStartedAt = deps.now();
+    try {
+      recorder.start();
+    } catch {
+      recording = false;
+    }
+  };
+
+  const endClip = (send) => {
+    if (!recording) return;
+    recording = false;
+    sendClip = !!send && deps.now() - clipStartedAt >= MIN_CLIP_MS;
+    try {
+      recorder.stop();
+    } catch {
+      /* already stopped */
+    }
+  };
+
+  const onRecorded = () => {
+    const type = recorder?.mimeType || chunks[0]?.type || 'audio/webm';
+    const blob = new Blob(chunks, { type });
+    chunks = [];
+    if (sendClip && blob.size > 0 && !stopped && !holdMuted) {
+      turn({ clip: blob, type });
+    } else if (!speaking && !busy && !stopped) {
+      state('listening');
+    }
+  };
+
+  // ── Playback ──
+  const finishIfDue = () => {
+    if (pendingFinish && !finishFired) {
+      finishFired = true;
+      safely(onFinish);
+    }
+  };
+
+  const play = (b64, type) =>
+    new Promise((resolve) => {
+      if (!audioEl || !b64) return resolve(false);
+      if (audioUrl) deps.revokeObjectURL(audioUrl);
+      audioUrl = deps.createObjectURL(base64ToBlob(b64, type || 'audio/mpeg'));
+      audioEl.onended = () => resolve(true);
+      audioEl.onerror = () => resolve(false);
+      audioEl.src = audioUrl;
+      speaking = true;
+      state('speaking');
+      const p = audioEl.play?.();
+      if (p && typeof p.catch === 'function') p.catch(() => resolve(false));
+    });
+
+  const interrupt = () => {
+    if (!speaking) return;
+    try {
+      audioEl?.pause?.();
+    } catch {
+      /* nothing playing */
+    }
+    speaking = false;
+    if (audioEl?.onended) {
+      const done = audioEl.onended;
+      audioEl.onended = null;
+      done();
+    }
+  };
+
+  // ── One turn ──
+  const turn = async ({ clip, type, greet = false, notes = [] } = {}) => {
+    if (stopped) return;
+    // A newer turn replaces one still in flight (the user pressed again).
+    if (inFlight) inFlight.abort();
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    inFlight = controller;
+    busy = true;
+    state('thinking');
+
+    const allNotes = [...pendingNotes, ...notes].filter(Boolean);
+    pendingNotes = [];
+    const form = new FormData();
+    form.append('reservationId', reservationId);
+    if (greet) form.append('greet', 'true');
+    if (allNotes.length) form.append('notes', JSON.stringify(allNotes));
+    if (clip) form.append('audio', clip, `turn.${extFor(type || clip.type || '')}`);
+
+    let data = null;
+    try {
+      const res = await deps.post('/aria-live/turn', form, {
+        signal: controller?.signal,
+        timeout: 30000,
+      });
+      data = res?.data || null;
+    } catch (err) {
+      if (controller?.signal?.aborted || stopped) return;
+      busy = false;
+      inFlight = null;
+      const status = err?.response?.status;
+      if (status === 410) {
+        safely(onError, { code: 'CONNECTION_LOST', message: 'call ended on the server' });
+        return;
+      }
+      // Recoverable: the call carries on and the user can simply say it again.
+      safely(onError, { code: 'TURN_FAILED', message: err?.message });
+      safely(onAriaText, null);
+      state('listening');
+      return;
+    }
+    if (controller?.signal?.aborted || stopped) return;
+    inFlight = null;
+    busy = false;
+
+    const userText = String(data?.userText || '').trim();
+    const ariaText = String(data?.ariaText || '').trim();
+    if (userText) {
+      const t = { role: 'candidate', text: userText };
+      transcript.push(t);
+      safely(onCaption, t);
+    }
+    if (!ariaText) {
+      state('listening');
+      return;
+    }
+    const t = { role: 'interviewer', text: ariaText };
+    transcript.push(t);
+    safely(onAriaText, ariaText);
+    safely(onCaption, t);
+    if (data?.finish) pendingFinish = true;
+
+    if (data?.audio) await play(data.audio, data.audioType);
+    speaking = false;
+    if (stopped) return;
+    state('listening');
+    finishIfDue();
+  };
+
+  // ── Hands-free listening ──
+  const level = () => {
+    if (!analyser || !levelData) return 0;
+    analyser.getFloatTimeDomainData(levelData);
+    let sum = 0;
+    for (let i = 0; i < levelData.length; i += 1) sum += levelData[i] * levelData[i];
+    return Math.sqrt(sum / levelData.length);
+  };
+
+  const vadTick = () => {
+    if (stopped || talkMode !== 'hands-free' || holdMuted || userMuted || speaking || busy) {
+      voiceSince = 0;
+      return;
+    }
+    const now = deps.now();
+    const voiced = level() > SPEECH_LEVEL;
+    if (voiced) {
+      lastVoiceAt = now;
+      if (!recording) {
+        if (!voiceSince) voiceSince = now;
+        if (now - voiceSince >= SPEECH_START_MS) beginClip();
+      }
+    } else if (!recording) {
+      voiceSince = 0;
+    }
+    if (recording) {
+      if (now - lastVoiceAt >= SILENCE_MS || now - clipStartedAt >= MAX_CLIP_MS) {
+        voiceSince = 0;
+        endClip(true);
+      }
+    }
+  };
+
+  // ── Controls ──
+  const pressTalk = () => {
+    if (stopped || holdMuted || talkMode !== 'hold') return false;
+    if (releaseTimer) {
+      clearTimeout(releaseTimer);
+      releaseTimer = null;
+    }
+    interrupt();
+    if (inFlight) {
+      inFlight.abort();
+      inFlight = null;
+      busy = false;
+    }
+    pressing = true;
+    beginClip();
+    state('listening');
+    return true;
+  };
+
+  const releaseTalk = () => {
+    if (!pressing || releaseTimer) return;
+    releaseTimer = setTimeout(() => {
+      releaseTimer = null;
+      pressing = false;
+      endClip(true);
+    }, RELEASE_TAIL_MS);
+  };
+
+  const setTalkMode = (mode) => {
+    if (mode !== 'hold' && mode !== 'hands-free') return;
+    if (recording) endClip(false);
+    pressing = false;
+    talkMode = mode;
+    safely(onTalkMode, talkMode, { rejected: false });
+  };
+
+  const setHoldMuted = (muted) => {
+    holdMuted = !!muted;
+    if (holdMuted) {
+      if (releaseTimer) {
+        clearTimeout(releaseTimer);
+        releaseTimer = null;
+      }
+      pressing = false;
+      endClip(false);
+    }
+    applyMic();
+  };
+
+  const toggleMute = () => {
+    userMuted = !userMuted;
+    if (userMuted && recording) endClip(false);
+    applyMic();
+    return userMuted;
+  };
+
+  // A note for ARIA. With `respond`, she speaks now (reading the bullets aloud on hold);
+  // otherwise it rides along with the user's next answer (a requirement they asked about,
+  // time nearly up).
+  const sendInstruction = (text, respond = false) => {
+    if (!text || stopped) return;
+    if (respond) turn({ notes: [text] });
+    else pendingNotes.push(text);
+  };
+
+  const start = async () => {
+    state('connecting');
+    try {
+      localStream = await deps.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+    } catch {
+      safely(onError, { code: 'MIC_DENIED' });
+      return;
+    }
+    if (stopped) return;
+    micTrack = localStream.getAudioTracks?.()[0] || null;
+    applyMic();
+
+    try {
+      const AC = deps.AudioContextCtor;
+      if (AC) {
+        ctx = new AC();
+        ctx.resume?.();
+        const src = ctx.createMediaStreamSource(localStream);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        levelData = new Float32Array(analyser.fftSize);
+        src.connect(analyser);
+      }
+    } catch {
+      analyser = null;
+    }
+
+    audioEl = deps.createAudio();
+    try {
+      if (ctx) {
+        // Her voice goes to the speaker AND to a stream the call screen's circle can read.
+        const out = ctx.createMediaElementSource(audioEl);
+        dest = ctx.createMediaStreamDestination();
+        out.connect(ctx.destination);
+        out.connect(dest);
+      }
+    } catch {
+      dest = null;
+    }
+
+    const MR = deps.MediaRecorderCtor;
+    if (!MR) {
+      safely(onError, { code: 'HANDSHAKE_FAILED', message: 'recording not supported' });
+      return;
+    }
+    const mimeType = pickMimeType(MR);
+    recorder = new MR(localStream, mimeType ? { mimeType } : undefined);
+    recorder.ondataavailable = (e) => {
+      if (e?.data && e.data.size > 0) chunks.push(e.data);
+    };
+    recorder.onstop = onRecorded;
+
+    vadTimer = setInterval(vadTick, VAD_TICK_MS);
+    safely(onTalkMode, talkMode, { rejected: false });
+    if (autoGreet) await turn({ greet: true });
+    else state('listening');
+  };
+
+  const stop = () => {
+    stopped = true;
+    if (vadTimer) clearInterval(vadTimer);
+    if (releaseTimer) clearTimeout(releaseTimer);
+    if (inFlight) inFlight.abort();
+    try {
+      if (recording) recorder?.stop();
+    } catch {
+      /* noop */
+    }
+    recording = false;
+    try {
+      audioEl?.pause?.();
+    } catch {
+      /* noop */
+    }
+    if (audioUrl) deps.revokeObjectURL(audioUrl);
+    try {
+      localStream?.getTracks?.().forEach((t) => t.stop());
+    } catch {
+      /* noop */
+    }
+    try {
+      ctx?.close?.();
+    } catch {
+      /* noop */
+    }
+    state('idle');
+  };
+
+  return {
+    start,
+    stop,
+    pressTalk,
+    releaseTalk,
+    setTalkMode,
+    getTalkMode: () => talkMode,
+    setHoldMuted,
+    interrupt,
+    toggleMute,
+    sendInstruction,
+    isUserSpeaking: () => recording,
+    getLocalStream: () => localStream,
+    getRemoteStream: () => dest?.stream || null,
+    getTranscript: () => transcript.slice(),
+  };
+}
+
+export default createPipelineSession;

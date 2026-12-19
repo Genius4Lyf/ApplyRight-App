@@ -207,6 +207,19 @@ const AdminSettings = () => {
       }
     }
 
+    // ARIA call engine (voice plan stage 2)
+    if (
+      (settings.ariaLive?.engine || 'realtime') !==
+      (originalSettings.ariaLive?.engine || 'realtime')
+    ) {
+      changesList.push({
+        category: 'Voice',
+        key: 'ARIA call engine',
+        oldVal: originalSettings.ariaLive?.engine || 'realtime',
+        newVal: settings.ariaLive?.engine || 'realtime',
+      });
+    }
+
     // Check Voice (Interview Mode TTS provider)
     if (
       (settings.tts?.provider || 'elevenlabs') !== (originalSettings.tts?.provider || 'elevenlabs')
@@ -869,6 +882,35 @@ const AdminSettings = () => {
                       </div>
                       <p className="text-xs text-slate-400">{promoStatus(settings)}</p>
                     </div>
+                  </div>
+                </div>
+
+                {/* ARIA call engine (voice plan stage 2) */}
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <Globe className="w-5 h-5 text-primary" />
+                    ARIA call engine
+                  </h3>
+                  <div className="bg-slate-50 border border-slate-100 rounded-xl p-6">
+                    <p className="block text-sm font-semibold text-slate-700 mb-2">
+                      Which engine runs new ARIA calls
+                    </p>
+                    <CustomSelect
+                      value={settings.ariaLive?.engine || 'realtime'}
+                      onChange={(e) => handleChange('ariaLive', 'engine', e.target.value)}
+                      options={[
+                        { value: 'realtime', label: 'Realtime (today, about ₦45 a minute)' },
+                        {
+                          value: 'pipeline',
+                          label: 'ElevenLabs (cheaper, about ₦25 a minute)',
+                        },
+                      ]}
+                      className="w-full max-w-xs"
+                    />
+                    <p className="text-xs text-slate-500 mt-2">
+                      The ElevenLabs engine needs ELEVENLABS_API_KEY on the server. Without it,
+                      calls stay on Realtime. Calls already in progress are not affected.
+                    </p>
                   </div>
                 </div>
 

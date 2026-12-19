@@ -1,5 +1,6 @@
 import api from '../services/api';
 import { createRealtimeSession, isRealtimeSupported } from './realtime';
+import { createPipelineSession } from './ariaPipeline';
 
 // Aria Live — the browser half of a spoken CV build.
 //
@@ -120,6 +121,7 @@ export function createAriaCall({
   let runningSince = 0;
   let holding = false;
   let holdTimer = null;
+  let engine = 'realtime';
   let closed = false;
   let clock = null;
   let warned = false;
@@ -212,7 +214,15 @@ export function createAriaCall({
     reservationId = data.reservationId;
     reservedSec = data.reservedSec || 0;
 
-    session = createRealtimeSession({
+    // The server says which engine runs this call (admin switch): today's realtime model, or
+    // the cheaper ElevenLabs engine, which goes turn by turn through our server. Both take
+    // the same options and give the same controls, so the rest of this file is shared.
+    const createSession =
+      data.engine === 'pipeline'
+        ? (opts) => createPipelineSession({ ...opts, reservationId: data.reservationId })
+        : createRealtimeSession;
+    engine = data.engine === 'pipeline' ? 'pipeline' : 'realtime';
+    session = createSession({
       preferTalkMode,
       onTalkMode: (mode, info) => {
         try {
@@ -305,6 +315,8 @@ export function createAriaCall({
     /** Talking time so far, in seconds. Time on hold is not counted. */
     activeSeconds: () => (startedAt ? activeSec() : 0),
     isHolding: () => holding,
+    /** 'realtime' | 'pipeline' — which engine the server chose for this call. */
+    getEngine: () => engine,
     /** Close a held call. The transcript was handed over when the hold began. */
     endHold: () => finish(END_REASONS.HOLD_CLOSED),
     /**
