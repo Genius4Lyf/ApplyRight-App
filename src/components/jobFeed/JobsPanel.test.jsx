@@ -44,6 +44,9 @@ const renderPanel = (props = {}) =>
 
 beforeEach(() => {
   Object.values(svc).forEach((f) => f.mockReset());
+  localStorage.clear();
+  // Most of these read the list; the cards have their own tests below.
+  localStorage.setItem('arJobsView', 'list');
 });
 afterEach(cleanup);
 
@@ -106,6 +109,52 @@ describe('the Jobs tab', () => {
     renderPanel();
     fireEvent.click(await screen.findByRole('button', { name: t('jobFeed.tryAgain') }));
     expect(await screen.findByText('Admin Officer')).toBeTruthy();
+  });
+});
+
+describe('the jobs as cards', () => {
+  const second = { ...JOB, id: 'j2', title: 'Sales Executive' };
+  beforeEach(() => {
+    localStorage.setItem('arJobsView', 'cards');
+    svc.getWeek.mockResolvedValue({ cv: { id: 'd1' }, weekOf: '2026-12-14', jobs: [JOB, second] });
+  });
+
+  it('saves the job on the right, which then shows in Saved', async () => {
+    svc.save.mockResolvedValue({ saved: true });
+    svc.getSaved.mockResolvedValue({ jobs: [{ ...JOB, saved: true }] });
+    renderPanel();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: t('jobFeed.swipe.saveAria', { title: 'Admin Officer' }),
+      })
+    );
+    await waitFor(() => expect(svc.save).toHaveBeenCalledWith('j1'));
+    expect(await screen.findByText(t('jobFeed.swipe.left', { count: 1 }))).toBeTruthy();
+  });
+
+  it('skips on the left without saving, and remembers it for the week', async () => {
+    renderPanel();
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: t('jobFeed.swipe.skipAria', { title: 'Admin Officer' }),
+      })
+    );
+    expect(svc.save).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem('arJobsSkipped:2026-12-14'))).toEqual(['j1']);
+    expect(
+      await screen.findByRole('button', {
+        name: t('jobFeed.swipe.skipAria', { title: 'Sales Executive' }),
+      })
+    ).toBeTruthy();
+  });
+
+  it('says when the week is done, and offers the list and the saved jobs', async () => {
+    localStorage.setItem('arJobsSkipped:2026-12-14', JSON.stringify(['j1', 'j2']));
+    renderPanel();
+    expect(await screen.findByText(t('jobFeed.swipe.doneTitle'))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t('jobFeed.swipe.seeList') }));
+    expect(await screen.findByText('Admin Officer')).toBeTruthy();
+    expect(localStorage.getItem('arJobsView')).toBe('list');
   });
 });
 
