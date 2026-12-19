@@ -26,6 +26,7 @@ const DARK_ELIGIBLE_PREFIXES = [
   '/feedback/dashboard',
   '/jobs',
   '/agent', // CV-agent workspace (dashboard, clients)
+  '/__studio-demo', // screenshot harness only (do not merge)
 ];
 
 /**
