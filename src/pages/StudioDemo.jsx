@@ -5,6 +5,9 @@ import DrawerMenuIcon from '../components/workspace/DrawerMenuIcon';
 import AriaOrbit from '../components/cv/AriaOrbit';
 import AriaMessageText from '../components/cv/AriaMessageText';
 import StudioBottomNav from '../components/ariaStudio/StudioBottomNav';
+import PinnedEntryCard from '../components/ariaStudio/PinnedEntryCard';
+import SignOutConfirm from '../components/SignOutConfirm';
+import { toast } from 'sonner';
 import SessionRail from '../components/ariaStudio/SessionRail';
 import { useTranslation } from 'react-i18next';
 import { AriaStudioContext } from '../context/AriaStudioContext';
@@ -253,11 +256,25 @@ const PickCard = ({ picked, setPicked, t }) => (
   </div>
 );
 
+const DEMO_ROLE = {
+  _sortId: 'demo-role',
+  title: 'Maintenance Intern',
+  company: 'Delta Energy Services',
+  startDate: '2023-02',
+  endDate: '2023-08',
+  description:
+    'Logged daily checks on 12 pumps and flagged 3 faults before they caused downtime.\nWrote shift handover notes the night crew used to pick up open jobs.',
+};
+
 const ChatView = ({ t, picked, setPicked }) => {
+  React.useEffect(() => {
+    if (QS.get('toast')) toast.success('Saved to your CV', { duration: 600000 });
+  }, []);
   const [draft, setDraft] = useState('I also trained two new interns');
   return (
     <div className="studio-col-chat relative flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
       {QS.get('picker') && <ThemePickerCard onClose={() => {}} />}
+      <SignOutConfirm open={!!QS.get('signout')} onCancel={() => {}} onConfirm={() => {}} />
       <div aria-hidden="true" className="studio-top-fade pointer-events-none absolute inset-x-0 top-0 z-0 h-28" />
       <div className="relative z-10 flex items-center gap-2 px-3 pt-3 pb-2">
         <button
@@ -266,6 +283,21 @@ const ChatView = ({ t, picked, setPicked }) => {
         >
           <DrawerMenuIcon className="h-5 w-5 text-slate-700 dark:text-slate-200" />
         </button>
+        {QS.get('building') ? (
+          <div className="min-w-0 flex-1">
+            <PinnedEntryCard
+              variant="pill"
+              entry={DEMO_ROLE}
+              section="experience"
+              typePicked
+              typeLabel="Internship"
+              defaultExpanded={QS.get('building') === 'room'}
+              onNextRole={() => {}}
+              onDone={() => {}}
+              onCancel={() => {}}
+            />
+          </div>
+        ) : (
         <div
           className={`flex min-w-0 flex-1 items-center gap-2 rounded-full px-4 py-1.5 ${FLOATING_PILL}`}
         >
@@ -275,6 +307,7 @@ const ChatView = ({ t, picked, setPicked }) => {
           </div>
           <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
         </div>
+        )}
         <div className={`flex shrink-0 items-center gap-0.5 rounded-full p-1 ${FLOATING_PILL}`}>
           <span className="inline-flex h-9 items-center rounded-full px-2.5 font-heading text-[15px] font-bold tabular-nums text-amber-600 dark:text-amber-400">
             74
