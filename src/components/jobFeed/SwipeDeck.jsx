@@ -32,6 +32,10 @@ const hintSeen = () => {
   }
 };
 
+// A steady colour per job (themes such as ApplyRight give each card its own tint),
+// taken from the id so a card keeps its colour as the deck moves.
+const tintOf = (id = '') => [...String(id)].reduce((n, c) => n + c.charCodeAt(0), 0) % 4;
+
 const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
@@ -49,6 +53,7 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   return (
     <motion.div
       className="absolute inset-0"
+      data-tint={tintOf(job.id)}
       style={top ? { x, rotate } : undefined}
       drag={top ? 'x' : false}
       dragSnapToOrigin
