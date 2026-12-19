@@ -263,6 +263,16 @@ function logBlobError(e) {
 // server-side and are deliberately NOT duplicated here.
 const isPaywall = (e) => e?.code === 'NEED_DOWNLOAD';
 
+// A finished download may have spent a pass, so anything showing the pass count
+// ("2 of 5 used" on the download button) refetches. Harmless when nothing was spent.
+const announceDownloadSpent = () => {
+  try {
+    window.dispatchEvent(new Event('entitlement_updated'));
+  } catch {
+    /* no window (tests) — nothing to refresh */
+  }
+};
+
 /**
  * Render the on-screen CV to PDF and hand the file over.
  *
@@ -324,6 +334,7 @@ export async function downloadPdf({
     );
 
     await downloadBlob(blob, buildDownloadFilename(userProfile, kind, 'pdf'));
+    announceDownloadSpent();
     return { ok: true };
   } catch (e) {
     console.error('PDF Download Error Details:', e);
@@ -361,6 +372,7 @@ export async function downloadDocx({
     // The filename uses the RAW profile while the document body uses the merged one —
     // preserving ResumeReview's existing split rather than quietly changing filenames.
     await downloadBlob(blob, buildDownloadFilename(filenameProfile ?? userProfile, kind, 'docx'));
+    announceDownloadSpent();
     return { ok: true };
   } catch (e) {
     console.error('DOCX Download Error Details:', e);

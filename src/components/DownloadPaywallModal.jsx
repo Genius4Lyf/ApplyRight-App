@@ -2,24 +2,36 @@ import React, { useState } from 'react';
 import AriaLoader from './ui/AriaLoader';
 import { createPortal } from 'react-dom';
 import { useTranslation, Trans } from 'react-i18next';
-import { Download, X, FileCheck2, ScanLine, Sparkles, ShieldCheck } from 'lucide-react';
+import { Check, ShieldCheck, X } from 'lucide-react';
 import billingService from '../services/billing.service';
 import { toast } from 'sonner';
-import { formatNgn, formatUsd, DOWNLOAD_PASS } from '../lib/plans';
+import { formatNgn, formatUsd, DOWNLOAD_PASS, DOWNLOAD_PACK, percentOff } from '../lib/plans';
 import { stashCheckoutFormat } from '../lib/cvDownload';
 import useBillingRegion from '../hooks/useBillingRegion';
 
-// Shown when a download is blocked (no pass / not subscribed). Two ways forward:
-//   - one-time single-download pass (DOWNLOAD_PASS, Flutterwave hosted checkout)
-//   - any paid subscription (unlimited downloads)
-// The copy sells the real PDF over a screenshot: ATS-readable selectable text,
-// crisp print quality, exact template formatting.
+// Shown when a download is blocked because the user has no pass left. Two ways to pay
+// (owner's decision, 2026-12-19):
+//   - one CV download: ₦200, shown against ₦500 struck through
+//   - five CV passes: ₦1,000, shown against ₦2,500 struck through
+// Both go through the Flutterwave hosted checkout and land in the same pass balance, so
+// once someone owns passes the download button spends them directly and this never opens.
+//
+// The bundle has no dollar price yet, so a USD payer sees the single download only.
+//
+// Duet-clean (GENIUS, Dec 2026): a bottom sheet on the phone, a plain white card on wider
+// screens, the two choices as grouped rows, no grey panels.
+//
 // `returnPath`: where checkout comes back to, when that is not the page this modal is on.
 // The CV Studio can be open inside Aria Studio on a phone, and the auto-download on return
 // lives on the Studio's own page, /resume/:id.
+
+const money = (n) => (Number.isInteger(n) ? formatUsd(n) : `$${Number(n).toFixed(2)}`);
+
 const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf', returnPath }) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
+  // The bundle is the better deal, so it starts selected.
+  const [choice, setChoice] = useState(DOWNLOAD_PACK.id);
   const { currency: regionCurrency, showToggle, resolved, overrideToNigeria } = useBillingRegion();
   // The user's explicit toggle pick, if any — takes priority over the resolved
   // region. Derived (not effect-synced): null before resolve means the price
@@ -35,19 +47,22 @@ const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf', retur
   if (!open) return null;
 
   const priceReady = currency != null;
-  const price = !priceReady
-    ? null
-    : currency === 'USD'
-      ? formatUsd(DOWNLOAD_PASS.priceUsd)
-      : formatNgn(DOWNLOAD_PASS.priceNgn);
+  const isUsd = currency === 'USD';
+  // No dollar price for the bundle yet: in USD the single download is the only option.
+  const options = isUsd ? [DOWNLOAD_PASS] : [DOWNLOAD_PACK, DOWNLOAD_PASS];
+  const selected = options.find((o) => o.id === choice) || options[0];
 
-  const buySingle = async () => {
+  const priceOf = (item) => (isUsd ? money(item.priceUsd) : formatNgn(item.priceNgn));
+  // Struck-through "was" price: naira only, because only naira has a list price.
+  const wasOf = (item) => (!isUsd && item.listPriceNgn ? formatNgn(item.listPriceNgn) : null);
+
+  const buy = async () => {
     setLoading(true);
     try {
       // Stash where we are so BillingReturn sends the user back to this exact CV
       // page (with ?paid=1) after paying, instead of the dashboard. The download
-      // page auto-fires the download on return — this is a one-time pass, so we
-      // deliver the file immediately rather than making them hunt for it again.
+      // page auto-fires the download on return, which spends the first pass, so the
+      // file arrives without a second tap.
       //
       // The FORMAT rides along for the same reason the template id does: checkout is a
       // full page navigation, so nothing in memory survives it. Without this the return
@@ -62,7 +77,7 @@ const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf', retur
       } catch {
         /* non-fatal — falls back to the dashboard */
       }
-      const { link } = await billingService.checkout('download_single', currency);
+      const { link } = await billingService.checkout(selected.id, currency);
       if (!link) throw new Error('No link');
       window.location.href = link; // hosted checkout; returns to /billing/return
     } catch (e) {
@@ -72,113 +87,184 @@ const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf', retur
     }
   };
 
+  const currencyPill = (code, label) => (
+    <button
+      type="button"
+      onClick={() => setManualCurrency(code)}
+      className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
+        currency === code
+          ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+          : 'text-slate-500 dark:text-slate-400'
+      }`}
+    >
+      {label}
+    </button>
+  );
+
+  const was = priceReady ? wasOf(selected) : null;
+
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-w-sm w-full p-6 relative">
+    <div className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="download-paywall-title"
+        className="relative w-full max-w-sm rounded-t-3xl bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-xl dark:bg-slate-900 sm:rounded-3xl sm:pb-5 sm:pt-5"
+      >
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 sm:hidden" />
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700"
+          className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           aria-label={t('common.close')}
         >
-          <X className="w-5 h-5" />
+          <X className="h-5 w-5" />
         </button>
 
-        <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-900 dark:text-slate-100 mb-4">
-          <Download className="w-6 h-6" />
-        </div>
-        <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">
-          {t('billing.downloadPaywall.title')}
+        <h3
+          id="download-paywall-title"
+          className="pr-8 text-[19px] font-semibold tracking-tight text-slate-900 dark:text-white"
+        >
+          {t('billing.downloadPaywall.sheetTitle')}
         </h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
-          {priceReady ? (
-            t('billing.downloadPaywall.subtitle', { price })
-          ) : (
-            <span className="inline-block h-4 w-40 rounded bg-slate-100 dark:bg-slate-800 animate-pulse align-middle" />
-          )}
+        <p className="mt-1 text-[14px] leading-snug text-slate-500 dark:text-slate-400">
+          {t('billing.downloadPaywall.sheetSubtitle')}
         </p>
 
         {/* Currency toggle — NG or unresolved geo only; foreign visitors get
             the quiet "Paying from Nigeria?" escape hatch instead. */}
         {resolved && showToggle && (
-          <div className="flex justify-center gap-1 mb-4 bg-slate-100 dark:bg-slate-800 p-1 rounded-full w-fit mx-auto">
-            <button
-              type="button"
-              onClick={() => setManualCurrency('NGN')}
-              className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
-                currency === 'NGN'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              {t('billing.common.currencyNgn')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setManualCurrency('USD')}
-              className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
-                currency === 'USD'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            >
-              {t('billing.common.currencyUsd')}
-            </button>
-          </div>
-        )}
-        {resolved && !showToggle && (
-          <div className="flex justify-center mb-4">
-            <button
-              type="button"
-              onClick={handleNigeriaOverride}
-              className="text-sm text-slate-500 hover:underline underline-offset-2"
-            >
-              {t('billing.common.payingFromNigeria')}
-            </button>
+          <div className="mt-4 flex w-fit gap-1 rounded-full border border-slate-200 p-1 dark:border-slate-700">
+            {currencyPill('NGN', t('billing.common.currencyNgn'))}
+            {currencyPill('USD', t('billing.common.currencyUsd'))}
           </div>
         )}
 
-        <ul className="space-y-2 mb-5">
-          <li className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-            <ScanLine className="w-4 h-4 text-slate-900 dark:text-slate-100 shrink-0 mt-0.5" />
-            <span>
-              <span className="font-semibold">{t('billing.downloadPaywall.atsTitle')}</span>{' '}
-              {t('billing.downloadPaywall.atsBody')}
-            </span>
-          </li>
-          <li className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-            <FileCheck2 className="w-4 h-4 text-slate-900 dark:text-slate-100 shrink-0 mt-0.5" />
-            <span>
-              <span className="font-semibold">{t('billing.downloadPaywall.crispTitle')}</span>{' '}
-              {t('billing.downloadPaywall.crispBody')}
-            </span>
-          </li>
-          <li className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-            <Sparkles className="w-4 h-4 text-slate-900 dark:text-slate-100 shrink-0 mt-0.5" />
-            <span>
-              <span className="font-semibold">{t('billing.downloadPaywall.fastTitle')}</span>{' '}
-              {t('billing.downloadPaywall.fastBody')}
-            </span>
-          </li>
-        </ul>
-
-        <button
-          onClick={buySingle}
-          disabled={loading || !priceReady}
-          className="w-full py-3 rounded-xl font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-70"
+        {/* The choices, as one grouped card of rows. */}
+        <div
+          role="radiogroup"
+          aria-label={t('billing.downloadPaywall.sheetTitle')}
+          className="mt-4 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700"
         >
-          {loading ? (
+          {options.map((item, i) => {
+            const isSelected = item.id === selected.id;
+            const isPack = item.id === DOWNLOAD_PACK.id;
+            const off = percentOff(item);
+            const hint = isUsd
+              ? null
+              : isPack
+                ? t('billing.downloadPaywall.packHint', {
+                    each: formatNgn(item.priceNgn / item.passes),
+                    off,
+                  })
+                : t('billing.downloadPaywall.singleHint', { off });
+            const itemWas = priceReady ? wasOf(item) : null;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => setChoice(item.id)}
+                className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/5 ${
+                  i > 0 ? 'border-t border-slate-100 dark:border-slate-800' : ''
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    isSelected
+                      ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
+                      : 'border-slate-300 dark:border-slate-600'
+                  }`}
+                >
+                  {isSelected && <Check className="h-3 w-3" strokeWidth={3} />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-[16px] font-medium text-slate-900 dark:text-white sm:text-[15px]">
+                      {isPack
+                        ? t('billing.downloadPaywall.packLabel')
+                        : t('billing.downloadPaywall.singleLabel')}
+                    </span>
+                    {isPack && (
+                      <span className="rounded-full border border-slate-200 px-2 py-px text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                        {t('billing.common.bestValue')}
+                      </span>
+                    )}
+                  </span>
+                  {hint && (
+                    <span className="mt-0.5 block text-[13px] text-slate-500 dark:text-slate-400">
+                      {hint}
+                    </span>
+                  )}
+                </span>
+                <span className="shrink-0 text-right">
+                  {priceReady ? (
+                    <>
+                      {itemWas && (
+                        <span className="block text-[12px] tabular-nums text-slate-400 line-through dark:text-slate-500">
+                          <span className="sr-only">
+                            {t('billing.downloadPaywall.wasPrice', { price: itemWas })}
+                          </span>
+                          <span aria-hidden="true">{itemWas}</span>
+                        </span>
+                      )}
+                      <span className="block text-[16px] font-semibold tabular-nums text-slate-900 dark:text-white">
+                        {priceOf(item)}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="inline-block h-4 w-12 animate-pulse rounded bg-slate-100 align-middle dark:bg-slate-800" />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="mt-3 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
+          {selected.passes > 1
+            ? t('billing.downloadPaywall.passesNote')
+            : t('billing.downloadPaywall.whyLine')}
+        </p>
+
+        {resolved && !showToggle && (
+          <button
+            type="button"
+            onClick={handleNigeriaOverride}
+            className="mt-2 text-[13px] text-slate-500 underline-offset-2 hover:underline"
+          >
+            {t('billing.common.payingFromNigeria')}
+          </button>
+        )}
+
+        {/* Pay button: the real price, with the old one struck through beside it. */}
+        <button
+          onClick={buy}
+          disabled={loading || !priceReady}
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 text-[15px] font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-70 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+        >
+          {loading || !priceReady ? (
             <AriaLoader inline tone="mono" size={16} label={t('billing.common.starting')} />
-          ) : priceReady ? (
-            <>
-              <Download className="w-5 h-5" /> {t('billing.downloadPaywall.payCta', { price })}
-            </>
           ) : (
-            <AriaLoader inline tone="mono" size={16} label={t('billing.common.starting')} />
+            <>
+              <span>{t('billing.downloadPaywall.payLead')}</span>
+              {was && (
+                <span className="font-normal text-white/50 line-through dark:text-slate-900/40">
+                  <span className="sr-only">
+                    {t('billing.downloadPaywall.wasPrice', { price: was })}
+                  </span>
+                  <span aria-hidden="true">{was}</span>
+                </span>
+              )}
+              <span className="tabular-nums">{priceOf(selected)}</span>
+            </>
           )}
         </button>
 
-        <div className="flex items-start gap-2 mt-4 text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
-          <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+        <div className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             <Trans
               i18nKey="billing.common.paymentTrustNote"

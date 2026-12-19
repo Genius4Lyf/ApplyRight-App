@@ -104,6 +104,8 @@ import LoadingScreen from '../components/LoadingScreen'; // Full-screen loading 
 import ScreenshotCover from '../components/ScreenshotCover';
 import { useScreenshotGuard } from '../hooks/useScreenshotGuard';
 import DownloadPaywallModal from '../components/DownloadPaywallModal';
+import DownloadPassPill, { DownloadPassHeader } from '../components/DownloadPassPill';
+import { useDownloadPasses } from '../hooks/useDownloadPasses';
 import LengthCoach from '../components/cv/LengthCoach';
 import SummaryTrim from '../components/cv/SummaryTrim';
 import RoleTrim from '../components/cv/RoleTrim';
@@ -186,6 +188,9 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
   const [isDownloadingDocx, setIsDownloadingDocx] = useState(false);
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false); // PDF/Word split menu
   const [downloadSheetOpen, setDownloadSheetOpen] = useState(false); // mobile PDF/Word bottom sheet
+  // Download passes the user owns ("2 of 5 used"). Shown on the Download button, so
+  // someone with passes sees what they have and downloads without a paywall.
+  const downloadPasses = useDownloadPasses();
   // Blur the CV when the page loses focus (snip-tool / alt-tab capture deterrent).
   const screenshotObscured = useScreenshotGuard();
   // Keep the loader visible long enough for users to read a tip even when the
@@ -1806,6 +1811,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
                     <Download className="w-4 h-4" />
                   )}
                   <span>{`Download ${activeTab === 'resume' ? 'CV' : 'Letter'}`}</span>
+                  <DownloadPassPill passes={downloadPasses} />
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>
                 {downloadMenuOpen && (
@@ -1817,8 +1823,9 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
                     />
                     <div
                       role="menu"
-                      className="absolute right-0 top-full mt-2 z-50 w-56 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-1"
+                      className="absolute right-0 top-full mt-2 z-50 w-60 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-1"
                     >
+                      <DownloadPassHeader passes={downloadPasses} />
                       <button
                         type="button"
                         role="menuitem"
@@ -2376,6 +2383,9 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
                   ? 'Working…'
                   : `Download ${activeTab === 'resume' ? 'CV' : 'Letter'}`}
               </span>
+              {!(isDownloading || isDownloadingDocx) && (
+                <DownloadPassPill passes={downloadPasses} />
+              )}
               {downloadSheetOpen ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -2408,6 +2418,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
               className="lg:hidden fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-[0_-4px_20px_rgba(0,0,0,0.15)] pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
             >
               <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" />
+              <DownloadPassHeader passes={downloadPasses} sheet />
               <button
                 type="button"
                 role="menuitem"

@@ -1000,7 +1000,17 @@
       "fastTitle": "Send-ready in one tap",
       "fastBody": "— no retyping into another tool, no AI rebuild. Done in seconds.",
       "payCta": "Pay {{price}} — download",
-      "unlimitedCta": "Go unlimited — see plans"
+      "unlimitedCta": "Go unlimited — see plans",
+      "sheetTitle": "Download your CV",
+      "sheetSubtitle": "Pay for one CV, or get five passes and save.",
+      "singleLabel": "1 CV download",
+      "singleHint": "{{off}}% off",
+      "packLabel": "5 CV passes",
+      "packHint": "{{each}} per CV · {{off}}% off",
+      "payLead": "Pay",
+      "wasPrice": "was {{price}}",
+      "whyLine": "Real text hiring software can read, exact template formatting, no watermark.",
+      "passesNote": "Passes don't expire. One pass covers one download, PDF or Word."
     },
     "plans": {
       "free": {
@@ -1235,6 +1245,13 @@
       "failedBody": "If you were charged, it will reflect shortly — check your balance in the credit store. You were not charged for a cancelled payment.",
       "backToPlans": "Back to the store",
       "backToOrigin": "Back to where you were"
+    },
+    "downloadPasses": {
+      "usedOf": "{{used}} of {{total}} used",
+      "sheetHeading": "Download passes",
+      "passLeft_one": "{{count}} pass left",
+      "passLeft_other": "{{count}} passes left",
+      "usesOne": "This download uses one pass."
     }
   },
   "cvBuilder": {
@@ -5891,7 +5908,8 @@
     },
     "download": {
       "title": "CV download",
-      "blurb": "One clean, watermark-free PDF when your CV is ready to send. Your first one is free."
+      "blurb": "One clean, watermark-free PDF when your CV is ready to send. Your first one is free.",
+      "bundleLead": "Or 5 CV passes for"
     },
     "oneTime": "one-time",
     "perCv": "per CV",
