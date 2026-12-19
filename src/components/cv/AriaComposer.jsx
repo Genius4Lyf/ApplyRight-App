@@ -205,7 +205,7 @@ const AriaComposer = ({
           // switched to a rounded box once the text wrapped, so the shape jumped mid-word.
           // Now it is one shape throughout: it grows with the message (see resizeTextarea),
           // stops at 240px, and scrolls inside after that.
-          className={`relative border bg-white dark:bg-slate-900 transition-[border-color,box-shadow] ${
+          className={`relative border bg-white dark:bg-slate-800 transition-[border-color,box-shadow] ${
             compact
               ? 'rounded-[22px] p-1'
               : 'rounded-[24px] shadow-md shadow-slate-900/10 dark:shadow-black/30 p-1.5'
