@@ -531,8 +531,8 @@ html.pal-brand.dark [data-sonner-toaster][data-sonner-theme] {
 html.pal-applyright:not(.dark) .ar-jobs {
   background-color: #fbf5e7;
 }
-html.pal-applyright:not(.dark) .ar-jobs .sticky.bg-white\/95 {
-  background-color: rgb(251 245 231 / 0.95) !important;
+html.pal-applyright:not(.dark) .ar-jobs .sticky.bg-white {
+  background-color: #fbf5e7 !important;
 }
 html.pal-applyright:not(.dark) .ar-jobs :is(h1, h2) {
   font-family: var(--font-heading);
@@ -572,17 +572,17 @@ html.pal-applyright:not(.dark) .ar-jobs .rounded-\[28px\].bg-white :is(.border-b
 
 /* The list: every job is its own coloured card, and the cards share out the height down
    to the bottom bar, so a short list leaves no empty block under it. */
-html.pal-applyright:not(.dark) .ar-jobs .pb-28:has(ul > li > button) {
+html.pal-applyright:not(.dark) .ar-jobs .pb-28:has(ul[data-job-list]) {
   padding-bottom: 20px;
 }
-html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) {
+html.pal-applyright:not(.dark) .ar-jobs ul[data-job-list] {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 14px;
   min-height: calc(100dvh - 250px);
 }
-html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) > li {
+html.pal-applyright:not(.dark) .ar-jobs ul[data-job-list] > li {
   --tint: #fcefc6;
   --tint-line: #ecd48b;
   flex: 1 1 auto;
@@ -593,19 +593,19 @@ html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) > li {
   padding: 0 18px;
   background-color: var(--tint);
 }
-html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) > li:nth-child(4n + 1) {
+html.pal-applyright:not(.dark) .ar-jobs ul[data-job-list] > li:nth-child(4n + 1) {
   --tint: #fde2d2;
   --tint-line: #f3bea2;
 }
-html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) > li:nth-child(4n + 2) {
+html.pal-applyright:not(.dark) .ar-jobs ul[data-job-list] > li:nth-child(4n + 2) {
   --tint: #d4f3e1;
   --tint-line: #a9dcc0;
 }
-html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) > li:nth-child(4n) {
+html.pal-applyright:not(.dark) .ar-jobs ul[data-job-list] > li:nth-child(4n) {
   --tint: #d3ece8;
   --tint-line: #9fd0c8;
 }
-html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) > li > button {
+html.pal-applyright:not(.dark) .ar-jobs ul[data-job-list] > li > button {
   display: flex;
   flex-direction: column;
   justify-content: center;
