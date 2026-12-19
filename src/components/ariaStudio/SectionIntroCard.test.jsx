@@ -211,3 +211,20 @@ describe('SectionIntroCard — the illustration', () => {
     expect(new Set(arts).size).toBe(arts.length);
   });
 });
+
+// Voice mode: the whole-CV call is a quiet second way in, with its price shown before
+// anything is charged (8 credits a minute, owner's decision 2026-12-19).
+describe('the call option', () => {
+  it('is absent unless the call is on', () => {
+    mount();
+    expect(screen.queryByText(t('ariaStudio.ariaLive.buildCall.cta'))).toBeNull();
+  });
+
+  it('shows the button and its price, and opens the call', () => {
+    const onCall = vi.fn();
+    mount({ onCall });
+    fireEvent.click(screen.getByText(t('ariaStudio.ariaLive.buildCall.cta')));
+    expect(onCall).toHaveBeenCalled();
+    expect(screen.getByText('8 credits a minute. Time on hold is free.')).toBeTruthy();
+  });
+});

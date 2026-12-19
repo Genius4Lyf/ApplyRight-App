@@ -8,6 +8,7 @@ import { CAREER_STAGES } from '../../lib/careerStages';
 import { EXPERIENCE_TYPES, introFor } from '../../lib/sectionIntro';
 import { SECTION_RESEARCH } from '../../lib/sectionResearch';
 import { PROJECT_TYPES } from '../../lib/studioFlow';
+import { CALL_CREDITS_PER_MINUTE } from '../../lib/ariaLive';
 
 // THE BRIEF THAT TEACHES A SECTION BEFORE YOU WALK INTO IT.
 //
@@ -290,6 +291,12 @@ const SectionIntroCard = ({
             <Phone aria-hidden="true" className="h-[17px] w-[17px]" />
             {t('ariaStudio.ariaLive.buildCall.cta')}
           </button>
+        )}
+        {/* What it costs, before anything is charged. */}
+        {onCall && (
+          <p className="aria-keep-size mt-1.5 text-center text-[13px] text-slate-500 dark:text-slate-400">
+            {t('ariaStudio.ariaLive.buildCall.price', { n: CALL_CREDITS_PER_MINUTE })}
+          </p>
         )}
 
         {/* Optional sections get a guilt-free out, stated plainly. */}
