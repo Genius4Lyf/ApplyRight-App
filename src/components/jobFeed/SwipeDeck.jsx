@@ -121,7 +121,7 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
         {top && (
           <>
             <span className="block shrink-0 text-[13px] font-medium text-slate-400 dark:text-slate-500">
-              {matchedLine}
+              {typeof matchedLine === 'function' ? matchedLine(job) : matchedLine}
             </span>
             <span className="mt-4 block shrink-0 text-[15px] text-slate-600 dark:text-slate-300">
               {job.company}

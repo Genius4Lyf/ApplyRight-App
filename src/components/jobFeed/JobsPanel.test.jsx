@@ -102,6 +102,50 @@ describe('the Jobs tab', () => {
     expect(await screen.findByText('Admin Officer')).toBeTruthy();
   });
 
+  it('names the CV the fit is checked against, and lets the person check another', async () => {
+    svc.getWeek.mockResolvedValue({ cv: { id: 'd1' }, jobs: [JOB] });
+    const cvs = [
+      { id: 'd1', title: 'Operations CV' },
+      { id: 'd2', title: 'Sales CV' },
+    ];
+    svc.getJob.mockImplementation((id, cvId) =>
+      Promise.resolve({
+        job: { ...JOB, description: 'Keep stock records.' },
+        cv: cvId === 'd2' ? cvs[1] : cvs[0],
+        bestCvId: 'd1',
+        cvs,
+        requirements: [{ name: 'Excel for stock records', met: cvId !== 'd2' }],
+      })
+    );
+    renderPanel();
+    fireEvent.click(await screen.findByText('Admin Officer'));
+    expect(await screen.findByText('Operations CV')).toBeTruthy();
+    expect(svc.getJob).toHaveBeenLastCalledWith('j1', '');
+
+    fireEvent.click(screen.getByRole('button', { name: t('jobFeed.detail.changeCv') }));
+    const list = screen.getByRole('list', { name: t('jobFeed.detail.yourCvs') });
+    expect(list.textContent).toContain(t('jobFeed.detail.bestFit'));
+    fireEvent.click(screen.getByRole('button', { name: /Sales CV/ }));
+    await waitFor(() => expect(svc.getJob).toHaveBeenLastCalledWith('j1', 'd2'));
+    expect(await screen.findByText(t('jobFeed.detail.notOnCv'))).toBeTruthy();
+    expect(screen.getByText('Sales CV')).toBeTruthy();
+  });
+
+  it('shows no CV switch when the person has one CV', async () => {
+    svc.getWeek.mockResolvedValue({ cv: { id: 'd1' }, jobs: [JOB] });
+    svc.getJob.mockResolvedValue({
+      job: JOB,
+      cv: { id: 'd1', title: 'Operations CV' },
+      bestCvId: 'd1',
+      cvs: [{ id: 'd1', title: 'Operations CV' }],
+      requirements: [{ name: 'Excel for stock records', met: true }],
+    });
+    renderPanel();
+    fireEvent.click(await screen.findByText('Admin Officer'));
+    expect(await screen.findByText('Operations CV')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('jobFeed.detail.changeCv') })).toBeNull();
+  });
+
   it('says so when the jobs do not load, and tries again', async () => {
     svc.getWeek.mockRejectedValueOnce(new Error('down'));
     svc.getWeek.mockResolvedValueOnce({ cv: { id: 'd1' }, jobs: [JOB] });
@@ -155,6 +199,17 @@ describe('the jobs as cards', () => {
     expect(screen.getAllByText(t('jobFeed.swipe.matched')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /^Save / })).toBeNull();
     expect(screen.queryByText(/Hiring/)).toBeNull();
+  });
+
+  it("names the person's best CV for the job on the card", async () => {
+    svc.getWeek.mockResolvedValue({
+      cv: { id: 'd1' },
+      weekOf: '2026-12-14',
+      jobs: [{ ...JOB, cv: { id: 'd2', title: 'Sales CV' } }],
+    });
+    renderPanel();
+    await topCard('Admin Officer');
+    expect(screen.getByText(t('jobFeed.swipe.matchedTo', { title: 'Sales CV' }))).toBeTruthy();
   });
 
   it('saves the job on the right, which then shows in Saved', async () => {

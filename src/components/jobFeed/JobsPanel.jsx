@@ -313,7 +313,11 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
               skipped={skipped}
               onDecide={onDecide}
               onOpen={setOpenId}
-              matchedLine={t('jobFeed.swipe.matched')}
+              matchedLine={(job) =>
+                job.cv?.title
+                  ? t('jobFeed.swipe.matchedTo', { title: job.cv.title })
+                  : t('jobFeed.swipe.matched')
+              }
               onShowList={() => setView('list')}
               onShowSaved={() => setTab('saved')}
             />
