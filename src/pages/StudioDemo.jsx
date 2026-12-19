@@ -7,6 +7,7 @@ import AriaMessageText from '../components/cv/AriaMessageText';
 import StudioBottomNav from '../components/ariaStudio/StudioBottomNav';
 import PinnedEntryCard from '../components/ariaStudio/PinnedEntryCard';
 import SignOutConfirm from '../components/SignOutConfirm';
+import ResumeSessionModal from '../components/ariaStudio/ResumeSessionModal';
 import { toast } from 'sonner';
 import JobsPanel from '../components/jobFeed/JobsPanel';
 import jobFeedService from '../services/jobFeedService';
@@ -277,6 +278,7 @@ const ChatView = ({ t, picked, setPicked }) => {
     <div className="studio-col-chat relative flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
       {QS.get('picker') && <ThemePickerCard onClose={() => {}} />}
       <SignOutConfirm open={!!QS.get('signout')} onCancel={() => {}} onConfirm={() => {}} />
+      <ResumeSessionModal session={QS.get('resume') ? { title: 'Graduate Trainee CV' } : null} onResume={() => {}} onDismiss={() => {}} />
       <div aria-hidden="true" className="studio-top-fade pointer-events-none absolute inset-x-0 top-0 z-0 h-28" />
       <div className="relative z-10 flex items-center gap-2 px-3 pt-3 pb-2">
         <button
