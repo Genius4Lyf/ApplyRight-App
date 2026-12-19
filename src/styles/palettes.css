@@ -387,3 +387,139 @@ html.pal-brand.dark
   background-color: var(--brand-dk) !important;
   color: #191919 !important;
 }
+
+/* ── ARIA's starfield mark (Jobs tab, ApplyRight swatch): her orbit in white on a small
+   navy sky with the gold satellite. In dark mode the sky turns to the raised grey,
+   except on a swatch, which keeps its own colours. ── */
+.ar-star-mark {
+  background:
+    radial-gradient(1px 1px at 22% 28%, #fff 60%, transparent 61%),
+    radial-gradient(1px 1px at 76% 22%, rgba(255, 255, 255, 0.8) 60%, transparent 61%),
+    radial-gradient(1px 1px at 30% 80%, rgba(255, 255, 255, 0.85) 60%, transparent 61%),
+    radial-gradient(
+      circle at 50% 40%,
+      color-mix(in srgb, var(--badge, #0d1728) 70%, #2a3b7a),
+      var(--badge, #0d1728)
+    );
+}
+.ar-star-mark-fixed {
+  background:
+    radial-gradient(1px 1px at 22% 28%, #fff 60%, transparent 61%),
+    radial-gradient(1px 1px at 76% 22%, rgba(255, 255, 255, 0.8) 60%, transparent 61%),
+    radial-gradient(1px 1px at 30% 80%, rgba(255, 255, 255, 0.85) 60%, transparent 61%),
+    radial-gradient(circle at 50% 40%, #1c2a5e, #0d1728) !important;
+}
+.dark .ar-star-mark:not(.ar-star-mark-fixed) {
+  background:
+    radial-gradient(1px 1px at 22% 28%, #fff 60%, transparent 61%),
+    radial-gradient(1px 1px at 76% 22%, rgba(255, 255, 255, 0.7) 60%, transparent 61%),
+    radial-gradient(1px 1px at 30% 80%, rgba(255, 255, 255, 0.75) 60%, transparent 61%),
+    radial-gradient(circle at 50% 40%, #4a4a4a, #2e2e2e);
+}
+.ar-star-mark .aria-orbit {
+  background-color: #e9a23b !important;
+}
+
+/* ── The build stage (the pinned role, its pill in the header and the full-screen
+   room) speaks in the theme's colour instead of green: the live ring, the ticks, the
+   "asking now" dot, the progress bar and the bullet dots. ── */
+html.pal-brand:not(.dark) :is(.ar-build, [data-building-pill], [data-focus-room]) {
+  & .bg-emerald-500 {
+    background-color: var(--brand) !important;
+  }
+  & :is(.bg-emerald-400\/25, .bg-emerald-400\/40, .bg-emerald-400\/60) {
+    background-color: color-mix(in srgb, var(--brand) 28%, transparent) !important;
+  }
+  & .bg-emerald-50 {
+    background-color: var(--brand-soft) !important;
+  }
+  & :is(.text-emerald-600, .text-emerald-700) {
+    color: var(--brand) !important;
+  }
+  & :is(.border-emerald-500, .border-emerald-200\/80) {
+    border-color: var(--brand) !important;
+  }
+  & .hover\:bg-emerald-50\/60:hover {
+    background-color: color-mix(in srgb, var(--brand-soft) 70%, transparent) !important;
+  }
+}
+html.pal-brand.dark :is(.ar-build, [data-building-pill], [data-focus-room]) {
+  & .dark\:bg-emerald-500,
+  & .bg-emerald-500 {
+    background-color: var(--brand-dk) !important;
+    color: #191919 !important;
+  }
+  & :is(.bg-emerald-400\/25, .bg-emerald-400\/40, .bg-emerald-400\/60) {
+    background-color: color-mix(in srgb, var(--brand-dk) 30%, transparent) !important;
+  }
+  & :is(.dark\:bg-emerald-500\/10, .dark\:bg-emerald-500\/15) {
+    background-color: #3a3a3a !important;
+  }
+  & .dark\:text-emerald-400 {
+    color: var(--brand-dk) !important;
+  }
+  & :is(.dark\:border-emerald-500\/30, .border-emerald-500) {
+    border-color: var(--brand-dk) !important;
+  }
+}
+
+/* The ApplyRight theme's build room: the landing page's cream, the role's title in the
+   landing page's serif, the details on a butter card and the achievements on mint. */
+html.pal-applyright:not(.dark) [data-focus-room],
+html.pal-applyright:not(.dark) [data-focus-room] .ar-room-footer {
+  background-color: #fbf5e7 !important;
+}
+html.pal-applyright:not(.dark) [data-focus-room] .ar-room-title {
+  font-family: var(--font-heading);
+  color: #0d1728;
+}
+html.pal-applyright:not(.dark) [data-focus-room] .ar-room-list {
+  border-radius: 20px;
+  padding: 0 16px;
+  background-color: #fcefc6;
+}
+html.pal-applyright:not(.dark) [data-focus-room] .ar-room-list.ar-room-bullets {
+  background-color: #d4f3e1;
+}
+html.pal-applyright:not(.dark) [data-focus-room] .ar-room-list > * {
+  border-color: rgb(13 23 40 / 0.08) !important;
+}
+html.pal-applyright:not(.dark) [data-focus-room] .bg-slate-200 {
+  background-color: rgb(13 23 40 / 0.1) !important;
+}
+html.pal-applyright:not(.dark) [data-focus-room] .ar-room-footer .bg-white {
+  background-color: #fffdf8 !important;
+}
+
+/* The sign-out sheet: cream with a serif title in the ApplyRight theme. */
+html.pal-applyright:not(.dark) .ar-sheet {
+  background-color: #fbf5e7 !important;
+}
+html.pal-applyright:not(.dark) .ar-sheet .ar-sheet-title {
+  font-family: var(--font-heading);
+  color: #0d1728;
+}
+
+/* ── Notifications (toasts): success in the theme's colour instead of green, and dark
+   toasts in dark mode. ── */
+html.pal-brand:not(.dark) [data-sonner-toaster][data-sonner-theme] {
+  --success-bg: var(--brand-soft);
+  --success-border: color-mix(in srgb, var(--brand) 22%, transparent);
+  --success-text: var(--brand);
+}
+html.pal-applyright:not(.dark) [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: #fffdf8;
+  --normal-border: rgb(13 23 40 / 0.1);
+  --normal-text: #0d1728;
+}
+html.dark [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: #262626;
+  --normal-border: #3a3a3a;
+  --normal-text: #f1f1f1;
+  --success-bg: #262626;
+  --success-border: #3a3a3a;
+  --success-text: #f1f1f1;
+}
+html.pal-brand.dark [data-sonner-toaster][data-sonner-theme] {
+  --success-text: var(--brand-dk);
+}
