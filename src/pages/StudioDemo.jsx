@@ -325,7 +325,7 @@ const ChatView = ({ t, picked, setPicked }) => {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-10">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-10 max-w-[760px] w-full mx-auto bg-white dark:bg-slate-900">
         <div className="flex flex-col gap-5">
           <div className="px-1 text-[17px] leading-6 text-[rgb(31,31,31)] dark:text-slate-100">
             <AriaMessageText text="Let's do your internship at Delta Energy Services. What did a normal week look like for you there?" />
