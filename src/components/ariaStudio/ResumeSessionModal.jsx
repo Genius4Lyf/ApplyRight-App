@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { History } from 'lucide-react';
+import AriaStarMark from '../AriaStarMark';
 import { useTranslation, Trans } from 'react-i18next';
 
 // "Pick up where you left off?"
@@ -36,7 +36,7 @@ const ResumeSessionModal = ({ session, busy, onResume, onDismiss }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 dark:bg-black/60"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="studio-resume-title"
@@ -47,42 +47,38 @@ const ResumeSessionModal = ({ session, busy, onResume, onDismiss }) => {
         type="button"
         aria-label={t('ariaStudio.resumeSession.startFresh')}
         onClick={onDismiss}
-        className="absolute inset-0 cursor-default"
+        className="absolute inset-0 cursor-default bg-black/40"
       />
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
-            <History className="h-6 w-6 text-slate-700 dark:text-slate-200" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3
-              id="studio-resume-title"
-              className="text-xl font-bold text-slate-900 dark:text-slate-100"
-            >
-              {t('ariaStudio.resumeSession.title')}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              <Trans
-                i18nKey="ariaStudio.resumeSession.body"
-                values={{ name }}
-                components={{
-                  b: <span className="font-semibold text-slate-800 dark:text-slate-100" />,
-                }}
-              />
-            </p>
-            {/* The reassurance is the point of this modal, not a footnote to it. */}
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              {t('ariaStudio.resumeSession.safeEitherWay')}
-            </p>
-          </div>
-        </div>
+      {/* The same calm card as sign out: ARIA's mark, the question, the CV by name, and two
+          clear choices. No icon tile, no grey. */}
+      <div className="ar-sheet relative w-full max-w-[380px] rounded-[28px] bg-white p-6 shadow-[0_18px_50px_-12px_rgba(15,23,42,0.35)] dark:bg-slate-800 dark:shadow-black/50">
+        <AriaStarMark size={36} />
+        <h3
+          id="studio-resume-title"
+          className="ar-sheet-title mt-4 text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white"
+        >
+          {t('ariaStudio.resumeSession.title')}
+        </h3>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+          <Trans
+            i18nKey="ariaStudio.resumeSession.body"
+            values={{ name }}
+            components={{
+              b: <span className="font-semibold text-slate-900 dark:text-white" />,
+            }}
+          />
+        </p>
+        {/* The reassurance is the point of this modal, not a footnote to it. */}
+        <p className="mt-2 text-[14px] leading-relaxed text-slate-500 dark:text-slate-400">
+          {t('ariaStudio.resumeSession.safeEitherWay')}
+        </p>
 
         <div className="mt-6 flex flex-col gap-2">
           <button
             type="button"
             onClick={onResume}
             disabled={busy}
-            className="btn-primary w-full py-2.5 text-sm disabled:opacity-50"
+            className="h-12 w-full rounded-full bg-slate-900 text-[15px] font-semibold text-white transition-transform active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-slate-900"
           >
             {busy ? t('ariaStudio.resumeSession.opening') : t('ariaStudio.resumeSession.continue')}
           </button>
@@ -90,7 +86,7 @@ const ResumeSessionModal = ({ session, busy, onResume, onDismiss }) => {
             type="button"
             onClick={onDismiss}
             disabled={busy}
-            className="btn-secondary w-full py-2.5 text-sm disabled:opacity-50"
+            className="h-12 w-full rounded-full text-[15px] font-semibold text-slate-600 transition-colors hover:bg-slate-900/[0.04] disabled:opacity-50 dark:text-slate-300 dark:hover:bg-white/[0.06]"
           >
             {t('ariaStudio.resumeSession.startFresh')}
           </button>
