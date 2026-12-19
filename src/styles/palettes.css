@@ -723,16 +723,16 @@ html.pal-applyright:not(.dark) .studio-col-chat .absolute.inset-0.z-30.bg-white 
 
 /* ── Scrollbars wear the theme (asked Dec 19) ─────────────────────────────────────
    Every scrolling list in the signed-in app gets a thin, round thumb in a soft tint of
-   the theme's colour on a clear track, and the lighter tone in dark mode. Places that
+   the theme's accent (ApplyRight's gold, Ember's coral, Violet's violet) on a clear track, and the lighter tone in dark mode. Places that
    hide their scrollbar on purpose (the chat, swipe rows) keep it hidden. Chrome and
    Safari take the ::-webkit rules; Firefox, which has none, gets the standard ones. */
 html[class*='pal-'] {
-  --ar-scroll-thumb: color-mix(in srgb, var(--brand, #1a1a1a) 28%, transparent);
-  --ar-scroll-thumb-hover: color-mix(in srgb, var(--brand, #1a1a1a) 48%, transparent);
+  --ar-scroll-thumb: color-mix(in srgb, var(--aria-accent, #1a1a1a) 55%, transparent);
+  --ar-scroll-thumb-hover: color-mix(in srgb, var(--aria-accent, #1a1a1a) 80%, transparent);
 }
 html[class*='pal-'].dark {
-  --ar-scroll-thumb: color-mix(in srgb, var(--brand-dk, #a3a3a3) 38%, transparent);
-  --ar-scroll-thumb-hover: color-mix(in srgb, var(--brand-dk, #a3a3a3) 60%, transparent);
+  --ar-scroll-thumb: color-mix(in srgb, var(--brand-dk, #a3a3a3) 50%, transparent);
+  --ar-scroll-thumb-hover: color-mix(in srgb, var(--brand-dk, #a3a3a3) 75%, transparent);
 }
 @supports not selector(::-webkit-scrollbar) {
   html[class*='pal-'] :not(.chat-scroll, .scrollbar-none) {
@@ -741,8 +741,8 @@ html[class*='pal-'].dark {
   }
 }
 html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar-track,
 html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar-corner {
