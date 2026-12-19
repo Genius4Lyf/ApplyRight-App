@@ -21,9 +21,14 @@ export default function CallDemo() {
   const [pressing, setPressing] = useState(view === 'listening');
   const picks = useMemo(() => new Set([0, 1]), []);
 
+  // The layout clears palette classes on routes it does not know, after this effect runs,
+  // so the harness re-applies its palette once the page has settled.
   useEffect(() => {
-    applyPaletteClass(palette, true);
-    return () => applyPaletteClass(palette, false);
+    const id = setInterval(() => applyPaletteClass(palette, true), 300);
+    return () => {
+      clearInterval(id);
+      applyPaletteClass(palette, false);
+    };
   }, [palette]);
 
   const sheetView = view === 'sheet' || view === 'write';
