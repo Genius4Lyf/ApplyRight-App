@@ -268,7 +268,7 @@ const DEMO_ROLE = {
 
 const ChatView = ({ t, picked, setPicked }) => {
   React.useEffect(() => {
-    if (QS.get('toast')) toast.success('Saved to your CV', { duration: 600000 });
+    if (QS.get('toast')) setTimeout(() => toast.success('Saved to your CV', { duration: 600000 }), 1200);
   }, []);
   const [draft, setDraft] = useState('I also trained two new interns');
   return (
