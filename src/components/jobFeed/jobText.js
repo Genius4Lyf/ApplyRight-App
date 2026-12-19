@@ -29,3 +29,52 @@ export const fitLabel = (fit, t) => {
   if (fit.level === 'good') return t('jobFeed.fit.good', { count: gaps });
   return t('jobFeed.fit.stretch', { count: gaps });
 };
+
+// The job's own text as blocks the page can lay out: short lines on their own are the
+// post's headings ("What you'll do"), runs of "• " lines are lists, everything else is a
+// paragraph. The feeds send plain text with line breaks, so this is all the structure there is.
+export const descriptionBlocks = (text = '') => {
+  const blocks = [];
+  const lines = String(text || '').split('\n');
+  let para = [];
+  let list = [];
+  const flushPara = () => {
+    if (para.length) blocks.push({ type: 'p', text: para.join(' ') });
+    para = [];
+  };
+  const flushList = () => {
+    if (list.length) blocks.push({ type: 'ul', items: list });
+    list = [];
+  };
+  lines.forEach((raw, i) => {
+    const line = raw.trim();
+    if (!line) {
+      flushPara();
+      flushList();
+      return;
+    }
+    if (/^[•\-*]\s+/.test(line)) {
+      flushPara();
+      list.push(line.replace(/^[•\-*]\s+/, ''));
+      return;
+    }
+    flushList();
+    const next = (lines[i + 1] || '').trim();
+    const isHeading =
+      line.length <= 60 &&
+      !/[.,;]$/.test(line) &&
+      !para.length &&
+      (next === '' || /^[•\-*]\s+/.test(next) || next.length > line.length);
+    if (isHeading && /[a-z]/i.test(line)) {
+      blocks.push({ type: 'h', text: line.replace(/:$/, '') });
+      return;
+    }
+    para.push(line);
+  });
+  flushPara();
+  flushList();
+  // The page already heads this section "About the role".
+  if (blocks[0]?.type === 'h' && /^about (the )?(role|job|position)$/i.test(blocks[0].text))
+    blocks.shift();
+  return blocks;
+};
