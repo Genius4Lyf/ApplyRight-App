@@ -80,7 +80,10 @@ describe('ARIA finishing puts the call on hold', () => {
     call.endHold();
 
     expect(onEnded).toHaveBeenCalledWith({ reason: END_REASONS.HOLD_CLOSED, durationSec: 90 });
-    expect(api.post).toHaveBeenCalledWith('/aria-live/end', { reservationId: 'r1', durationSec: 90 });
+    expect(api.post).toHaveBeenCalledWith('/aria-live/end', {
+      reservationId: 'r1',
+      durationSec: 90,
+    });
   });
 
   it('closes itself before the server would charge the whole reservation', async () => {
@@ -99,7 +102,9 @@ describe('ARIA finishing puts the call on hold', () => {
     vi.advanceTimersByTime(250_000);
     realtime.opts.onFinish();
     vi.advanceTimersByTime(60_000);
-    expect(onEnded).not.toHaveBeenCalledWith(expect.objectContaining({ reason: END_REASONS.TIME_UP }));
+    expect(onEnded).not.toHaveBeenCalledWith(
+      expect.objectContaining({ reason: END_REASONS.TIME_UP })
+    );
   });
 
   it('lets ARIA speak only while on hold', async () => {
@@ -115,6 +120,8 @@ describe('ARIA finishing puts the call on hold', () => {
     const call = createAriaCall({ draftId: 'd1', section: 'experience', onEnded });
     await call.start();
     realtime.opts.onFinish();
-    expect(onEnded).toHaveBeenCalledWith(expect.objectContaining({ reason: END_REASONS.ARIA_FINISHED }));
+    expect(onEnded).toHaveBeenCalledWith(
+      expect.objectContaining({ reason: END_REASONS.ARIA_FINISHED })
+    );
   });
 });

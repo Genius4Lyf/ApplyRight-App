@@ -57,7 +57,10 @@ const CallBulletsSheet = ({
             : t('ariaStudio.ariaLive.hold.keepTrue');
 
   return (
-    <div className="mx-auto w-full max-w-[560px] px-6 pb-8 pt-4 sm:px-8" data-call-bullets-sheet={stage}>
+    <div
+      className="mx-auto w-full max-w-[560px] px-6 pb-8 pt-4 sm:px-8"
+      data-call-bullets-sheet={stage}
+    >
       <h2 className="text-[30px] leading-[1.15] sm:text-[32px]">{heading}</h2>
       <p className="mt-2 text-[17px] leading-snug text-slate-600 dark:text-slate-300">{sub}</p>
 

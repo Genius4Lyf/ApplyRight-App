@@ -156,7 +156,9 @@ const AriaLiveOrb = ({ state = 'connecting', stream, secondsLeft, onEnd, onExpan
             {label}
           </p>
           <p className="mt-0.5 text-[12.5px] text-slate-500 dark:text-slate-400">
-            {onExpand ? t('ariaStudio.ariaLive.screen.tapToOpen') : t('ariaStudio.ariaLive.justTalk')}
+            {onExpand
+              ? t('ariaStudio.ariaLive.screen.tapToOpen')
+              : t('ariaStudio.ariaLive.justTalk')}
           </p>
         </div>
 

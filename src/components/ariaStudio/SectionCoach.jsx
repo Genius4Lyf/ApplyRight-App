@@ -700,9 +700,7 @@ const SectionCoach = ({
   const readAloud = (which) => {
     if (!call?.isHolding?.()) return;
     const lines =
-      which === 'picks'
-        ? [...picks].sort((a, b) => a - b).map((i) => bullets[i])
-        : bullets;
+      which === 'picks' ? [...picks].sort((a, b) => a - b).map((i) => bullets[i]) : bullets;
     const text = readAloudInstruction(lines, { picks: which === 'picks' });
     if (text && call.speak(text)) {
       readingHeardRef.current = false;
@@ -1183,6 +1181,23 @@ const SectionCoach = ({
   // all in three of its four phases, so this is the seam, not a new one.
   // Only when the full-screen call is collapsed (the chevron) does the slim strip stand in the
   // composer's place; tapping it opens the call again.
+  // The job's requirements during a call: on the collapsed strip, and above the controls of
+  // the full-screen call, so "ask me about this" stays one tap away either way.
+  const callRequirementBar = (
+    <RequirementBar
+      rows={requirementRows}
+      onAsk={askRequirement}
+      onUndo={undoDecline}
+      pendingId={pendingRequirementId}
+      askedId={askedRequirementId}
+      onOpen={onBarOpen}
+      onOpenChange={onBarOpenChange}
+      collapseSignal={barCollapseSignal}
+      canAsk={callState !== 'connecting' && !(callSecondsLeft != null && callSecondsLeft <= 75)}
+      onCall
+    />
+  );
+
   const callComposer = phase === 'chat' && call && !callExpanded && !holdSheet && (
     // The whole input surface changing hands. Given its own entrance so the orb arrives
     // rather than replacing the textarea between two frames.
@@ -1195,18 +1210,7 @@ const SectionCoach = ({
           'connecting' (a steer sent then is silently dropped and reports nothing back),
           and inside the last 75 seconds Aria is already being told to wrap up — a steer
           landing in that window would fight it. */}
-      <RequirementBar
-        rows={requirementRows}
-        onAsk={askRequirement}
-        onUndo={undoDecline}
-        pendingId={pendingRequirementId}
-        askedId={askedRequirementId}
-        onOpen={onBarOpen}
-        onOpenChange={onBarOpenChange}
-        collapseSignal={barCollapseSignal}
-        canAsk={callState !== 'connecting' && !(callSecondsLeft != null && callSecondsLeft <= 75)}
-        onCall
-      />
+      {callRequirementBar}
       <AriaLiveOrb
         state={callState}
         stream={callStream}
@@ -1718,6 +1722,7 @@ const SectionCoach = ({
           onToggleMute={toggleCallMute}
           onEnd={endCall}
           onCloseHold={closeHold}
+          footer={phase === 'chat' && call ? callRequirementBar : null}
           holdContent={
             <CallBulletsSheet
               title={entry?.title || ''}

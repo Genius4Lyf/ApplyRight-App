@@ -61,7 +61,9 @@ beforeEach(() => {
     value: { getUserMedia: vi.fn().mockResolvedValue(stream) },
   });
   globalThis.RTCPeerConnection = FakePC;
-  globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, text: async () => 'answer' });
+  globalThis.fetch = vi
+    .fn()
+    .mockResolvedValue({ ok: true, status: 200, text: async () => 'answer' });
 });
 
 afterEach(() => {
@@ -79,7 +81,10 @@ describe('asking for push to talk', () => {
     expect(s.getTalkMode()).toBe('hands-free');
     expect(onTalkMode).not.toHaveBeenCalled();
 
-    serverSays({ type: 'session.updated', session: { audio: { input: { turn_detection: null } } } });
+    serverSays({
+      type: 'session.updated',
+      session: { audio: { input: { turn_detection: null } } },
+    });
     expect(s.getTalkMode()).toBe('hold');
     expect(onTalkMode).toHaveBeenCalledWith('hold', { rejected: false });
   });
@@ -111,7 +116,10 @@ describe('asking for push to talk', () => {
 describe('holding the button', () => {
   const holdMode = async (opts) => {
     const s = await open({ preferTalkMode: 'hold', ...opts });
-    serverSays({ type: 'session.updated', session: { audio: { input: { turn_detection: null } } } });
+    serverSays({
+      type: 'session.updated',
+      session: { audio: { input: { turn_detection: null } } },
+    });
     dc.send.mockClear();
     return s;
   };
@@ -132,7 +140,9 @@ describe('holding the button', () => {
     expect(track.enabled).toBe(false);
     const types = sentTypes();
     expect(types.indexOf('input_audio_buffer.commit')).toBeGreaterThan(-1);
-    expect(types.indexOf('response.create')).toBeGreaterThan(types.indexOf('input_audio_buffer.commit'));
+    expect(types.indexOf('response.create')).toBeGreaterThan(
+      types.indexOf('input_audio_buffer.commit')
+    );
   });
 
   it('a quick tap is thrown away, not answered', async () => {
@@ -180,17 +190,33 @@ describe('ARIA finishing and her words', () => {
       arguments: '{}',
     });
     const out = sent().find((e) => e.type === 'conversation.item.create');
-    expect(out.item).toEqual({ type: 'function_call_output', call_id: 'c1', output: '{"ok":true}' });
+    expect(out.item).toEqual({
+      type: 'function_call_output',
+      call_id: 'c1',
+      output: '{"ok":true}',
+    });
     expect(sentTypes()).not.toContain('response.create');
   });
 
   it('streams her line as she says it', async () => {
     const onAriaText = vi.fn();
     await open({ onAriaText });
-    serverSays({ type: 'response.output_audio_transcript.delta', response_id: 'r1', delta: 'What did ' });
-    serverSays({ type: 'response.output_audio_transcript.delta', response_id: 'r1', delta: 'you do?' });
+    serverSays({
+      type: 'response.output_audio_transcript.delta',
+      response_id: 'r1',
+      delta: 'What did ',
+    });
+    serverSays({
+      type: 'response.output_audio_transcript.delta',
+      response_id: 'r1',
+      delta: 'you do?',
+    });
     expect(onAriaText).toHaveBeenLastCalledWith('What did you do?');
-    serverSays({ type: 'response.output_audio_transcript.delta', response_id: 'r2', delta: 'And then?' });
+    serverSays({
+      type: 'response.output_audio_transcript.delta',
+      response_id: 'r2',
+      delta: 'And then?',
+    });
     expect(onAriaText).toHaveBeenLastCalledWith('And then?');
   });
 });

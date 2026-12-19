@@ -1,5 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+// `motion` is used only via <motion.div> in JSX; this eslint config lacks
+// jsx-uses-vars so it reads as unused — suppress the false positive.
+// eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { AudioLines, ChevronDown, Mic, MicOff, X } from 'lucide-react';
@@ -53,7 +56,9 @@ const ControlButton = ({ label, pressed, disabled, onClick, children, strong = f
     </button>
     <span
       className={`text-[14px] ${
-        strong ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'
+        strong
+          ? 'font-semibold text-slate-900 dark:text-white'
+          : 'text-slate-500 dark:text-slate-400'
       }`}
     >
       {label}
@@ -81,6 +86,7 @@ const AriaCallScreen = ({
   onToggleMute,
   onEnd,
   onCloseHold,
+  footer = null,
 }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
@@ -229,7 +235,9 @@ const AriaCallScreen = ({
             >
               {secondsLeft >= 60
                 ? t('ariaStudio.ariaLive.screen.minLeft', { n: Math.floor(secondsLeft / 60) })
-                : t('ariaStudio.ariaLive.screen.secLeft', { n: Math.max(0, Math.round(secondsLeft)) })}
+                : t('ariaStudio.ariaLive.screen.secLeft', {
+                    n: Math.max(0, Math.round(secondsLeft)),
+                  })}
             </span>
           )}
         </div>
@@ -271,7 +279,10 @@ const AriaCallScreen = ({
 
       {/* On hold: ARIA waits, small, above the sheet. A tall sheet simply covers her. */}
       {holding && (
-        <div className="pointer-events-none absolute inset-x-0 top-[124px] flex justify-center" aria-hidden="true">
+        <div
+          className="pointer-events-none absolute inset-x-0 top-[124px] flex justify-center"
+          aria-hidden="true"
+        >
           <div className="grid h-[72px] w-[72px] place-items-center rounded-full bg-slate-900 dark:bg-slate-800">
             <span className="aria-call-mark scale-[0.62]">
               <span className="aria-call-mark-ring" />
@@ -281,6 +292,9 @@ const AriaCallScreen = ({
           </div>
         </div>
       )}
+
+      {/* Anything the caller adds above the controls (the job's requirements). */}
+      {!holding && footer && <div className="mx-auto w-full max-w-[560px] px-5">{footer}</div>}
 
       {/* Controls. Hidden under the sheet while on hold. */}
       {!holding && (
@@ -322,7 +336,9 @@ const AriaCallScreen = ({
               <button
                 type="button"
                 aria-label={
-                  muted ? t('ariaStudio.ariaLive.screen.unmute') : t('ariaStudio.ariaLive.screen.mute')
+                  muted
+                    ? t('ariaStudio.ariaLive.screen.unmute')
+                    : t('ariaStudio.ariaLive.screen.mute')
                 }
                 aria-pressed={muted}
                 disabled={connecting}
