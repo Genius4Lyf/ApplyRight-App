@@ -1,7 +1,7 @@
 import React from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from 'framer-motion';
-import { MessageCircle, FilePen, LayoutTemplate } from 'lucide-react';
+import { MessageCircle, FilePen, LayoutTemplate, BriefcaseBusiness } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 // THE PHONE'S PAGE SWITCHER — a floating pill at the bottom of Aria Studio.
@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 //   Edit    the live preview, where every line is editable
 //   Studio  the CV Studio (real pages, templates, download), opened IN PLACE: the app
 //           stays where it is and only the page behind the bar changes
+//   Jobs    this week's jobs matched to the CV (voice plan stage 5), also in place
 //
 // CV health is NOT a tab. It is something you glance at, so it stays where it was: the
 // heart at the top right of the chat header.
@@ -29,10 +30,14 @@ const TABS = [
   { id: 'chat', Icon: MessageCircle, labelKey: 'ariaStudio.bottomNav.chat' },
   { id: 'preview', Icon: FilePen, labelKey: 'ariaStudio.bottomNav.edit' },
   { id: 'studio', Icon: LayoutTemplate, labelKey: 'ariaStudio.bottomNav.studio' },
+  // Last, as GENIUS asked (2026-12-19). Open before there is a CV too: the list there
+  // says to build one first, which is the honest answer to "where are my jobs?".
+  { id: 'jobs', Icon: BriefcaseBusiness, labelKey: 'ariaStudio.bottomNav.jobs' },
 ];
 
 // `canSwitch` is false before there is a CV: the bar still shows, so the screen looks the
-// same from the first visit, but Edit and Studio are greyed out and do nothing yet.
+// same from the first visit, but Edit and Studio are greyed out and do nothing yet. Jobs
+// stays open.
 const StudioBottomNav = ({ tab, onSelect, editorReady = false, canSwitch = true }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
@@ -58,7 +63,7 @@ const StudioBottomNav = ({ tab, onSelect, editorReady = false, canSwitch = true 
         {/* eslint-disable-next-line no-unused-vars */}
         {TABS.map(({ id, Icon, labelKey }) => {
           const active = tab === id;
-          const locked = !canSwitch && id !== 'chat';
+          const locked = !canSwitch && id !== 'chat' && id !== 'jobs';
           return (
             <button
               key={id}

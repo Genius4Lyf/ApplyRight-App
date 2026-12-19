@@ -1,6 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { formatRelative } from '../../lib/relativeDate';
-import { Plus, Trash2, Pencil, Copy, MoreHorizontal, Palette } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  Pencil,
+  Copy,
+  MoreHorizontal,
+  Palette,
+  BriefcaseBusiness,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { bandOf } from '../../lib/applicationInsights';
 import { BAND_TEXT, TAG_TONE } from '../../lib/noteStyles';
@@ -50,6 +58,7 @@ const SessionRail = ({
   onNewTailoring,
   onNewCv,
   onOpenThemes,
+  onOpenJobs,
   onOpenGuide,
   onBeforeCreditStore,
 }) => {
@@ -174,6 +183,15 @@ const SessionRail = ({
               <Palette className="h-4 w-4" />
             </span>
             {t('ariaStudio.sessionRail.theme')}
+          </button>
+        )}
+        {/* Jobs for you (voice plan stage 5): the same list as the phone's Jobs tab. */}
+        {onOpenJobs && (
+          <button type="button" onClick={onOpenJobs} className={ACTION_ROW}>
+            <span className={ACTION_ICON}>
+              <BriefcaseBusiness className="h-4 w-4" />
+            </span>
+            {t('ariaStudio.sessionRail.jobs')}
           </button>
         )}
       </div>

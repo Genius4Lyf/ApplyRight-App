@@ -84,7 +84,7 @@ const SessionManager = ({ children }) => {
 // `/dashboard` stays on this list even though the page is gone. It is a redirect to
 // /aria-studio now, and an agent following an old bookmark must be turned around HERE
 // rather than being forwarded into the Studio they are held out of.
-const AGENT_BLOCKED_PREFIXES = ['/dashboard', '/history', '/interview-prep', '/jobs'];
+const AGENT_BLOCKED_PREFIXES = ['/dashboard', '/history', '/interview-prep', '/jobs', '/my-jobs'];
 
 const readUser = () => {
   try {
@@ -257,6 +257,7 @@ const AdminUserDetails = lazyWithRetry(
 );
 const AdminSettings = lazyWithRetry(() => import('./pages/Admin/AdminSettings'), 'AdminSettings');
 const AdminLaunch = lazyWithRetry(() => import('./pages/Admin/AdminLaunch'), 'AdminLaunch');
+const AdminJobPosts = lazyWithRetry(() => import('./pages/Admin/AdminJobPosts'), 'AdminJobPosts');
 const AdminReportStudio = lazyWithRetry(
   () => import('./pages/Admin/AdminReportStudio'),
   'AdminReportStudio'
@@ -330,6 +331,8 @@ const Profile = lazyWithRetry(() => import('./pages/Profile'), 'Profile');
 const Onboarding = lazyWithRetry(() => import('./pages/Onboarding'), 'Onboarding');
 const ForgotPassword = lazyWithRetry(() => import('./pages/ForgotPassword'), 'ForgotPassword');
 const JobSearch = lazyWithRetry(() => import('./pages/JobSearch'), 'JobSearch');
+const MyJobs = lazyWithRetry(() => import('./pages/MyJobs'), 'MyJobs');
+const PostJob = lazyWithRetry(() => import('./pages/PostJob'), 'PostJob');
 
 // The CV workspaces. Big, and entered from the dashboard — never before it.
 const ResumeReview = lazyWithRetry(() => import('./pages/ResumeReview'), 'ResumeReview');
@@ -526,6 +529,29 @@ const router = createBrowserRouter([
         element: (
           <MaintenanceGuard>
             <JobSearch />
+          </MaintenanceGuard>
+        ),
+      },
+      // The Jobs tab as a page (voice plan stage 5): this week's matches from companies'
+      // own careers feeds, and the free post-a-job form. On a phone in Aria Studio the same
+      // list opens in place from the bottom nav.
+      {
+        path: '/my-jobs',
+        element: (
+          <MaintenanceGuard>
+            <ProtectedRoute>
+              <MyJobs />
+            </ProtectedRoute>
+          </MaintenanceGuard>
+        ),
+      },
+      {
+        path: '/post-a-job',
+        element: (
+          <MaintenanceGuard>
+            <ProtectedRoute>
+              <PostJob />
+            </ProtectedRoute>
           </MaintenanceGuard>
         ),
       },
@@ -750,6 +776,14 @@ const router = createBrowserRouter([
         element: (
           <AdminRoute>
             <AdminLaunch />
+          </AdminRoute>
+        ),
+      },
+      {
+        path: '/admin/job-posts',
+        element: (
+          <AdminRoute>
+            <AdminJobPosts />
           </AdminRoute>
         ),
       },

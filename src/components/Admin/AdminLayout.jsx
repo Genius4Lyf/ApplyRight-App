@@ -14,6 +14,7 @@ import {
   Banknote,
   BarChart3,
   Rocket,
+  Briefcase,
 } from 'lucide-react';
 import applyRightIcon from '../../assets/logo/applyright-icon-black.png';
 import GlobalBanner from '../GlobalBanner';
@@ -32,6 +33,7 @@ const AdminLayout = ({ children }) => {
     { path: '/admin/feedback', icon: MessageSquare, label: 'Feedback' },
     { path: '/admin/ai-feedback', icon: ThumbsUp, label: 'AI Feedback' },
     { path: '/admin/launch', icon: Rocket, label: 'Launch' },
+    { path: '/admin/job-posts', icon: Briefcase, label: 'Posted jobs' },
     { path: '/admin/settings', icon: Settings, label: 'Settings' },
   ];
 
