@@ -127,9 +127,11 @@ const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf', retur
         >
           {t('billing.downloadPaywall.sheetTitle')}
         </h3>
-        <p className="mt-1 text-[14px] leading-snug text-slate-500 dark:text-slate-400">
-          {t('billing.downloadPaywall.sheetSubtitle')}
-        </p>
+        {options.length > 1 && (
+          <p className="mt-1 text-[14px] leading-snug text-slate-500 dark:text-slate-400">
+            {t('billing.downloadPaywall.sheetSubtitle')}
+          </p>
+        )}
 
         {/* Currency toggle — NG or unresolved geo only; foreign visitors get
             the quiet "Paying from Nigeria?" escape hatch instead. */}
@@ -166,7 +168,7 @@ const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf', retur
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => setChoice(item.id)}
-                className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/5 ${
+                className={`flex w-full items-center gap-3 px-4 py-3.5 text-left ${
                   i > 0 ? 'border-t border-slate-100 dark:border-slate-800' : ''
                 }`}
               >
