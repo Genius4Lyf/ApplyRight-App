@@ -8,7 +8,7 @@
 // Absolute, and it has to be. `og:image` is fetched by crawlers that have no page context
 // to resolve a relative path against, so a leading-slash URL simply fails for them.
 export const SITE_ORIGIN = 'https://applyright.com.ng';
-export const OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+export const OG_IMAGE = `${SITE_ORIGIN}/og-banner.png`;
 
 // Route → the key under `seo.pages` holding that page's title and description.
 //
@@ -16,7 +16,7 @@ export const OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
 // the two guides render their own <Seo>; How to Ace writes document.title in an effect).
 // Two owners for one <title> is a race, so each page has exactly one.
 const PAGE_KEYS = {
-  '/pricing': 'pricing',
+  '/ai-credits': 'aiCredits',
   '/how-it-works': 'howItWorks',
   '/ats-guide': 'atsGuide',
   '/cv-tips': 'cvTips',

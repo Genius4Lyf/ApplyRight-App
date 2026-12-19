@@ -6,6 +6,7 @@ import { CREDIT_COSTS } from '../../lib/credits';
 import AriaCard from './AriaCard';
 import CardEyebrow from './CardEyebrow';
 import SectionIcon from './SectionIcon';
+import { CardRow, CardRows } from './CardRows';
 
 // What building a CV with Aria actually involves, shown up front.
 //
@@ -23,109 +24,75 @@ const BuildRoadmapCard = ({ status = {}, onStart, starting, onUploadInstead }) =
   const { t } = useTranslation();
   return (
     <AriaCard cardKey="roadmap">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-        <CardEyebrow>{t('ariaStudio.buildRoadmap.heresThePlan')}</CardEyebrow>
-        <p className="mt-2 text-[16px] leading-relaxed text-slate-600 dark:text-slate-300">
-          {t('ariaStudio.buildRoadmap.sixSections')}
-        </p>
+      {/* Duet-style (GENIUS, Dec 2026): one white card, the plan and its button up top,
+          and the other way in as a row along the bottom edge rather than a second bordered
+          box with an OR divider above it. */}
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="px-4 pb-4 pt-4">
+          <CardEyebrow>{t('ariaStudio.buildRoadmap.heresThePlan')}</CardEyebrow>
+          <p className="aria-keep-size mt-1.5 text-[16px] leading-snug text-slate-700 dark:text-slate-200 sm:text-[15px]">
+            {t('ariaStudio.buildRoadmap.sixSections')}
+          </p>
 
-        {/* THE PLAN — two per row, the same at every width.
+          {/* THE PLAN — two per row at every width: three even rows, short enough for a
+              phone. The marker is the section's icon, or a tick once it is done. */}
+          <ol className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5">
+            {BUILD_SECTIONS.map((s) => {
+              const done = !!status[s.key];
+              return (
+                <li key={s.key} className="flex min-w-0 items-center gap-2">
+                  <span
+                    className={`shrink-0 ${
+                      done
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-slate-400 dark:text-slate-500'
+                    }`}
+                  >
+                    {done ? (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <SectionIcon section={s.key} className="h-4 w-4" />
+                    )}
+                  </span>
+                  <span
+                    className={`aria-keep-size min-w-0 text-[15px] leading-snug sm:text-[14px] ${
+                      done
+                        ? 'text-slate-400 line-through decoration-1 dark:text-slate-500'
+                        : 'text-slate-800 dark:text-slate-100'
+                    }`}
+                  >
+                    {t(s.labelKey)}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
 
-          It used to render twice: a numbered column on real screens and a flowing
-          "Contact · Work history · Projects ·…" line on phones, because six full-height
-          rows pushed the card's two actual choices below a phone fold. The flowing version
-          solved the height and created a worse problem — the sections wrapped three, then
-          two, then one, so a fixed list of six looked like a ragged paragraph rather than
-          a plan.
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={starting}
+            className="btn-primary aria-keep-size mt-4 h-11 w-full rounded-xl py-0 text-[16px] disabled:opacity-50 sm:h-10 sm:text-[15px]"
+          >
+            {starting
+              ? t('ariaStudio.buildRoadmap.settingUp')
+              : t('ariaStudio.buildRoadmap.startBuilding')}
+          </button>
+        </div>
 
-          A two-column grid is three even rows, which is short enough for the phone case
-          the split was invented for, so the split is gone and there is one rendering to
-          keep honest instead of two.
-
-          The leading badge carries the section's icon, or a tick once it is done — one
-          marker, not a number AND an icon competing beside the same four words. */}
-        <ol className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
-          {BUILD_SECTIONS.map((s) => {
-            const done = !!status[s.key];
-            return (
-              <li key={s.key} className="flex items-center gap-2 min-w-0">
-                {/* Bare glyph, no chip behind it. A filled circle gave six list markers the
-                    visual weight of six buttons, on a card whose only real control is the
-                    one below them — colour alone carries done-vs-pending. */}
-                <span
-                  className={`shrink-0 ${
-                    done
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-400 dark:text-slate-500'
-                  }`}
-                >
-                  {done ? (
-                    <Check className="w-4 h-4" aria-hidden="true" />
-                  ) : (
-                    <SectionIcon section={s.key} className="w-4 h-4" />
-                  )}
-                </span>
-                <span
-                  className={`min-w-0 text-[13px] leading-snug ${
-                    done
-                      ? 'text-slate-400 dark:text-slate-500 line-through decoration-1'
-                      : 'text-slate-700 dark:text-slate-200'
-                  }`}
-                >
-                  {t(s.labelKey)}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-
-        <button
-          type="button"
-          onClick={onStart}
-          disabled={starting}
-          className="btn-primary w-full mt-4 py-2 text-[16px] disabled:opacity-50"
-        >
-          {starting
-            ? t('ariaStudio.buildRoadmap.settingUp')
-            : t('ariaStudio.buildRoadmap.startBuilding')}
-        </button>
-
-        {/* The other way in: bring the CV you already have. Deliberately the QUIETER of the
-          two — building with Aria is the Studio's own path, and this is the shortcut for
-          people who don't need to start from a blank page. The price is stated on the
-          button itself rather than discovered after the file is chosen. */}
+        {/* The other way in: bring the CV you already have. A quiet row, with the price
+            on the row itself rather than discovered after the file is chosen. */}
         {onUploadInstead && (
-          <>
-            <div className="mt-4 flex items-center gap-3" aria-hidden="true">
-              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                {t('ariaStudio.buildRoadmap.or')}
-              </span>
-              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-            </div>
-
-            <button
-              type="button"
+          <CardRows>
+            <CardRow
+              icon={<FileUp className="h-[18px] w-[18px]" />}
+              label={t('ariaStudio.buildRoadmap.uploadTitle')}
+              hint={t('ariaStudio.buildRoadmap.uploadBody')}
+              meta={t('ariaStudio.buildRoadmap.uploadCost', { n: CREDIT_COSTS.CREATE_FROM_UPLOAD })}
               onClick={onUploadInstead}
               disabled={starting}
-              className="mt-3 w-full flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-slate-900 dark:hover:border-slate-100 bg-white dark:bg-slate-900 p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100 disabled:opacity-50"
-            >
-              <span className="shrink-0 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center">
-                <FileUp className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-semibold text-slate-800 dark:text-slate-100">
-                  {t('ariaStudio.buildRoadmap.uploadTitle')}
-                </span>
-                <span className="block mt-0.5 text-[13px] leading-snug text-slate-500 dark:text-slate-400">
-                  {t('ariaStudio.buildRoadmap.uploadBody')}
-                </span>
-              </span>
-              <span className="shrink-0 inline-flex items-center rounded border border-slate-200 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                {t('ariaStudio.buildRoadmap.uploadCost', { n: CREDIT_COSTS.CREATE_FROM_UPLOAD })}
-              </span>
-            </button>
-          </>
+            />
+          </CardRows>
         )}
       </div>
     </AriaCard>

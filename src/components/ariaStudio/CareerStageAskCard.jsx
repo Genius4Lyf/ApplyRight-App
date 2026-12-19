@@ -1,6 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { GraduationCap, Repeat, TrendingUp } from 'lucide-react';
 import AriaCard from './AriaCard';
+import { CardRow, CardRows } from './CardRows';
 import CardEyebrow from './CardEyebrow';
 import { SectionIntroArt, SectionIntroBrief } from './SectionIntroCard';
 import { CAREER_STAGES } from '../../lib/careerStages';
@@ -20,42 +22,45 @@ import { introFor } from '../../lib/sectionIntro';
 // It also states the one thing that cannot be recovered by skipping: inference reads career
 // stage off the shape of the CV and can only ever return student or experienced. "Changing
 // careers" is unreachable that way — it exists only if the user says so here.
+const STAGE_ICONS = { grad: GraduationCap, experienced: TrendingUp, changer: Repeat };
+
 const CareerStageAskCard = ({ onPick, onSkip }) => {
   const { t } = useTranslation();
   return (
     <AriaCard cardKey="careerstage">
-      <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <SectionIntroArt art={introFor('career_stage')?.art} />
 
-        <div className="p-5">
+        <div className="px-4 pb-4 pt-4">
           <CardEyebrow>{t('ariaStudio.chat.careerStage.heading')}</CardEyebrow>
-          <p className="mt-2 text-[16px] leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="aria-keep-size mt-1.5 text-[16px] leading-snug text-slate-700 dark:text-slate-200 sm:text-[15px]">
             {t('ariaStudio.chat.careerStage.body')}
           </p>
 
           <SectionIntroBrief section="career_stage" />
+        </div>
 
-          {/* Stacked and full-width on a phone, inline from `sm` up — three labels of very
-              different lengths wrap into a ragged two-and-one on a narrow screen. */}
-          <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-2">
-            {CAREER_STAGES.map((s) => (
-              <button
+        {/* The stages as one list of rows, Duet-style, instead of three outlined buttons
+            that wrapped into a ragged two-and-one on a narrow screen. */}
+        <CardRows>
+          {CAREER_STAGES.map((s) => {
+            const Icon = STAGE_ICONS[s.k] || GraduationCap;
+            return (
+              <CardRow
                 key={s.k}
-                type="button"
+                icon={<Icon className="h-[18px] w-[18px]" />}
+                label={t(s.labelKey)}
                 onClick={() => onPick(s.k)}
-                className="w-full sm:w-auto text-[16px] font-semibold px-4 py-2.5 sm:py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-              >
-                {t(s.labelKey)}
-              </button>
-            ))}
-          </div>
-          {/* Centred under the stack on a phone, where the choices are full-width and a
-              left-aligned link reads as belonging to the last button rather than to all of
-              them. Back to the left once the buttons sit inline. */}
+              />
+            );
+          })}
+        </CardRows>
+
+        <div className="border-t border-slate-100 px-4 py-2.5 text-center dark:border-slate-800">
           <button
             type="button"
             onClick={onSkip}
-            className="mt-3 w-full sm:w-auto text-center sm:text-left text-[14px] font-semibold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+            className="aria-keep-size text-[14px] font-semibold text-slate-400 transition-colors hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
           >
             {t('ariaStudio.chat.careerStage.skip')}
           </button>

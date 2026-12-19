@@ -52,7 +52,7 @@ const SummaryFixCard = ({
   if (draft) {
     return (
       <AriaCard cardKey="summarydraft">
-        <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
           <CardEyebrow
             icon={
               <SectionIcon section="summary" className="w-3.5 h-3.5 inline-block align-middle" />
@@ -80,7 +80,7 @@ const SummaryFixCard = ({
               type="button"
               onClick={() => onApply?.(draft)}
               disabled={generating || applying}
-              className="btn-primary px-5 py-2 text-[16px] disabled:opacity-50"
+              className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] disabled:opacity-50"
             >
               {applying ? t('ariaStudio.summaryFix.applying') : t('ariaStudio.summaryFix.useThis')}
             </button>
@@ -93,7 +93,7 @@ const SummaryFixCard = ({
   // First step — which stage are you at?
   return (
     <AriaCard cardKey="summarystage">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <div className="flex items-start justify-between gap-3">
           <CardEyebrow
             icon={
@@ -104,7 +104,7 @@ const SummaryFixCard = ({
               ? t('ariaStudio.summaryFix.readyToWrite')
               : t('ariaStudio.summaryFix.whereAreYou')}
           </CardEyebrow>
-          <span className="shrink-0 rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span className="shrink-0 rounded-md border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             −{cost} cr
           </span>
         </div>
@@ -159,7 +159,7 @@ const SummaryFixCard = ({
             type="button"
             onClick={() => onGenerate?.(effectiveStage, false)}
             disabled={!effectiveStage || generating}
-            className="btn-primary px-5 py-2 text-[16px] disabled:opacity-50"
+            className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] disabled:opacity-50"
           >
             {generating ? t('ariaStudio.summaryFix.writing') : t('ariaStudio.summaryFix.writeIt')}
           </button>

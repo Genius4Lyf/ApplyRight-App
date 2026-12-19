@@ -54,21 +54,31 @@ const AccountTypeCard = ({ selected, icon, title, onClick }) => {
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-slate-400 ${
-        selected ? 'border-slate-900 bg-slate-50' : 'border-slate-200 bg-white hover:bg-slate-50'
+      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#e9a23b] ${
+        selected
+          ? 'border-[#1c2a5e] bg-[#fcefc6]/70'
+          : 'border-slate-200 bg-white hover:border-[#1c2a5e]/30 hover:bg-[#fbf5e7]'
       }`}
     >
-      <span className="flex items-center justify-center w-7 h-7 rounded-md shrink-0 bg-white border border-slate-200 text-slate-600">
+      <span
+        className={`flex items-center justify-center w-8 h-8 rounded-full shrink-0 ${
+          selected ? 'bg-[#1c2a5e] text-[#fcd38a]' : 'bg-[#fbf5e7] text-[#1c2a5e]'
+        }`}
+      >
         {icon}
       </span>
       <span
         className={`flex-1 min-w-0 text-sm font-semibold truncate ${
-          selected ? 'text-slate-900' : 'text-slate-700'
+          selected ? 'text-[#0d1728]' : 'text-slate-700'
         }`}
       >
         {title}
       </span>
-      {selected && <Check className="w-4 h-4 text-slate-900 shrink-0" />}
+      {selected && (
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#e9a23b] text-[#0d1728] shrink-0">
+          <Check className="w-3 h-3" strokeWidth={3} />
+        </span>
+      )}
     </button>
   );
 };
@@ -428,7 +438,7 @@ const Register = () => {
                   type="button"
                   onClick={sendCode}
                   disabled={!email || sendingCode || isLoading}
-                  className="shrink-0 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+                  className="shrink-0 rounded-full border-2 border-[#1c2a5e] bg-white px-4 text-sm font-semibold text-[#1c2a5e] transition-colors hover:bg-[#1c2a5e] hover:text-white disabled:opacity-50 disabled:hover:bg-white disabled:hover:text-[#1c2a5e]"
                 >
                   {sendingCode
                     ? t('auth.verify.sending')
@@ -444,14 +454,16 @@ const Register = () => {
             )}
 
             {verifyStep === 'verified' && (
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-                <Check className="h-3.5 w-3.5" />
+              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1f7a6f]">
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#2f9c8f] text-white">
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                </span>
                 {t('auth.verify.verified')}
               </p>
             )}
 
             {verifyStep === 'sent' && (
-              <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="mt-3 rounded-2xl border border-[#e9a23b]/40 bg-[#fcefc6]/60 p-3.5">
                 <label
                   htmlFor="verification-code"
                   className="block text-sm font-medium text-slate-700 mb-1.5"
@@ -475,12 +487,12 @@ const Register = () => {
                     type="button"
                     onClick={submitCode}
                     disabled={code.length !== 6 || verifying}
-                    className="shrink-0 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-50"
+                    className="shrink-0 rounded-full bg-[#1c2a5e] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#26377a] disabled:opacity-50"
                   >
                     {verifying ? t('auth.verify.checking') : t('auth.verify.confirm')}
                   </button>
                 </div>
-                {verifyNote && <p className="mt-2 text-xs text-slate-500">{verifyNote}</p>}
+                {verifyNote && <p className="mt-2 text-xs text-slate-600">{verifyNote}</p>}
               </div>
             )}
           </div>
@@ -600,7 +612,7 @@ const Register = () => {
                     type="checkbox"
                     required
                     disabled={isLoading}
-                    className="w-4 h-4 border border-slate-300 rounded bg-slate-50 focus:ring-3 focus:ring-slate-900/20 accent-slate-900 disabled:opacity-50"
+                    className="w-4 h-4 border border-slate-300 rounded bg-white focus:ring-3 focus:ring-[#1c2a5e]/20 accent-[#1c2a5e] disabled:opacity-50"
                   />
                 </div>
                 <label htmlFor="terms" className="ml-2 text-xs text-slate-600 leading-relaxed">
@@ -608,7 +620,7 @@ const Register = () => {
                   <button
                     type="button"
                     onClick={() => setActiveModal('terms')}
-                    className="font-medium text-slate-900 hover:underline"
+                    className="font-semibold text-[#1c2a5e] hover:underline"
                   >
                     {t('common.legal.termsOfService')}
                   </button>{' '}
@@ -616,7 +628,7 @@ const Register = () => {
                   <button
                     type="button"
                     onClick={() => setActiveModal('privacy')}
-                    className="font-medium text-slate-900 hover:underline"
+                    className="font-semibold text-[#1c2a5e] hover:underline"
                   >
                     {t('common.legal.privacyPolicy')}
                   </button>
@@ -628,11 +640,7 @@ const Register = () => {
                 variants={REVEAL_ITEM}
                 type="submit"
                 disabled={isLoading}
-                className={`w-full group flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed ${
-                  isAgent
-                    ? 'py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition-colors'
-                    : 'btn-primary'
-                }`}
+                className="btn-primary w-full group flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <>
@@ -651,10 +659,7 @@ const Register = () => {
 
           <p className="text-center text-sm text-slate-500">
             {t('auth.register.haveAccount')}{' '}
-            <Link
-              to="/login"
-              className="font-semibold text-slate-900 hover:text-slate-900 hover:underline"
-            >
+            <Link to="/login" className="font-semibold text-[#1c2a5e] hover:underline">
               {t('common.signIn')}
             </Link>
           </p>

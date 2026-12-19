@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ChevronRight, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AriaCard from './AriaCard';
 import { builderStepUrl, isDismissable, rankEntriesByGap } from '../../lib/studioFlow';
@@ -37,46 +37,49 @@ const EntryPickerCard = ({
 
   return (
     <AriaCard cardKey="entrypicker">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-          {t('ariaStudio.entryPicker.whichOne')}
-        </p>
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="px-4 pt-4 pb-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+            {t('ariaStudio.entryPicker.whichOne')}
+          </p>
 
-        {ranked.length === 0 && (
-          <div className="mt-3">
-            <p className="text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
-              {t('ariaStudio.entryPicker.nothingHere')}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {/* Same treatment as SectionGuidanceCard's CTA — a NEW TAB, so the Studio
+          {ranked.length === 0 && (
+            <div className="mt-2">
+              <p className="text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {t('ariaStudio.entryPicker.nothingHere')}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {/* Same treatment as SectionGuidanceCard's CTA — a NEW TAB, so the Studio
                   session and everything in it survives the trip to the builder. */}
-              {builderUrl && (
-                <a
-                  href={builderUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-slate-900 hover:text-slate-950 dark:hover:border-white dark:hover:text-white transition-colors"
-                >
-                  {t('ariaStudio.entryPicker.openBuilder')} <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-              {/* The other honest answer to an empty Projects list: not everyone has side
+                {builderUrl && (
+                  <a
+                    href={builderUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[14px] font-semibold px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-slate-900 hover:text-slate-950 dark:hover:border-white dark:hover:text-white transition-colors"
+                  >
+                    {t('ariaStudio.entryPicker.openBuilder')} <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                {/* The other honest answer to an empty Projects list: not everyone has side
                   projects, and this empty state is exactly where such a user lands. */}
-              {canDismiss && (
-                <button
-                  type="button"
-                  onClick={() => onDismissSection(section)}
-                  disabled={busy}
-                  className="text-[14px] font-semibold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 px-2 py-1.5 rounded-lg transition-colors disabled:opacity-50"
-                >
-                  {t('ariaStudio.sectionBreakdown.notApplicable')}
-                </button>
-              )}
+                {canDismiss && (
+                  <button
+                    type="button"
+                    onClick={() => onDismissSection(section)}
+                    disabled={busy}
+                    className="text-[14px] font-semibold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 px-2 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                  >
+                    {t('ariaStudio.sectionBreakdown.notApplicable')}
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        <div className="mt-3 flex flex-col gap-2 max-h-[280px] overflow-y-auto scrollbar-none">
+        {/* The entries as one list of rows, Duet-style, instead of a bordered box each. */}
+        <div className="max-h-[320px] overflow-y-auto scrollbar-none border-t border-slate-100 dark:border-slate-800">
           {ranked.map(({ entry, gaps }, i) => (
             <button
               // An untitled entry has neither a _sortId nor a title to key on; the index
@@ -84,38 +87,46 @@ const EntryPickerCard = ({
               key={entry.sortId || entry.title || i}
               type="button"
               onClick={() => onPick?.(entry)}
-              className="text-left rounded-xl border border-slate-200 dark:border-slate-700 hover:border-slate-900 dark:hover:border-white bg-white dark:bg-slate-900 px-3 py-2.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
+              className="group flex w-full items-stretch pl-4 text-left transition-colors hover:bg-slate-50 focus:outline-none focus-visible:bg-slate-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5"
             >
-              <span className="block text-[14px] font-semibold text-slate-800 dark:text-slate-100 truncate">
-                {entry.title || t('ariaStudio.entryPicker.untitled')}
-              </span>
-              {entry.company && (
-                <span className="block text-[12px] text-slate-500 dark:text-slate-400 truncate">
-                  {entry.company}
-                </span>
-              )}
-              {gaps.length > 0 && (
-                <span className="mt-1.5 flex flex-wrap gap-1">
-                  {gaps.slice(0, 3).map((k) => (
-                    <span
-                      key={k}
-                      className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400"
-                    >
-                      {t('ariaStudio.entryPicker.noKeyword', { keyword: k })}
+              <span className="flex min-w-0 flex-1 items-center gap-3 border-t border-slate-100 py-3 pr-4 group-first:border-t-0 dark:border-slate-800">
+                <span className="min-w-0 flex-1">
+                  <span className="aria-keep-size block text-[16px] font-medium text-slate-900 dark:text-white truncate sm:text-[15px]">
+                    {entry.title || t('ariaStudio.entryPicker.untitled')}
+                  </span>
+                  {entry.company && (
+                    <span className="aria-keep-size block text-[14px] text-slate-500 dark:text-slate-400 truncate sm:text-[13px]">
+                      {entry.company}
                     </span>
-                  ))}
-                  {gaps.length > 3 && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 text-slate-400 dark:text-slate-500">
-                      +{gaps.length - 3}
+                  )}
+                  {gaps.length > 0 && (
+                    <span className="mt-1.5 flex flex-wrap gap-1">
+                      {gaps.slice(0, 3).map((k) => (
+                        <span
+                          key={k}
+                          className="aria-keep-size text-[11px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                        >
+                          {t('ariaStudio.entryPicker.noKeyword', { keyword: k })}
+                        </span>
+                      ))}
+                      {gaps.length > 3 && (
+                        <span className="aria-keep-size text-[11px] font-semibold px-1.5 py-0.5 text-slate-400 dark:text-slate-500">
+                          +{gaps.length - 3}
+                        </span>
+                      )}
                     </span>
                   )}
                 </span>
-              )}
+                <ChevronRight
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 dark:text-slate-600"
+                />
+              </span>
             </button>
           ))}
         </div>
 
-        <div className="mt-4">
+        <div className="border-t border-slate-100 px-2 py-2 dark:border-slate-800">
           <button
             type="button"
             onClick={() => onCancel?.()}

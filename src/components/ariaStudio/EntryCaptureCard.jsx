@@ -78,7 +78,7 @@ const EntryCaptureCard = ({ section = 'experience', entry, onSubmit, busy }) => 
 
   return (
     <AriaCard cardKey={`capture-${entry?._sortId || section}`}>
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
           {t(`ariaStudio.entryCapture.heading.${section}`)}
         </p>
@@ -245,7 +245,7 @@ const EntryCaptureCard = ({ section = 'experience', entry, onSubmit, busy }) => 
           type="button"
           onClick={submit}
           disabled={!canSave || busy}
-          className="btn-primary w-full mt-4 py-2 text-[16px] disabled:opacity-50"
+          className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] w-full mt-4 disabled:opacity-50"
         >
           {busy ? t('ariaStudio.roleCapture.saving') : t('ariaStudio.roleCapture.save')}
         </button>

@@ -25,7 +25,7 @@ const EducationSavedCard = ({ heading, onAddAnother, onDone, busy }) => {
   const { t } = useTranslation();
   return (
     <AriaCard cardKey="educationsaved">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
           {t('ariaStudio.educationSaved.eyebrow')}
         </p>
@@ -43,7 +43,7 @@ const EducationSavedCard = ({ heading, onAddAnother, onDone, busy }) => {
             type="button"
             onClick={onAddAnother}
             disabled={!!busy}
-            className="btn-primary w-full sm:w-auto px-4 py-2.5 sm:py-2 text-[16px] disabled:opacity-50"
+            className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] w-full sm:w-auto disabled:opacity-50"
           >
             {busy === 'next'
               ? t('ariaStudio.pinnedEntry.saving')
@@ -53,7 +53,7 @@ const EducationSavedCard = ({ heading, onAddAnother, onDone, busy }) => {
             type="button"
             onClick={onDone}
             disabled={!!busy}
-            className="w-full sm:w-auto text-[14px] font-semibold px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+            className="aria-keep-size inline-flex h-11 items-center justify-center sm:h-10 w-full sm:w-auto text-[15px] font-semibold px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
           >
             {busy === 'done'
               ? t('ariaStudio.pinnedEntry.finishing')

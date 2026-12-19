@@ -35,7 +35,7 @@ const CertificationsCard = ({ certifications = [], onAdd, onRemove, onDone, busy
 
   return (
     <AriaCard cardKey="certs">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <div className="flex items-start justify-between gap-3">
           <CardEyebrow
             icon={<SectionIcon section="certs" className="w-3.5 h-3.5 inline-block align-middle" />}
@@ -131,7 +131,7 @@ const CertificationsCard = ({ certifications = [], onAdd, onRemove, onDone, busy
             type="button"
             onClick={add}
             disabled={!canAdd || busy}
-            className="text-[14px] font-semibold px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+            className="aria-keep-size inline-flex h-11 items-center justify-center sm:h-10 text-[15px] font-semibold px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
           >
             + {t('ariaStudio.certifications.add')}
           </button>
@@ -139,7 +139,7 @@ const CertificationsCard = ({ certifications = [], onAdd, onRemove, onDone, busy
             type="button"
             onClick={onDone}
             disabled={busy}
-            className="btn-primary px-5 py-2 text-[16px] disabled:opacity-50"
+            className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] disabled:opacity-50"
           >
             {certifications.length
               ? t('ariaStudio.certifications.done')

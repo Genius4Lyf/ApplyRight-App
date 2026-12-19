@@ -129,7 +129,7 @@ const AccountMenu = ({
         aria-expanded={open}
         className="flex items-center gap-1.5 p-1 pl-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
       >
-        <div className="h-9 w-9 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center font-heading text-[12px] font-semibold text-slate-700 dark:text-slate-200">
+        <div className="ar-initials-soft h-9 w-9 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center font-heading text-[12px] font-semibold text-slate-700 dark:text-slate-200">
           {initials || <User className="w-4 h-4 text-slate-400 dark:text-slate-500" />}
         </div>
         <ChevronDown
@@ -162,7 +162,7 @@ const AccountMenu = ({
             >
               {/* Header (identity) */}
               <div className="flex items-center gap-3 px-2.5 pt-2.5 pb-3">
-                <div className="w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 font-heading text-[14px] font-semibold text-slate-700 dark:text-slate-200">
+                <div className="ar-initials-soft w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 font-heading text-[14px] font-semibold text-slate-700 dark:text-slate-200">
                   {initials || <User className="w-4 h-4 text-slate-400 dark:text-slate-500" />}
                 </div>
                 <div className="min-w-0">
@@ -403,10 +403,10 @@ const Navbar = () => {
               <div className="flex items-center gap-3">
                 <LanguageSwitcher />
                 <Link
-                  to="/pricing"
+                  to="/ai-credits"
                   className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
                 >
-                  {t('nav.pricing')}
+                  {t('nav.aiCredits')}
                 </Link>
                 <Link
                   to="/login"

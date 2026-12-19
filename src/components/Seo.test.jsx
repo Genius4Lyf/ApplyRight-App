@@ -77,7 +77,7 @@ describe('Seo — writes tags the crawler will actually find', () => {
 
 describe('RouteSeo — every page, one banner, its own description', () => {
   const PUBLIC_PATHS = [
-    '/pricing',
+    '/ai-credits',
     '/how-it-works',
     '/ats-guide',
     '/cv-tips',

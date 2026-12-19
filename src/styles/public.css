@@ -91,6 +91,17 @@
     radial-gradient(1px 1px at 15% 70%, rgba(255, 255, 255, 0.4), transparent 60%);
   background-size: 190px 190px;
   animation: pub-twinkle 6s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+/* On phones the twinkle repaints a full-height layer behind every starfield section on
+   every frame, and iOS Safari fell behind while scrolling, showing blank page colour
+   where a section should be. The stars stay; they just hold still on small screens. */
+@media (max-width: 767px) {
+  .pub-starfield::after {
+    animation: none;
+    opacity: 0.7;
+    will-change: auto;
+  }
 }
 @keyframes pub-twinkle {
   from {
@@ -260,6 +271,22 @@
   transform: rotate(14deg);
   background-color: var(--pub-hero-shape-b, var(--pub-gold));
   opacity: 0.9;
+}
+/* On phones the shapes sat under the title and the currency toggle; keep them small
+   and tucked against the edges there. */
+@media (max-width: 639px) {
+  .pub-hero::before {
+    width: 140px;
+    height: 140px;
+    left: -78px;
+    bottom: -64px;
+  }
+  .pub-hero::after {
+    width: 84px;
+    height: 84px;
+    right: -40px;
+    top: 74px;
+  }
 }
 @media (min-width: 1024px) {
   .pub-hero::before {

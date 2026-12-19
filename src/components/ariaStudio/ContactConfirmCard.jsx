@@ -118,7 +118,7 @@ const ContactConfirmCard = ({ personalInfo = {}, onConfirm, onChange, saving }) 
   if (editing) {
     return (
       <AriaCard cardKey="contactedit">
-        <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <CardEyebrow
             icon={
               <SectionIcon section="contact" className="w-3.5 h-3.5 inline-block align-middle" />
@@ -207,7 +207,7 @@ const ContactConfirmCard = ({ personalInfo = {}, onConfirm, onChange, saving }) 
                 )}
                 <label
                   htmlFor="studio-contact-photoUrl"
-                  className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-[12px] font-semibold text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 dark:border-slate-700 dark:text-slate-200 dark:hover:border-white dark:hover:text-white"
+                  className="aria-keep-size inline-flex h-11 items-center justify-center sm:h-10 cursor-pointer rounded-xl border border-slate-300 px-3 text-[15px] font-semibold text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-950 dark:border-slate-700 dark:text-slate-200 dark:hover:border-white dark:hover:text-white"
                 >
                   {form.photoUrl
                     ? t('ariaStudio.contactConfirm.replacePhoto')
@@ -275,7 +275,7 @@ const ContactConfirmCard = ({ personalInfo = {}, onConfirm, onChange, saving }) 
               type="button"
               onClick={save}
               disabled={!canSave || saving}
-              className="btn-primary ml-auto px-5 py-2 text-[16px] disabled:opacity-50"
+              className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] ml-auto disabled:opacity-50"
             >
               {saving
                 ? t('ariaStudio.contactConfirm.saving')
@@ -289,7 +289,7 @@ const ContactConfirmCard = ({ personalInfo = {}, onConfirm, onChange, saving }) 
 
   return (
     <AriaCard cardKey="contactconfirm">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <CardEyebrow
           icon={<SectionIcon section="contact" className="w-3.5 h-3.5 inline-block align-middle" />}
         >
@@ -430,7 +430,7 @@ const ContactConfirmCard = ({ personalInfo = {}, onConfirm, onChange, saving }) 
               missingRequired.length ? editField(missingRequired[0].key) : onConfirm?.(personalInfo)
             }
             disabled={saving}
-            className="btn-primary px-5 py-2 text-[16px] disabled:opacity-50"
+            className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] disabled:opacity-50"
           >
             {missingRequired.length
               ? t('ariaStudio.contactConfirm.addMissing', { count: missingRequired.length })

@@ -59,6 +59,12 @@ const AriaComposer = ({
   footer = null,
   className = '',
   hideDisclaimer = false,
+  // CLAUDE DUET'S MESSAGE BOX (GENIUS, Dec 2026: "i want it exactly like yours"). One slim
+  // line at rest (52px, not 68), nearly the full width of the phone, a hairline border and
+  // no drop shadow, and the send arrow only once there is something to send — the mic
+  // holds that corner until then. Aria Studio's chat and its interview box use it; the
+  // other composers keep their roomier box.
+  compact = false,
 }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
@@ -74,6 +80,10 @@ const AriaComposer = ({
   const inputInert = disabled || inert;
   const canSend = !inputInert && !busy && value.trim().length >= 2;
   const canDictate = !inputInert && !busy && isSpeechRecognitionSupported();
+  const hasText = value.trim().length > 0;
+  // The resting height of the text field: 44px inside the compact box, 56px otherwise.
+  const restH = compact ? 44 : 56;
+  const showSend = !compact || hasText || !!sendLabel;
 
   useEffect(() => {
     if (!showModelNotice) return undefined;
@@ -92,23 +102,23 @@ const AriaComposer = ({
     const textarea = textareaRef.current;
     if (!textarea) return;
     textarea.style.height = 'auto';
-    const hasText = value.trim().length > 0;
+    const filled = value.trim().length > 0;
     // Match the chat-composer behavior: once the field has expanded, retain that
     // roomy full-width edit state while any text remains. It resets only when the
     // user clears the message entirely.
-    const wrapped = hasText && textarea.scrollHeight > 56;
+    const wrapped = filled && textarea.scrollHeight > restH;
     // Placeholder-only composers always return to their true compact resting height.
-    textarea.style.height = hasText
-      ? `${Math.max(56, Math.min(textarea.scrollHeight, 240))}px`
-      : '56px';
+    textarea.style.height = filled
+      ? `${Math.max(restH, Math.min(textarea.scrollHeight, 240))}px`
+      : `${restH}px`;
     // Derive the sticky expanded state from the previous value inside the setter.
     // Keeping `expanded` out of this callback's dependencies prevents a resize →
     // setState → resize loop in the layout effect.
     setExpanded((wasExpanded) => {
-      const shouldExpand = wrapped || (wasExpanded && hasText);
+      const shouldExpand = wrapped || (wasExpanded && filled);
       return wasExpanded === shouldExpand ? wasExpanded : shouldExpand;
     });
-  }, [value]);
+  }, [value, restH]);
 
   // Resize before paint. A regular effect briefly displayed the temporary `auto`
   // height, which looked like a vertical jump during live transcription.
@@ -183,16 +193,28 @@ const AriaComposer = ({
 
       {/* Capped and centered — on a wide desktop the pill stays chat-width, it doesn't
           stretch edge to edge with the column (matches the reference chat). */}
-      <div className="w-full max-w-4xl mx-auto px-3 sm:px-0">
+      <div
+        className={
+          // Compact: the dock's own 16px gutter less 4px, so the box sits 12px from the
+          // phone's edges like Duet's, instead of 28px.
+          compact ? 'max-w-4xl -mx-1 sm:mx-auto' : 'w-full max-w-4xl mx-auto px-3 sm:px-0'
+        }
+      >
         <div
           // A ROUNDED RECTANGLE AT REST, not a capsule. It used to be a full pill that
           // switched to a rounded box once the text wrapped, so the shape jumped mid-word.
           // Now it is one shape throughout: it grows with the message (see resizeTextarea),
           // stops at 240px, and scrolls inside after that.
-          className={`relative rounded-[24px] border bg-white dark:bg-slate-900 shadow-md shadow-slate-900/10 dark:shadow-black/30 p-1.5 transition-[border-color,box-shadow] ${
+          className={`relative border bg-white dark:bg-slate-900 transition-[border-color,box-shadow] ${
+            compact
+              ? 'rounded-[22px] p-1'
+              : 'rounded-[24px] shadow-md shadow-slate-900/10 dark:shadow-black/30 p-1.5'
+          } ${
             listening
               ? 'border-rose-300/80 dark:border-rose-400/40'
-              : 'border-slate-200/70 dark:border-slate-700/80'
+              : compact
+                ? 'border-slate-300/80 dark:border-slate-700'
+                : 'border-slate-200/70 dark:border-slate-700/80'
           }`}
         >
           <AnimatePresence>
@@ -259,20 +281,28 @@ const AriaComposer = ({
             // the send button gets pushed out of a narrow row.
             // py-4 + leading-6 fills the 56px resting field exactly, vertically centering
             // the text line with the 44px control buttons rather than leaving it top-heavy.
-            className={`block w-full min-h-14 bg-transparent border-0 outline-none resize-none overscroll-none [touch-action:pan-y] py-4 text-[17px] leading-6 text-slate-800 dark:text-slate-100 placeholder:text-[17px] placeholder:font-normal placeholder-slate-400 dark:placeholder-slate-500 scrollbar-none max-h-[240px] ${
-              expanded ? 'px-3' : showModelPicker ? 'pl-12 pr-28 sm:pl-32' : 'pl-3 pr-28'
+            className={`block w-full bg-transparent border-0 outline-none resize-none overscroll-none [touch-action:pan-y] text-[17px] leading-6 text-slate-800 dark:text-slate-100 placeholder:text-[17px] placeholder:font-normal placeholder-slate-400 dark:placeholder-slate-500 scrollbar-none max-h-[240px] ${
+              compact ? 'min-h-11 py-2.5' : 'min-h-14 py-4'
+            } ${
+              expanded
+                ? 'px-3'
+                : compact
+                  ? `${showModelPicker ? 'pl-11 sm:pl-32' : 'pl-3'} ${showSend ? 'pr-[88px]' : 'pr-12'}`
+                  : showModelPicker
+                    ? 'pl-12 pr-28 sm:pl-32'
+                    : 'pl-3 pr-28'
             } ${inputInert ? 'opacity-50' : ''} ${inert ? 'cursor-not-allowed' : ''}`}
           />
 
           <div
             className={
               expanded
-                ? `pointer-events-none flex h-11 items-center gap-2 px-1 ${
+                ? `pointer-events-none flex ${compact ? 'h-9' : 'h-11'} items-center gap-2 px-1 ${
                     showModelPicker ? 'justify-between' : 'justify-end'
                   }`
-                : `pointer-events-none absolute inset-x-1.5 top-1/2 flex h-11 -translate-y-1/2 items-center gap-2 ${
-                    showModelPicker ? 'justify-between' : 'justify-end'
-                  }`
+                : `pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center gap-2 ${
+                    compact ? 'inset-x-1 h-9' : 'inset-x-1.5 h-11'
+                  } ${showModelPicker ? 'justify-between' : 'justify-end'}`
             }
           >
             {/* The model chip trails the text, right of the input — mirrors the reference
@@ -302,10 +332,10 @@ const AriaComposer = ({
                       : t('cvBuilder.ariaComposer.startDictation')
                   }
                   aria-pressed={listening}
-                  className={`relative shrink-0 h-11 rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/30 dark:focus-visible:ring-white/40 ${
+                  className={`relative shrink-0 ${compact ? 'h-9' : 'h-11'} rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/30 dark:focus-visible:ring-white/40 ${
                     listening
                       ? 'w-[92px] bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300'
-                      : 'w-11 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                      : `${compact ? 'w-9' : 'w-11'} text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100`
                   }`}
                 >
                   {listening ? (
@@ -320,7 +350,9 @@ const AriaComposer = ({
                           style={{ height: `${height}px`, animationDelay: `${index * 90}ms` }}
                         />
                       ))}
-                      <span className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-rose-500 text-white">
+                      <span
+                        className={`ml-1 flex ${compact ? 'h-7 w-7' : 'h-8 w-8'} items-center justify-center rounded-full bg-rose-500 text-white`}
+                      >
                         <Square className="h-3 w-3 fill-current" />
                       </span>
                     </span>
@@ -333,22 +365,26 @@ const AriaComposer = ({
               {/* Sending is the one press in here that commits something, and it had no
               physical answer at all — the button changed colour and that was it. It
               depresses now, so the tap lands. */}
-              <motion.button
-                {...pressable(reduce)}
-                type="button"
-                onClick={send}
-                disabled={!canSend}
-                aria-label={resolvedSendAriaLabel}
-                className={`shrink-0 h-11 flex items-center justify-center rounded-full transition-colors ${
-                  sendLabel ? 'px-4 text-[13px] font-semibold' : 'w-11 aspect-square'
-                } ${
-                  inert
-                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                    : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-40'
-                }`}
-              >
-                {sendLabel || <ArrowUp className="w-5 h-5" />}
-              </motion.button>
+              {showSend && (
+                <motion.button
+                  {...pressable(reduce)}
+                  type="button"
+                  onClick={send}
+                  disabled={!canSend}
+                  aria-label={resolvedSendAriaLabel}
+                  className={`shrink-0 ${compact ? 'h-9' : 'h-11'} flex items-center justify-center rounded-full transition-colors ${
+                    sendLabel
+                      ? 'px-4 text-[13px] font-semibold'
+                      : `${compact ? 'w-9' : 'w-11'} aspect-square`
+                  } ${
+                    inert
+                      ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                      : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-40'
+                  }`}
+                >
+                  {sendLabel || <ArrowUp className={compact ? 'h-[18px] w-[18px]' : 'w-5 h-5'} />}
+                </motion.button>
+              )}
             </div>
           </div>
         </div>

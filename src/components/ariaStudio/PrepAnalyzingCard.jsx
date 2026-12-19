@@ -41,7 +41,7 @@ const PrepAnalyzingCard = ({ jobTitle }) => {
   return (
     <AriaCard cardKey="prep-analyzing">
       <div
-        className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white px-5 py-8 shadow-md dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20"
+        className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white px-5 py-8 dark:border-slate-800 dark:bg-slate-900"
         role="status"
         aria-live="polite"
       >

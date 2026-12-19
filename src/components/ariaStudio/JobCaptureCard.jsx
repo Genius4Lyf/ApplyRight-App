@@ -339,7 +339,7 @@ const JobCaptureCard = ({
       <motion.div
         layout={reduce ? false : 'position'}
         transition={SPRING_CARD}
-        className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white p-5 shadow-md dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/20"
+        className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -427,7 +427,7 @@ const JobCaptureCard = ({
             type="button"
             onClick={submit}
             disabled={!canAdd}
-            className="btn-primary px-5 py-2 text-[16px] disabled:opacity-50"
+            className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] disabled:opacity-50"
           >
             {submitText}
           </button>
@@ -581,7 +581,7 @@ const JobCaptureCard = ({
           type="button"
           onClick={submit}
           disabled={!canAdd}
-          className="btn-primary px-5 py-2 text-[16px] disabled:opacity-50"
+          className="btn-primary aria-keep-size h-11 rounded-xl px-5 py-0 text-[16px] sm:h-10 sm:text-[15px] disabled:opacity-50"
         >
           {submitText}
         </button>

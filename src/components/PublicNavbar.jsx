@@ -112,8 +112,8 @@ const PublicNavbar = ({ hidden = false }) => {
               }
         }
         transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}
-        className={`${hidden ? 'pointer-events-none' : 'pointer-events-auto'} mx-auto h-16 w-full max-w-[1080px] overflow-hidden rounded-full border backdrop-blur-md transition-[background-color,border-color] duration-300 ${
-          onDark ? 'border-white/15 bg-[#0d1728]/60' : 'border-[#0d1728]/10 bg-white/90'
+        className={`${hidden ? 'pointer-events-none' : 'pointer-events-auto'} mx-auto h-16 w-full max-w-[1080px] overflow-hidden rounded-full border transition-[background-color,border-color] duration-300 ${
+          onDark ? 'border-white/15 bg-[#0d1728]/90' : 'border-[#0d1728]/10 bg-white/95'
         }`}
       >
         <div className="mx-auto flex h-full items-center justify-between gap-2 pl-4 pr-2.5 md:pl-6 md:pr-3">
@@ -131,10 +131,10 @@ const PublicNavbar = ({ hidden = false }) => {
           </Link>
           <div className="flex shrink-0 items-center gap-3 sm:gap-5">
             <Link
-              to="/pricing"
+              to="/ai-credits"
               className={`hidden text-sm font-semibold transition-colors duration-300 sm:block ${linkTone}`}
             >
-              {t('nav.pricing')}
+              {t('nav.aiCredits')}
             </Link>
             <Link
               to="/login"
