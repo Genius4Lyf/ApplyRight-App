@@ -40,7 +40,7 @@ const CVS = [
   { id: 'd2', title: 'CV for Operations and Maintenance Technician (copy)' },
   { id: 'd3', title: 'Sales CV' },
 ];
-if (params.get('theme')) applyPaletteClass(params.get('theme'), true);
+if (params.get('theme')) { try { localStorage.setItem('applyright-palette', params.get('theme')); } catch { /* demo */ } applyPaletteClass(params.get('theme'), true); }
 jobFeedService.getJob = async (id, cvId) => ({
   cvs: CVS,
   bestCvId: 'd2',
