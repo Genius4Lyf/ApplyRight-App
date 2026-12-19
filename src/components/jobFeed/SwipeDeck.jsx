@@ -37,7 +37,7 @@ const hintSeen = () => {
 // taken from the id so a card keeps its colour as the deck moves.
 const tintOf = (id = '') => [...String(id)].reduce((n, c) => n + c.charCodeAt(0), 0) % 4;
 
-const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
+const Card = ({ job, onDecide, onOpen, top, matchedLine, leaveDir }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
@@ -97,11 +97,13 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
       }}
       initial={reduce ? { opacity: 0 } : { scale: 0.96, y: 10, opacity: 0 }}
       animate={top ? { scale: 1, y: 0, opacity: 1 } : { scale: 0.96, y: 12, opacity: 1 }}
-      exit={(dir) =>
+      // Which way the card leaves is read when it leaves, from the deck's ref. Read from
+      // AnimatePresence's custom value, a right swipe could fly off to the left.
+      exit={() =>
         reduce
           ? { opacity: 0 }
           : {
-              x: dir === 'save' ? 560 : -560,
+              x: leaveDir.current === 'save' ? 560 : -560,
               opacity: 0,
               zIndex: 3,
               transition: {
@@ -232,7 +234,7 @@ const SwipeDeck = ({
   onShowSaved,
 }) => {
   const { t } = useTranslation();
-  const [exitDir, setExitDir] = useState('skip');
+  const leaveDir = useRef('skip');
   const [showHint, setShowHint] = useState(() => !hintSeen());
   const closeHint = () => {
     setShowHint(false);
@@ -247,7 +249,7 @@ const SwipeDeck = ({
 
   const decide = (dir) => {
     if (!top) return;
-    setExitDir(dir);
+    leaveDir.current = dir;
     if (showHint) closeHint();
     onDecide(top, dir);
   };
@@ -312,7 +314,7 @@ const SwipeDeck = ({
           showHint ? 'h-[calc(100dvh-325px)] min-h-[320px]' : 'h-[calc(100dvh-250px)] min-h-[360px]'
         } max-h-[680px]`}
       >
-        <AnimatePresence custom={exitDir} initial={false}>
+        <AnimatePresence initial={false}>
           {queue
             .slice(0, 2)
             .reverse()
@@ -322,6 +324,7 @@ const SwipeDeck = ({
                 job={job}
                 top={job.id === top.id}
                 matchedLine={matchedLine}
+                leaveDir={leaveDir}
                 onDecide={decide}
                 onOpen={onOpen}
               />
