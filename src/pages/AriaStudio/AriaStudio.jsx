@@ -635,7 +635,7 @@ const StudioDesk = () => {
 
   return (
     <div
-      className="fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950 origin-left transition-[transform,border-radius] duration-300 ease-out motion-reduce:transition-none"
+      className="ar-page fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-950 origin-left transition-[transform,border-radius] duration-300 ease-out motion-reduce:transition-none"
       // While the sessions drawer is open on a phone, the page slides aside as a rounded
       // card, the way Claude Duet's does, so the drawer covers it instead of sitting on top.
       style={
@@ -906,7 +906,7 @@ const StudioDesk = () => {
         {/* A phone page from the bottom nav, in the chat's place. Each panel draws its own
             header and close control; closing goes back to the chat. */}
         {phonePage && (
-          <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
+          <div className="ar-page flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
             {phonePage === 'jobs' ? (
               <JobsPanel
                 onBuildCv={() => goToPhoneTab('chat')}

@@ -408,14 +408,15 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                       aria-controls={`artifact-captured-${s.key}`}
                       className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03]"
                     >
-                      {/* Done is a filled green check, in progress a half-filled amber
-                          ring, not started an empty dashed circle — three shapes, so the
-                          state reads without relying on colour alone. */}
+                      {/* Done is a filled check, in progress a half-filled amber ring, not
+                          started an empty dashed circle: three shapes, so the state reads
+                          without relying on colour alone. The status beside it is plain
+                          text, with no tag behind it (GENIUS, 2026-12-19). */}
                       <span
                         aria-hidden="true"
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
                           done
-                            ? 'bg-emerald-500 text-white'
+                            ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                             : inProgress
                               ? 'border-2 border-amber-400'
                               : 'border-[1.5px] border-dashed border-slate-300 dark:border-slate-600'
@@ -431,11 +432,11 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
                         {t(s.labelKey)}
                       </span>
                       <span
-                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12.5px] sm:text-[11px] font-medium ${
+                        className={`shrink-0 text-[13px] sm:text-[11.5px] font-medium ${
                           done
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
+                            ? 'text-slate-500 dark:text-slate-400'
                             : inProgress
-                              ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400'
+                              ? 'text-amber-700 dark:text-amber-400'
                               : 'text-slate-400 dark:text-slate-500'
                         }`}
                       >

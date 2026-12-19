@@ -1,7 +1,8 @@
 import React from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from 'framer-motion';
-import { MessageCircle, FilePen, LayoutTemplate, BriefcaseBusiness } from 'lucide-react';
+import { MessageCircle, FilePen, LayoutTemplate } from 'lucide-react';
+import AriaStarMark from '../AriaStarMark';
 import { useTranslation } from 'react-i18next';
 
 // THE PHONE'S PAGE SWITCHER — a floating pill at the bottom of Aria Studio.
@@ -26,13 +27,16 @@ import { useTranslation } from 'react-i18next';
 // The bar hides while the phone's keyboard is up for the message box, and comes back as
 // soon as the keyboard goes down. That decision is the page's (see usePhoneKeyboard); this
 // component only animates in and out.
+const JobsMark = () => <AriaStarMark size={22} className="-my-px" />;
+
 const TABS = [
   { id: 'chat', Icon: MessageCircle, labelKey: 'ariaStudio.bottomNav.chat' },
   { id: 'preview', Icon: FilePen, labelKey: 'ariaStudio.bottomNav.edit' },
   { id: 'studio', Icon: LayoutTemplate, labelKey: 'ariaStudio.bottomNav.studio' },
   // Last, as GENIUS asked (2026-12-19). Open before there is a CV too: the list there
   // says to build one first, which is the honest answer to "where are my jobs?".
-  { id: 'jobs', Icon: BriefcaseBusiness, labelKey: 'ariaStudio.bottomNav.jobs' },
+  // ARIA finds the jobs, so the tab wears her starfield mark rather than a briefcase.
+  { id: 'jobs', Icon: JobsMark, labelKey: 'ariaStudio.bottomNav.jobs' },
 ];
 
 // `canSwitch` is false before there is a CV: the bar still shows, so the screen looks the
