@@ -58,12 +58,12 @@ const SectionBlock = ({ label, band, pulsing, children }) => {
   // verdict, when there is one, is a small coloured tag beside that heading.
   return (
     <section
-      className={`rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:border-slate-800 dark:bg-slate-900 ${
+      className={`ar-section rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:border-slate-800 dark:bg-slate-900 ${
         pulsing ? 'aria-just-fixed' : ''
       }`}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="font-sans text-[16px] sm:text-[13.5px] font-semibold tracking-normal text-slate-900 dark:text-slate-50">
+        <h3 className="ar-section-title font-sans text-[16px] sm:text-[13.5px] font-semibold tracking-normal text-slate-900 dark:text-slate-50">
           {label}
         </h3>
         {band !== 'neutral' && (

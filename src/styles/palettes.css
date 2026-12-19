@@ -305,19 +305,66 @@ html.pal-applyright:not(.dark) :is(.studio-col-chat, .ar-page) {
 html.pal-applyright:not(.dark) .bg-\[rgb\(242\,240\,240\)\] {
   background-color: #fde2d2 !important;
 }
-/* The chat's top fade becomes the cap: the header pills float on it, and the
-   transcript scrolls under it the same way it scrolled under the fade. */
+/* The chat's top fade becomes the landing page's hero in miniature: the navy
+   starfield with its curved edge and the same flat shapes (a coral sun rising at the
+   left, a yellow dot, a teal ring). The header pills float on it, and the transcript
+   scrolls under it the same way it scrolled under the fade. */
 html.pal-applyright:not(.dark) .studio-top-fade {
   height: 86px !important; /* the transcript starts at 7rem, so nothing hides under it */
   border-bottom-left-radius: 50% 26px;
   border-bottom-right-radius: 50% 26px;
   background-color: #0d1728 !important;
   background-image:
+    radial-gradient(circle at 7% 108%, #f08a6c 0 24px, transparent 25px),
+    radial-gradient(circle at 62% 86%, #ffde3c 0 4px, transparent 5px),
+    radial-gradient(circle at 91% 84%, transparent 0 7px, #2f9c8f 8px 11px, transparent 12px),
+    radial-gradient(circle at 36% 90%, #e9a23b 0 2.5px, transparent 3.5px),
     radial-gradient(1px 1px at 12% 30%, rgba(255, 255, 255, 0.8), transparent 60%),
-    radial-gradient(1px 1px at 38% 70%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 46% 76%, rgba(255, 255, 255, 0.6), transparent 60%),
     radial-gradient(1.5px 1.5px at 63% 22%, rgba(252, 211, 138, 0.8), transparent 60%),
-    radial-gradient(1px 1px at 86% 64%, rgba(255, 255, 255, 0.7), transparent 60%),
-    radial-gradient(1px 1px at 94% 18%, rgba(255, 255, 255, 0.5), transparent 60%) !important;
+    radial-gradient(1px 1px at 78% 70%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 22% 80%, rgba(255, 255, 255, 0.55), transparent 60%) !important;
+}
+
+/* ARIA's cards in the chat take the landing page's colour cards, mint and butter in
+   turn; the lines inside stay ink, so they read like paper on a coloured card. */
+html.pal-applyright:not(.dark) .aria-row:nth-child(odd) .rounded-2xl.border.bg-white {
+  background-color: #d4f3e1 !important;
+  border-color: rgb(12 75 56 / 0.12) !important;
+}
+html.pal-applyright:not(.dark) .aria-row:nth-child(even) .rounded-2xl.border.bg-white {
+  background-color: #fcefc6 !important;
+  border-color: rgb(180 83 9 / 0.14) !important;
+}
+html.pal-applyright:not(.dark) .aria-row .rounded-2xl.border.bg-white :is(.divide-slate-100) > * {
+  border-color: rgb(13 23 40 / 0.08) !important;
+}
+
+/* The CV editor's sections rotate the landing page's grounds (peach, mint, butter),
+   with Gelasio titles like the landing page's headings. */
+html.pal-applyright:not(.dark) .ar-section {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html.pal-applyright:not(.dark) .ar-section:nth-of-type(3n + 1) {
+  background-color: #fde2d2 !important;
+}
+html.pal-applyright:not(.dark) .ar-section:nth-of-type(3n + 2) {
+  background-color: #d4f3e1 !important;
+}
+html.pal-applyright:not(.dark) .ar-section:nth-of-type(3n) {
+  background-color: #fcefc6 !important;
+}
+html.pal-applyright:not(.dark) .ar-section-title {
+  font-family: var(--font-heading) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #0d1728 !important;
+}
+
+/* The drawer: cream, with the open CV on the landing page's butter. */
+html.pal-applyright:not(.dark) .ar-page [aria-current='true'] {
+  background-color: #fcefc6 !important;
 }
 
 /* ── Ticks and "ready" dots wear the theme (asked for Dec 19): a picked tick, a selected
