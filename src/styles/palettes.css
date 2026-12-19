@@ -705,3 +705,13 @@ html.pal-applyright:not(.dark) .aria-row button[aria-pressed='false'].opacity-55
 html.pal-applyright:not(.dark) .ar-pay-card {
   border-color: rgb(13 23 40 / 0.12) !important;
 }
+
+/* The chat's own body (the column the conversation sits in) and its loading cover are
+   drawn white on top of the studio; in the ApplyRight theme they let the cream through,
+   so the chat page reads as the landing page's cream, with ARIA's white cards on it. */
+html.pal-applyright:not(.dark) .studio-col-chat .max-w-\[760px\].bg-white {
+  background-color: transparent !important;
+}
+html.pal-applyright:not(.dark) .studio-col-chat .absolute.inset-0.z-30.bg-white {
+  background-color: #fbf5e7 !important;
+}
