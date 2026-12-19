@@ -613,6 +613,40 @@ const StudioDemo = () => {
       </div>
     );
   if (view === 'chat') return <ChatView t={t} picked={picked} setPicked={setPicked} />;
+  if (view === 'scroll') {
+    // A desktop sidebar with a long Recents list, to show the themed scrollbar.
+    const many = Array.from({ length: 16 }, (_, i) => ({
+      _id: `s${i}`,
+      kind: 'cv',
+      title: [
+        'Graduate Trainee CV',
+        'Maintenance Intern CV',
+        'Customer Service CV',
+        'Data Analyst CV',
+      ][i % 4],
+      updatedAt: '2026-12-19T10:00:00.000Z',
+    }));
+    return (
+      <div className="ar-page flex h-[100dvh] bg-white dark:bg-slate-900">
+        <div className="h-full w-[300px] shrink-0 border-r border-slate-200 dark:border-slate-800">
+          <SessionRail
+            sessions={many}
+            activeId="s0"
+            onNewCv={() => {}}
+            onOpenThemes={() => {}}
+            onOpenJobs={() => {}}
+          />
+        </div>
+        <div className="custom-scrollbar min-w-0 flex-1 overflow-y-auto p-6">
+          {Array.from({ length: 30 }, (_, i) => (
+            <p key={i} className="mb-3 text-[15px] text-slate-700 dark:text-slate-200">
+              Line {i + 1} of a long page that scrolls.
+            </p>
+          ))}
+        </div>
+      </div>
+    );
+  }
   if (view === 'drawer-push') {
     // The phone drawer as it really opens: the page slides aside as a rounded, dimmed
     // card over a backdrop. `before=1` shows main before the fix (white backdrop, Jobs row).
