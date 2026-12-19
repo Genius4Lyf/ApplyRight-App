@@ -182,17 +182,19 @@ const JobDetail = ({ id, onBack, onSavedChange }) => {
                   <ul className="mt-4 space-y-3">
                     {rows.map((r) => (
                       <li key={r.name} className="flex items-start gap-3 text-[16px]">
-                        {r.met ? (
-                          <Check
-                            aria-label={t('jobFeed.detail.onCv')}
-                            className="mt-[3px] h-[18px] w-[18px] shrink-0 text-slate-900 dark:text-white"
-                          />
-                        ) : (
-                          <span
-                            aria-hidden="true"
-                            className="mt-[5px] h-3.5 w-3.5 shrink-0 rounded-full border-[1.5px] border-slate-400 dark:border-slate-500"
-                          />
-                        )}
+                        <span className="mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                          {r.met ? (
+                            <Check
+                              aria-label={t('jobFeed.detail.onCv')}
+                              className="h-[18px] w-[18px] text-slate-900 dark:text-white"
+                            />
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 rounded-full border-[1.5px] border-slate-400 dark:border-slate-500"
+                            />
+                          )}
+                        </span>
                         <span
                           className={`min-w-0 flex-1 ${r.met ? 'text-slate-900 dark:text-slate-50' : 'text-slate-700 dark:text-slate-200'}`}
                         >
