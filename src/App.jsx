@@ -1,3 +1,4 @@
+import JobsDemo from './pages/JobsDemo';
 import {
   createBrowserRouter,
   RouterProvider,
@@ -367,6 +368,7 @@ const router = createBrowserRouter([
     // across a deploy can no longer find — lands on React Router's raw developer page.
     errorElement: <RouteError />,
     children: [
+      { path: '/__jobs-demo', element: <JobsDemo /> },
       // ... existing routes ...
       {
         path: '/how-it-works',
