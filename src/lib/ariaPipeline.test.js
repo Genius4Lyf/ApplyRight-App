@@ -234,3 +234,81 @@ describe('ending', () => {
     expect(onState).toHaveBeenLastCalledWith('listening');
   });
 });
+
+// Voice mode stage 3: the whole-CV call. The app tells the server which entry is open and
+// when the last part was saved; the server hands back entries to create and says when an
+// entry's bullets are due.
+describe('the whole-CV call', () => {
+  const ready = async (opts = {}) => {
+    const m = make({ preferTalkMode: 'hold', ...opts });
+    await boot(m.session);
+    post.mockClear();
+    return m;
+  };
+  const answer = async (session) => {
+    session.pressTalk();
+    clock += 1500;
+    session.releaseTalk();
+    await vi.advanceTimersByTimeAsync(300);
+  };
+
+  it('hands the app a confirmed entry, and waits for it before the next turn', async () => {
+    let finishEntry;
+    const onAction = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finishEntry = resolve;
+        })
+    );
+    const { session } = await ready({ onAction });
+    const action = { type: 'start_entry', section: 'experience', fields: { title: 'Teacher' } };
+    post.mockImplementationOnce(() =>
+      reply({ userText: 'Yes', ariaText: 'Saved. What did you do there?', audio: null, action })
+    );
+    await answer(session);
+    expect(onAction).toHaveBeenCalledWith(action);
+
+    // The app opens the entry, then tells the session about it.
+    post.mockImplementation(() => reply({ userText: 'I taught', ariaText: 'Go on.', audio: null }));
+    session.pressTalk();
+    clock += 1500;
+    session.releaseTalk();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(post).toHaveBeenCalledTimes(1); // the second turn is waiting
+    session.setFocus({ section: 'experience', sortId: 'e1' });
+    finishEntry('e1');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(sentForm(1).get('focus'))).toEqual({ section: 'experience', sortId: 'e1' });
+  });
+
+  it('says when the bullets are due, after her line has played', async () => {
+    const onBullets = vi.fn();
+    const { session } = await ready({ onBullets });
+    audio.play.mockImplementation(() => {
+      setTimeout(() => audio.onended?.(), 500);
+      return Promise.resolve();
+    });
+    post.mockImplementationOnce(() =>
+      reply({ userText: "That's all", ariaText: 'Writing them now.', audio: 'AAAA', bullets: true })
+    );
+    session.pressTalk();
+    clock += 1500;
+    session.releaseTalk();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(onBullets).not.toHaveBeenCalled(); // still speaking
+    await vi.advanceTimersByTimeAsync(400);
+    expect(onBullets).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts the next part fresh once, after something is saved', async () => {
+    const { session } = await ready();
+    post.mockImplementation(() => reply({ userText: 'ok', ariaText: 'Next?', audio: null }));
+    session.markSaved();
+    await answer(session);
+    await answer(session);
+    expect(sentForm(0).get('reset')).toBe('true');
+    expect(sentForm(1).get('reset')).toBeNull();
+    expect(sentForm(0).get('focus')).toBeNull();
+  });
+});

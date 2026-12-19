@@ -38,6 +38,25 @@ import { createPipelineSession } from './ariaPipeline';
 // this and keep the textarea reachable rather than rendering a button that fails when pressed.
 export const isAriaLiveSupported = () => isRealtimeSupported();
 
+// Whether the whole-CV call (voice mode, stage 3) is on: it needs the three-part engine,
+// which admin switches on. Asked once per page load; a failure reads as off.
+let buildCallCheck = null;
+export const isBuildCallAvailable = () => {
+  if (!buildCallCheck) {
+    buildCallCheck = api
+      .get('/aria-live/engine')
+      .then((res) => !!res?.data?.buildCall)
+      .catch(() => {
+        buildCallCheck = null;
+        return false;
+      });
+  }
+  return buildCallCheck;
+};
+export const _resetBuildCallCheck = () => {
+  buildCallCheck = null;
+};
+
 // How the call can end, so the caller can tell a DECISION from an interruption.
 //
 //   aria_finished — Aria recapped, asked if there was anything else, the user said that's
@@ -111,6 +130,11 @@ export function createAriaCall({
   // aloud. onHold({ durationSec }) fires once, with the talking time so far.
   holdOnFinish = false,
   onHold,
+  // The whole-CV call (section 'cv', three-part engine only). onAction gets each entry or
+  // fact ARIA confirmed ({ type, section, fields }) and may return a promise; the next turn
+  // waits for it. When an entry's interview is done the call goes on hold, exactly as
+  // holdOnFinish does, and onHold fires; resume() carries the call on afterwards.
+  onAction,
 }) {
   let session = null;
   let reservationId = null;
@@ -269,6 +293,9 @@ export function createAriaCall({
       // playing. The one ending that means "write the bullets now".
       // With holdOnFinish the call goes on hold instead, so the bullets can be read aloud.
       onFinish: () => (holdOnFinish ? hold() : finish(END_REASONS.ARIA_FINISHED)),
+      // The whole-CV call only (the realtime engine never sends these).
+      onAction: (action) => (onAction ? onAction(action) : undefined),
+      onBullets: () => hold(),
     });
 
     await session.start();
@@ -319,6 +346,42 @@ export function createAriaCall({
     getEngine: () => engine,
     /** Close a held call. The transcript was handed over when the hold began. */
     endHold: () => finish(END_REASONS.HOLD_CLOSED),
+    /**
+     * The whole-CV call: take the call off hold and carry on. The meter starts again and the
+     * mic comes back. Returns false if the call is over.
+     */
+    resume: () => {
+      if (closed) return false;
+      if (!holding) return true;
+      holding = false;
+      if (holdTimer) clearTimeout(holdTimer);
+      holdTimer = null;
+      runningSince = Date.now();
+      try {
+        session?.interrupt?.();
+        session?.setHoldMuted?.(false);
+      } catch {
+        /* the mic follows the next press */
+      }
+      return true;
+    },
+    /**
+     * The whole-CV call: have ARIA speak now, off hold, from an app note (what was just
+     * saved, and what next). Returns false if the call is over or still on hold.
+     */
+    prompt: (text) => {
+      if (closed || holding || !text) return false;
+      try {
+        session?.sendInstruction?.(text, true);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    /** The whole-CV call: the entry the call is now about, or null at the door. */
+    setFocus: (focus) => session?.setFocus?.(focus),
+    /** The whole-CV call: the part just worked on is saved; the next part starts fresh. */
+    markSaved: () => session?.markSaved?.(),
     /**
      * On hold only: have ARIA say something, in her own voice, on the open line. Used to read
      * the bullets aloud. The mic stays off, so this never starts a turn for the user.

@@ -72,6 +72,11 @@ export const isPipelineSupported = () =>
  * @param {string}   [opts.preferTalkMode] 'hold' | 'hands-free'
  * @param {Function} [opts.onTalkMode]  (mode, { rejected })
  * @param {boolean}  [opts.autoGreet]   ARIA opens the call
+ * @param {Function} [opts.onAction]    the whole-CV call only: an entry to start or a fact to
+ *                                      save ({ type, section, fields }). May return a promise;
+ *                                      the next turn waits for it.
+ * @param {Function} [opts.onBullets]   the whole-CV call only: the entry's interview is done
+ *                                      and her line about it has played
  * @param {object}   [deps]
  */
 export function createPipelineSession(
@@ -85,6 +90,8 @@ export function createPipelineSession(
     preferTalkMode = 'hands-free',
     onTalkMode,
     autoGreet = true,
+    onAction,
+    onBullets,
   },
   deps = defaultDeps()
 ) {
@@ -116,6 +123,13 @@ export function createPipelineSession(
   let pendingFinish = false;
   let finishFired = false;
   let pendingNotes = [];
+  // The whole-CV call: which entry is open (sent with every turn), whether the last part
+  // was just saved (the server then starts the next part fresh), and an action the app is
+  // still applying (the next turn waits for it, so the server sees the new entry).
+  let focus = null;
+  let resetNext = false;
+  let actionPending = null;
+  let pendingBullets = false;
   const transcript = [];
 
   const safely = (fn, ...args) => {
@@ -172,6 +186,11 @@ export function createPipelineSession(
     if (pendingFinish && !finishFired) {
       finishFired = true;
       safely(onFinish);
+      return;
+    }
+    if (pendingBullets) {
+      pendingBullets = false;
+      safely(onBullets);
     }
   };
 
@@ -214,11 +233,25 @@ export function createPipelineSession(
     busy = true;
     state('thinking');
 
+    if (actionPending) {
+      try {
+        await actionPending;
+      } catch {
+        /* the app reports its own failures */
+      }
+      if (controller?.signal?.aborted || stopped) return;
+    }
+
     const allNotes = [...pendingNotes, ...notes].filter(Boolean);
     pendingNotes = [];
     const form = new FormData();
     form.append('reservationId', reservationId);
     if (greet) form.append('greet', 'true');
+    if (focus) form.append('focus', JSON.stringify(focus));
+    if (resetNext) {
+      form.append('reset', 'true');
+      resetNext = false;
+    }
     if (allNotes.length) form.append('notes', JSON.stringify(allNotes));
     if (clip) form.append('audio', clip, `turn.${extFor(type || clip.type || '')}`);
 
@@ -264,6 +297,18 @@ export function createPipelineSession(
     safely(onAriaText, ariaText);
     safely(onCaption, t);
     if (data?.finish) pendingFinish = true;
+    else if (data?.bullets) pendingBullets = true;
+    if (data?.action && onAction) {
+      let result;
+      try {
+        result = onAction(data.action);
+      } catch {
+        result = null;
+      }
+      actionPending = Promise.resolve(result).finally(() => {
+        actionPending = null;
+      });
+    }
 
     if (data?.audio) await play(data.audio, data.audioType);
     speaking = false;
@@ -460,9 +505,23 @@ export function createPipelineSession(
     state('idle');
   };
 
+  // The whole-CV call. setFocus: the entry the call is now about (null at the door).
+  // markSaved: the part just worked on is saved, so the next turn starts the next part.
+  const setFocus = (next) => {
+    focus =
+      next && (next.section === 'experience' || next.section === 'project') && next.sortId
+        ? { section: next.section, sortId: next.sortId }
+        : null;
+  };
+  const markSaved = () => {
+    resetNext = true;
+  };
+
   return {
     start,
     stop,
+    setFocus,
+    markSaved,
     pressTalk,
     releaseTalk,
     setTalkMode,

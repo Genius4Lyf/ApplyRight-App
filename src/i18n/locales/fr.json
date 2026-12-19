@@ -5590,6 +5590,12 @@
         "ariasPick": "Choix d’ARIA",
         "save_one": "Enregistrer 1 et continuer",
         "save_other": "Enregistrer {{count}} et continuer"
+      },
+      "buildCall": {
+        "cta": "En parler avec ARIA",
+        "label": "Votre CV",
+        "dropped": "L'appel a été coupé. Tout ce qui a été enregistré est sur votre CV.",
+        "noMinutes": "Vous n'avez plus de minutes d'appel. Rechargez pour construire votre CV en appel."
       }
     },
     "sectionCoach": {

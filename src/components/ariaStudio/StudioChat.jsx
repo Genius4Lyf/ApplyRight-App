@@ -77,6 +77,8 @@ import SectionCoach from './SectionCoach';
 import SummaryFixCard from './SummaryFixCard';
 import SectionGuidanceCard from './SectionGuidanceCard';
 import SectionIntroCard from './SectionIntroCard';
+import BuildCall from './BuildCall';
+import { isAriaLiveSupported, isBuildCallAvailable } from '../../lib/ariaLive';
 import SectionIcon from './SectionIcon';
 import ContactSaveCard from './ContactSaveCard';
 import UserService from '../../services/user.service';
@@ -467,6 +469,11 @@ const StudioChat = ({
   const [contactSaving, setContactSaving] = useState(false);
   // 'next' | 'field' | 'done' | null — which pinned-card action is in flight.
   const [roleBusy, setRoleBusy] = useState(null);
+  // ARIA voice mode, stage 3: one call that builds the CV, opened from the section menu.
+  // Offered only when the three-part engine is on (the server says so) and this browser can
+  // record.
+  const [buildCallOn, setBuildCallOn] = useState(false);
+  const [buildCallOpen, setBuildCallOpen] = useState(false);
   const [pinMessage, setPinMessage] = useState({ sortId: null, nonce: 0 });
   const [appliedReceipt, setAppliedReceipt] = useState(null);
   const [buildRoundNonce, setBuildRoundNonce] = useState(0);
@@ -2644,6 +2651,64 @@ const StudioChat = ({
     }
   };
 
+  // ─── The whole-CV call (voice mode, stage 3) ───
+  const isBuildSession = cvData?.studioKind === 'build';
+  useEffect(() => {
+    if (!isBuildSession || !isAriaLiveSupported()) return undefined;
+    let live = true;
+    isBuildCallAvailable().then((on) => {
+      if (live) setBuildCallOn(!!on);
+    });
+    return () => {
+      live = false;
+    };
+  }, [isBuildSession]);
+
+  // ARIA confirmed the basics of an entry on the call: file whatever is open, the way "next
+  // role" does, then create this one and fill it in. The CV fills in while they talk.
+  const buildCallStartEntry = async (section, fields = {}) => {
+    if (pinnedEntry) {
+      push(
+        { who: 'rolerecord', sortId: pinnedEntry._sortId, section: pinnedSectionKey },
+        { who: 'unpinrole' }
+      );
+    }
+    const sortId = await startEntry(section, { cancellable: true });
+    if (!sortId) return null;
+    const r = await applyEntryEdit(section, sortId, fields);
+    if (r && r.ok === false) return null;
+    if (section === 'project' && fields.entryType) {
+      const type = PROJECT_TYPES.find((pt) => pt.key === fields.entryType);
+      push({ who: 'projecttype', sortId, type: fields.entryType, labelKey: type?.labelKey });
+    }
+    return sortId;
+  };
+
+  // The call is over. A finished entry is filed so the section menu comes back; one without
+  // bullets stays open, so the typed interview can pick it up.
+  const closeBuildCall = ({ opened } = {}) => {
+    setBuildCallOpen(false);
+    if (opened === 'skills') {
+      setSkillsData(null);
+      setManualSkillsAdded(0);
+      setPhase('build:skills');
+      return;
+    }
+    if (opened === 'summary') {
+      setSummaryDraft('');
+      setSummaryWasReroll(false);
+      setPhase('build:summary');
+      return;
+    }
+    if (pinnedEntry && pinnedStage === 'complete') {
+      push(
+        { who: 'rolerecord', sortId: pinnedEntry._sortId, section: pinnedSectionKey },
+        { who: 'unpinrole' }
+      );
+      setPhase('build:sections');
+    }
+  };
+
   const SECTION_OPENER = {
     experience: t('ariaStudio.chat.sectionOpener.experience'),
     project: t('ariaStudio.chat.sectionOpener.project'),
@@ -3896,6 +3961,8 @@ const StudioChat = ({
   const isCoachableSection = pinnedSectionKey === 'experience' || pinnedSectionKey === 'project';
   const coachDrivesPin =
     !!pinnedEntry &&
+    // The whole-CV call runs the interview while it is open.
+    !buildCallOpen &&
     isCoachableSection &&
     (pinnedStage === 'achievements' || pinnedStage === 'complete');
   const coachOwnsInput = phase === 'fix:coach' || coachDrivesPin;
@@ -5017,6 +5084,7 @@ const StudioChat = ({
                     busy={roleBusy}
                     skip={nextSection.skip}
                     skipLabel={nextSection.skipLabel}
+                    onCall={buildCallOn ? () => setBuildCallOpen(true) : null}
                   />
                 </AriaCard>
               )}
@@ -5482,6 +5550,22 @@ const StudioChat = ({
               )}
             </AnimatePresence>
           </CardCollapseProvider>
+
+          {/* The whole-CV call. Full screen, over everything; the chat fills in underneath. */}
+          {buildCallOpen && (
+            <BuildCall
+              draftId={draftId}
+              careerStage={careerStage}
+              onStartEntry={buildCallStartEntry}
+              onAddCertification={addCertification}
+              onApplyBullets={(section, sortId, add) =>
+                applyRoleBulletDiff(section, sortId, add, [])
+              }
+              onPush={push}
+              onGetMinutes={() => onNavigate?.('/credits')}
+              onClose={closeBuildCall}
+            />
+          )}
 
           {/* Achievements for the pinned role — the SAME SectionCoach protocol the fix
               loop uses, pointed at this entry. One coaching path, not two: the free
