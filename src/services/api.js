@@ -51,7 +51,11 @@ api.interceptors.response.use(
         code === 'AUTH_TOKEN_MISSING' ||
         message === 'Not authorized, token failed' ||
         message === 'Not authorized, no token';
-      if (!isAuthRequest && isTokenFailure) {
+      if (
+        !isAuthRequest &&
+        isTokenFailure &&
+        !window.location.pathname.startsWith('/__studio-demo')
+      ) {
         // Token expired or invalid — redirect to login
         localStorage.removeItem('token');
         localStorage.removeItem('user');
