@@ -26,7 +26,7 @@ const mmss = (n) => {
 };
 
 const ListeningBars = () => (
-  <span className="aria-call-bars text-slate-900 dark:text-white" aria-hidden="true">
+  <span className="aria-call-bars text-[var(--brand,#0f172a)] dark:text-white" aria-hidden="true">
     <span />
     <span />
     <span />
@@ -156,7 +156,9 @@ const AriaCallScreen = ({
   const connecting = state === 'connecting';
 
   let status = null;
-  if (connecting) {
+  if (holding) {
+    status = null;
+  } else if (connecting) {
     status = <span>{t('ariaStudio.ariaLive.screen.connecting')}</span>;
   } else if (holdMode ? pressing : state === 'listening' && !muted) {
     status = (
@@ -339,7 +341,7 @@ const AriaCallScreen = ({
             animate={reduce ? { opacity: 1 } : { y: 0 }}
             exit={reduce ? { opacity: 0 } : { y: '100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 34 }}
-            className="absolute inset-x-0 bottom-0 top-[96px] flex flex-col overflow-hidden rounded-t-[28px] border-t border-slate-100 bg-white shadow-[0_-18px_40px_-24px_rgba(15,23,42,0.35)] dark:border-slate-800 dark:bg-slate-900"
+            className="absolute inset-x-0 bottom-0 flex max-h-[calc(100%-96px)] flex-col overflow-hidden rounded-t-[28px] border-t border-slate-100 bg-white shadow-[0_-18px_40px_-24px_rgba(15,23,42,0.35)] dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex justify-center pb-1 pt-3" aria-hidden="true">
               <span className="h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700" />
