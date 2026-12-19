@@ -110,7 +110,7 @@ const DownloadPaywallModal = ({ open, onClose, templateId, format = 'pdf', retur
         role="dialog"
         aria-modal="true"
         aria-labelledby="download-paywall-title"
-        className="relative w-full max-w-sm rounded-t-3xl bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-xl dark:bg-slate-900 sm:rounded-3xl sm:pb-5 sm:pt-5"
+        className="relative w-full rounded-t-3xl sm:max-w-sm bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-xl dark:bg-slate-900 sm:rounded-3xl sm:pb-5 sm:pt-5"
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 sm:hidden" />
         <button
