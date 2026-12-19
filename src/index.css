@@ -761,8 +761,8 @@
     border-bottom: 1px solid #f1f5f9;
   }
   .dark .section-art {
-    background-color: #0d1526;
-    border-bottom-color: #1e293b;
+    background-color: var(--color-slate-950);
+    border-bottom-color: var(--color-slate-800);
   }
   @media (max-width: 640px) {
     .section-art {
