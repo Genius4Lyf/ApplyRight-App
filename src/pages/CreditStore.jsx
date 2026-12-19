@@ -20,6 +20,7 @@ import PaymentTrustModal from '../components/PaymentTrustModal';
 import AccountShell from '../components/workspace/AccountShell';
 import { hasSeenPaymentNotice, markPaymentNoticeSeen } from '../lib/paymentTrust';
 import useBillingRegion from '../hooks/useBillingRegion';
+import { summarizePasses } from '../hooks/useDownloadPasses';
 
 const isAndroidNative = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
@@ -375,9 +376,14 @@ const CreditStore = () => {
                       ? t('billing.creditStore.untilDate', {
                           date: new Date(entitlement.expiresAt).toLocaleDateString(),
                         })
-                      : downloadPrice
-                        ? t('billing.creditStore.downloadsPerCv', { price: downloadPrice })
-                        : ''}
+                      : (entitlement.downloads?.passRemaining || 0) > 0
+                        ? t('billing.downloadPasses.usedOf', {
+                            used: summarizePasses(entitlement).used,
+                            total: summarizePasses(entitlement).total,
+                          })
+                        : downloadPrice
+                          ? t('billing.creditStore.downloadsPerCv', { price: downloadPrice })
+                          : ''}
                   </p>
                 </div>
               </div>

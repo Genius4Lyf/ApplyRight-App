@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import PublicNavbar from '../components/PublicNavbar';
 import Footer from '../components/Footer';
-import { CREDIT_PACKS, DOWNLOAD_PASS, formatNgn, formatUsd } from '../lib/plans';
+import { CREDIT_PACKS, DOWNLOAD_PACK, DOWNLOAD_PASS, formatNgn, formatUsd } from '../lib/plans';
 import useBillingRegion from '../hooks/useBillingRegion';
 import '../styles/public.css';
 
@@ -76,7 +76,17 @@ const AiCredits = () => {
       title: t('aiCredits.download.title'),
       blurb: t('aiCredits.download.blurb'),
       price: price(DOWNLOAD_PASS),
+      // The ₦500 "was" price and the 5-pass bundle are naira only (2026-12-19).
+      was: currency === 'NGN' ? formatNgn(DOWNLOAD_PASS.listPriceNgn) : null,
       unit: t('aiCredits.perCv'),
+      bundle:
+        currency === 'NGN'
+          ? {
+              lead: t('aiCredits.download.bundleLead'),
+              was: formatNgn(DOWNLOAD_PACK.listPriceNgn),
+              price: formatNgn(DOWNLOAD_PACK.priceNgn),
+            }
+          : null,
     },
   ];
 
@@ -157,7 +167,7 @@ const AiCredits = () => {
         {/* What you can buy */}
         <section className="relative z-10 -mt-10 px-5 pb-16">
           <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">
-            {cards.map(({ id, icon, tone, title, blurb, price: p, unit }) => (
+            {cards.map(({ id, icon, tone, title, blurb, price: p, was, unit, bundle }) => (
               <article
                 key={id}
                 className={`relative flex flex-col rounded-[1.75rem] border border-[#0d1728]/10 p-7 shadow-[0_18px_40px_-26px_rgba(13,23,40,0.45)] ${tone}`}
@@ -168,6 +178,9 @@ const AiCredits = () => {
                 <h2 className="mt-5 font-heading text-2xl font-bold text-[#0d1728]">{title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{blurb}</p>
                 <p className="mt-6 flex items-baseline gap-2">
+                  {was && p && (
+                    <s className="font-heading text-xl font-semibold text-slate-400">{was}</s>
+                  )}
                   {p ? (
                     <span className="font-heading text-4xl font-bold text-[#0d1728]">{p}</span>
                   ) : (
@@ -175,6 +188,12 @@ const AiCredits = () => {
                   )}
                   <span className="text-sm text-slate-500">{unit}</span>
                 </p>
+                {bundle && (
+                  <p className="mt-2 text-sm text-slate-600">
+                    {bundle.lead} <s className="text-slate-400">{bundle.was}</s>{' '}
+                    <span className="font-semibold text-[#0d1728]">{bundle.price}</span>
+                  </p>
+                )}
                 <button type="button" onClick={buy} className="pub-btn pub-btn-navy mt-6 w-full">
                   {isAuthed ? t('aiCredits.ctaMember') : t('aiCredits.ctaGuest')}
                   <ArrowRight className="h-4 w-4" />

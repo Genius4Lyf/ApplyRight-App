@@ -996,7 +996,17 @@
       "fastTitle": "Prêt à envoyer en un clic",
       "fastBody": "— pas besoin de tout retaper dans un autre outil, ni de le reconstruire avec l'IA. Prêt en quelques secondes.",
       "payCta": "Payer {{price}} — télécharger",
-      "unlimitedCta": "Passer à l'illimité — voir les formules"
+      "unlimitedCta": "Passer à l'illimité — voir les formules",
+      "sheetTitle": "Téléchargez votre CV",
+      "sheetSubtitle": "Payez pour un CV, ou prenez cinq passes et économisez.",
+      "singleLabel": "1 téléchargement de CV",
+      "singleHint": "{{off}} % de remise",
+      "packLabel": "5 passes CV",
+      "packHint": "{{each}} par CV · {{off}} % de remise",
+      "payLead": "Payer",
+      "wasPrice": "au lieu de {{price}}",
+      "whyLine": "Du vrai texte lisible par les logiciels de recrutement, la mise en page exacte du modèle, sans filigrane.",
+      "passesNote": "Les passes n'expirent pas. Un pass couvre un téléchargement, PDF ou Word."
     },
     "plans": {
       "free": {
@@ -1231,6 +1241,13 @@
       "failedBody": "Si vous avez été débité, cela apparaîtra sous peu — vérifiez votre solde dans la boutique de crédits. Aucun débit pour un paiement annulé.",
       "backToPlans": "Retour à la boutique",
       "backToOrigin": "Retour à votre page précédente"
+    },
+    "downloadPasses": {
+      "usedOf": "{{used}} sur {{total}} utilisés",
+      "sheetHeading": "Passes de téléchargement",
+      "passLeft_one": "{{count}} pass restant",
+      "passLeft_other": "{{count}} passes restants",
+      "usesOne": "Ce téléchargement utilise un pass."
     }
   },
   "cvBuilder": {
@@ -5896,7 +5913,8 @@
     },
     "download": {
       "title": "Téléchargement de CV",
-      "blurb": "Un PDF propre, sans filigrane, quand votre CV est prêt à envoyer. Le premier est gratuit."
+      "blurb": "Un PDF propre, sans filigrane, quand votre CV est prêt à envoyer. Le premier est gratuit.",
+      "bundleLead": "Ou 5 passes CV pour"
     },
     "oneTime": "paiement unique",
     "perCv": "par CV",
