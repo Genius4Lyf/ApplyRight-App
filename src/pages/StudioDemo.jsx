@@ -226,7 +226,7 @@ const PickCard = ({ picked, setPicked, t }) => (
               <span
                 className={`shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
                   on
-                    ? 'bg-emerald-500 text-white'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                     : 'border-[1.5px] border-slate-300 text-transparent dark:border-slate-600'
                 }`}
               >
