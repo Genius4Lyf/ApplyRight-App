@@ -133,7 +133,24 @@ describe('the jobs as cards', () => {
   });
 
   it('has no save or skip buttons, and says the jobs are matched on the card', async () => {
+    svc.getWeek.mockResolvedValue({
+      cv: { id: 'd1' },
+      weekOf: '2026-12-14',
+      jobs: [
+        {
+          ...JOB,
+          fit: {
+            ...JOB.fit,
+            checks: [
+              { name: 'Degree in any discipline', met: true },
+              { name: 'Excel for stock records', met: false },
+            ],
+          },
+        },
+      ],
+    });
     renderPanel();
+    expect(await screen.findByText('Excel for stock records')).toBeTruthy();
     await topCard('Admin Officer');
     expect(screen.getAllByText(t('jobFeed.swipe.matched')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /^Save / })).toBeNull();

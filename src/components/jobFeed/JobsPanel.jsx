@@ -220,7 +220,11 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
           </div>
         )}
       </div>
-      <div className="mx-auto w-full max-w-2xl px-5 pb-28 pt-1 sm:px-8">
+      <div
+        className={`mx-auto w-full max-w-2xl px-5 pt-1 sm:px-8 ${
+          tab === 'week' && view === 'cards' ? 'pb-6' : 'pb-28'
+        }`}
+      >
         {/* Centred, with the two tabs under it (GENIUS, 2026-12-19). */}
         <h1 className="text-center text-[34px] font-bold leading-tight sm:text-[40px]">
           {t('jobFeed.title')}

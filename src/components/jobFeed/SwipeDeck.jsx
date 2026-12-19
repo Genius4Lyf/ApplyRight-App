@@ -8,6 +8,7 @@ import {
   useReducedMotion,
 } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Check } from 'lucide-react';
 import FitDot from './FitDot';
 import { fitLabel, placeOf, postedWhen } from './jobText';
 
@@ -107,6 +108,31 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
         <span className="mt-2 block text-[15px] text-slate-500 dark:text-slate-400">
           {[place, when].filter(Boolean).join(' · ')}
         </span>
+        {/* The first few requirements, so the card is worth reading before it is opened. */}
+        {job.fit?.checks?.length > 0 && (
+          <span className="mt-6 block space-y-2.5">
+            {job.fit.checks.map((q) => (
+              <span key={q.name} className="flex items-start gap-3 text-[15.5px]">
+                <span className="mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                  {q.met ? (
+                    <Check className="h-[18px] w-[18px] text-slate-900 dark:text-white" />
+                  ) : (
+                    <span className="h-3.5 w-3.5 rounded-full border-[1.5px] border-slate-400 dark:border-slate-500" />
+                  )}
+                </span>
+                <span
+                  className={`min-w-0 flex-1 ${q.met ? 'text-slate-900 dark:text-slate-50' : 'text-slate-600 dark:text-slate-300'}`}
+                >
+                  {q.name}
+                  <span className="sr-only">
+                    {' '}
+                    {q.met ? t('jobFeed.detail.onCv') : t('jobFeed.detail.notOnCv')}
+                  </span>
+                </span>
+              </span>
+            ))}
+          </span>
+        )}
         {job.fit && (
           <span className="mt-auto block border-t border-black/[0.08] pt-5 dark:border-slate-800">
             <span className="flex items-center gap-2 text-[16px] font-semibold text-slate-900 dark:text-white">
@@ -196,8 +222,9 @@ const SwipeDeck = ({
   }
 
   return (
-    <div className="pt-6">
-      <div className="relative h-[420px] select-none touch-pan-y">
+    <div className="pt-5">
+      {/* Tall enough to reach the nav, so there is no empty band under the card. */}
+      <div className="relative h-[calc(100dvh-290px)] min-h-[440px] max-h-[680px] select-none touch-pan-y">
         <AnimatePresence custom={exitDir} initial={false}>
           {queue
             .slice(0, 2)
