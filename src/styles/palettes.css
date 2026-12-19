@@ -291,6 +291,7 @@ html.pal-brand.dark .ar-initials-soft {
    plain. The CV itself never changes. */
 html.pal-starfield {
   --brand-deep: #0d1728; /* the boot screen's navy */
+  --brand-lift: #8ea2e6; /* navy's own light tone, so raised layers stay blue, not gold */
 }
 html.pal-ember {
   --brand-deep: #23120d;
@@ -311,17 +312,17 @@ html.pal-atlantic {
 /* Light: a soft tint of the theme on every surface that was white, a deeper tint for
    fills, bubbles and hairlines. Text stays ink. */
 html.bg-adaptive.pal-brand:not(.dark) {
-  --color-white: color-mix(in srgb, var(--brand) 6%, #fff);
-  --color-slate-50: color-mix(in srgb, var(--brand) 9%, #fff);
-  --color-slate-100: color-mix(in srgb, var(--brand) 12%, #fff);
-  --color-slate-200: color-mix(in srgb, var(--brand) 17%, #fff);
-  --color-background: color-mix(in srgb, var(--brand) 6%, #fff);
+  --color-white: color-mix(in srgb, var(--brand) 10%, #fff);
+  --color-slate-50: color-mix(in srgb, var(--brand) 14%, #fff);
+  --color-slate-100: color-mix(in srgb, var(--brand) 18%, #fff);
+  --color-slate-200: color-mix(in srgb, var(--brand) 24%, #fff);
+  --color-background: color-mix(in srgb, var(--brand) 10%, #fff);
 }
 html.bg-adaptive.pal-brand:not(.dark) .bg-\[rgb\(242\,240\,240\)\] {
-  background-color: color-mix(in srgb, var(--brand) 13%, #fff) !important;
+  background-color: color-mix(in srgb, var(--brand) 20%, #fff) !important;
 }
 html.bg-adaptive.pal-brand:not(.dark) .bg-\[\#f9f9f9\] {
-  background-color: color-mix(in srgb, var(--brand) 10%, #fff) !important;
+  background-color: color-mix(in srgb, var(--brand) 16%, #fff) !important;
 }
 
 /* Dark: the page is a deep shade of the theme (Starfield's is the loader navy), with
@@ -329,12 +330,12 @@ html.bg-adaptive.pal-brand:not(.dark) .bg-\[\#f9f9f9\] {
 html.bg-adaptive.pal-brand.dark {
   --color-slate-950: color-mix(in srgb, var(--brand-deep) 80%, #000);
   --color-slate-900: var(--brand-deep);
-  --color-slate-800: color-mix(in srgb, var(--brand-dk) 13%, var(--brand-deep));
-  --color-slate-700: color-mix(in srgb, var(--brand-dk) 20%, var(--brand-deep));
-  --color-slate-600: color-mix(in srgb, var(--brand-dk) 32%, var(--brand-deep));
+  --color-slate-800: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 13%, var(--brand-deep));
+  --color-slate-700: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 20%, var(--brand-deep));
+  --color-slate-600: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 32%, var(--brand-deep));
   --color-background: var(--brand-deep);
-  --color-surface: color-mix(in srgb, var(--brand-dk) 7%, var(--brand-deep));
-  --color-border: color-mix(in srgb, var(--brand-dk) 13%, var(--brand-deep));
+  --color-surface: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 7%, var(--brand-deep));
+  --color-border: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 13%, var(--brand-deep));
 }
 html.bg-adaptive.pal-brand.dark .aria-mark {
   background:
