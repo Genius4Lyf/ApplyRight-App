@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceSidebar } from '../../hooks/useWorkspaceSidebar';
 import WorkspaceShell from './WorkspaceShell';
 import SidebarToggle from './SidebarToggle';
+import ChatButton from './ChatButton';
 
 // THE ACCOUNT SURFACES: your profile, plans, and the credit store.
 //
@@ -24,20 +25,22 @@ import SidebarToggle from './SidebarToggle';
 // or buy something, and a nav panel over the top of that is in the way.
 const AccountShell = ({ children, overlays }) => {
   const { t } = useTranslation();
-  const { openSidebar, sidebar, inlineSidebar, railInline } = useWorkspaceSidebar({
+  const { openSidebar, sidebar, inlineSidebar, railInline, pagePush } = useWorkspaceSidebar({
     scope: 'account',
     persistent: true,
+    chatStyle: true,
   });
 
   // One title for all three. Each page's own <h1> already says which of them you are on;
   // repeating that up here would be the same word twice, and the header's job is to say
   // which part of the app you are in.
   const header = (
-    <div className="shrink-0 flex items-center gap-2 px-3 py-2">
-      {!railInline && <SidebarToggle onClick={openSidebar} className="-ml-1" />}
-      <span className="font-mono text-[13px] font-semibold tracking-[0.08em] text-slate-700 dark:text-slate-200">
-        {t('workspace.account.title')}
-      </span>
+    // Just the round menu button, as in Aria Studio — no spaced-out "Account" label beside
+    // it. The page's own heading says where you are.
+    <div className="shrink-0 flex items-center gap-2 px-3 pt-3 pb-1">
+      {!railInline && <SidebarToggle onClick={openSidebar} />}
+      <span className="sr-only">{t('workspace.account.title')}</span>
+      {!railInline && <ChatButton className="ml-auto" />}
     </div>
   );
 
@@ -47,6 +50,7 @@ const AccountShell = ({ children, overlays }) => {
       inlineSidebar={inlineSidebar}
       header={header}
       overlays={overlays}
+      pagePush={pagePush}
     >
       {children}
     </WorkspaceShell>

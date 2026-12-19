@@ -18,8 +18,25 @@ import React from 'react';
 // The loading and error states render through here too. If they didn't, the panel would
 // pop in and the whole page would jump from document scroll to a fixed shell the moment
 // the fetch landed.
-const WorkspaceShell = ({ sidebar, inlineSidebar, header, scrollRef, children, overlays }) => (
-  <div className="fixed inset-0 flex flex-col overflow-hidden bg-transparent">
+// `pagePush` (from useWorkspaceSidebar with chatStyle): while the drawer is open the whole
+// frame slides aside as a dimmed card, as Aria Studio's chat does.
+const WorkspaceShell = ({
+  sidebar,
+  inlineSidebar,
+  header,
+  scrollRef,
+  children,
+  overlays,
+  pagePush,
+}) => (
+  <div
+    ref={pagePush?.pageProps.ref}
+    style={pagePush?.pageProps.style}
+    className={`fixed inset-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900 ${
+      pagePush?.pageProps.className || ''
+    }`}
+  >
+    {pagePush?.backdrop}
     {/* Portaled to the body — position in this tree is immaterial. */}
     {sidebar}
 

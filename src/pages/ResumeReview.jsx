@@ -121,6 +121,7 @@ import {
   ZoomOut,
   Maximize2,
   Palette,
+  MessageCircle,
   Expand,
   Shrink,
   SlidersHorizontal,
@@ -199,10 +200,13 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
   // Every CV you own, not just the ones the wizard built — this is where a finished CV
   // lives, whoever wrote it, so the list here has to match. Drawn over the page: the
   // studio spends its whole width on the document and its design controls.
-  const { openSidebar, closeSidebar, sidebar } = useWorkspaceSidebar({
+  const { openSidebar, closeSidebar, sidebar, pagePush } = useWorkspaceSidebar({
     scope: 'cvStudio',
     activeId: id,
+    chatStyle: true,
   });
+  // Embedded in Aria Studio's Studio tab there is no drawer here, so nothing to push.
+  const push = embedded ? null : pagePush;
   const toggleImmersive = () => setImmersive((v) => !v);
 
   // Accuracy advisory — reminds users that AI-generated content can include
@@ -1133,7 +1137,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
 
   if (showLoader && embedded)
     return (
-      <div className="flex h-full items-center justify-center bg-slate-100 dark:bg-slate-950">
+      <div className="flex h-full items-center justify-center bg-white dark:bg-slate-950">
         <AriaLoader size={40} label="Loading your CV..." />
       </div>
     );
@@ -1155,9 +1159,9 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
   if (error)
     return (
       <div
-        className={`${embedded ? 'h-full' : 'min-h-screen'} bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center p-4`}
+        className={`${embedded ? 'h-full' : 'min-h-screen'} bg-white dark:bg-slate-950 flex flex-col items-center justify-center p-4`}
       >
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-lg max-w-md w-full text-center">
+        <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full text-center">
           <div className="w-16 h-16 bg-red-100 dark:bg-red-500/15 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600 dark:text-red-300">
             <LayoutTemplate size={32} />
           </div>
@@ -1260,13 +1264,13 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
   if (isDraftMode && application && !application.isDraftComplete) {
     return (
       <div
-        className={`${embedded ? 'h-full overflow-y-auto' : 'min-h-screen'} bg-slate-50 dark:bg-slate-950 flex flex-col relative`}
+        className={`${embedded ? 'h-full overflow-y-auto' : 'min-h-screen'} bg-white dark:bg-slate-950 flex flex-col relative`}
       >
         {!embedded && <Navbar />}
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-md w-full p-8 text-center animate-in fade-in zoom-in-95 duration-300">
             {/* Locked Badge */}
-            <div className="relative mb-6 mx-auto w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-inner flex items-center justify-center text-slate-900 dark:text-white">
+            <div className="relative mb-6 mx-auto w-16 h-16 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-900 dark:text-white">
               <Lock className="w-7 h-7 animate-pulse" />
               <div className="absolute -bottom-1 -right-1 bg-amber-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold border border-white dark:border-slate-900">
                 !
@@ -1282,7 +1286,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
             </p>
 
             {/* Checklist of missing sections */}
-            <div className="text-left bg-slate-50 dark:bg-slate-950/40 rounded-xl p-4 border border-slate-100 dark:border-slate-800/80 mb-6 space-y-3">
+            <div className="text-left bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 mb-6 space-y-3">
               <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
                 Required Sections
               </span>
@@ -1321,7 +1325,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
 
             <button
               onClick={() => navigate(`/cv-builder/${application._id}`)}
-              className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-slate-900/10 font-bold text-sm"
+              className="w-full btn-primary h-12 py-0 rounded-xl flex items-center justify-center gap-2 font-semibold text-[15px]"
             >
               Return to CV Builder
             </button>
@@ -1333,10 +1337,13 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
 
   return (
     <div
+      ref={push?.pageProps.ref}
+      style={push?.pageProps.style}
       className={`${
         embedded ? 'h-full overflow-y-auto' : 'min-h-screen lg:h-screen lg:overflow-hidden'
-      } bg-slate-100 dark:bg-slate-900 flex flex-col relative`}
+      } bg-[#f9f9f9] dark:bg-slate-900 flex flex-col relative ${push?.pageProps.className || ''}`}
     >
+      {push?.backdrop}
       <DownloadPaywallModal
         open={showDownloadPaywall}
         onClose={() => setShowDownloadPaywall(false)}
@@ -1443,7 +1450,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
               You successfully watched the ad.
             </p>
 
-            <div className="bg-slate-50 dark:bg-slate-900 rounded-xl p-4 mb-6 border border-slate-100 dark:border-slate-800">
+            <div className="bg-white dark:bg-slate-900 rounded-xl p-4 mb-6 border border-slate-200 dark:border-slate-800">
               <span className="text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold block mb-1">
                 New Balance
               </span>
@@ -1460,7 +1467,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
                     setCreditSuccessModalOpen(false);
                     setUnlockModalOpen(true);
                   }}
-                  className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-slate-900/10"
+                  className="w-full btn-primary h-12 py-0 rounded-xl flex items-center justify-center gap-2"
                 >
                   Proceed to Unlock {templateToUnlock.name}
                 </button>
@@ -1526,7 +1533,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
                 disabled={unlocking || (userProfile?.credits || 0) < templateToUnlock.cost}
                 className={`w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all ${
                   (userProfile?.credits || 0) >= templateToUnlock.cost
-                    ? 'bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200 shadow-lg shadow-black/10 dark:shadow-black/30'
+                    ? 'bg-slate-950 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
                 }`}
               >
@@ -1604,7 +1611,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
               <X className="w-5 h-5" />
             </button>
 
-            <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-5">
+            <div className="w-16 h-16 border border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center mx-auto mb-5">
               <MessageSquare className="w-8 h-8 text-slate-700 dark:text-slate-300" />
             </div>
 
@@ -1715,6 +1722,18 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
                 way the sidebar toggle begins it, leaving the page indicator alone in the
                 middle. Only when the panel is NOT already an inline column: at ≥1024px
                 it is permanently on screen and a button to open it opens nothing. */}
+            {/* The way back to the chat: the drawer no longer carries page links. */}
+            {!embedded && (
+              <button
+                type="button"
+                onClick={() => navigate('/aria-studio')}
+                aria-label={t('workspace.backToChat')}
+                title={t('workspace.backToChat')}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+              >
+                <MessageCircle className="w-[18px] h-[18px]" />
+              </button>
+            )}
             {!railInline && (
               <button
                 type="button"
@@ -1854,8 +1873,8 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
       )}
 
       {!immersive && !advisoryDismissed && (
-        <div className="bg-amber-50 dark:bg-amber-500/15 border-b border-amber-200 dark:border-amber-500/30 px-4 md:px-6 py-2.5 flex items-start gap-2.5 text-amber-900 dark:text-amber-200 shrink-0">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-300" />
+        <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 md:px-6 py-2.5 flex items-start gap-2.5 text-slate-600 dark:text-slate-300 shrink-0">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500 dark:text-amber-300" />
           <p className="text-[12px] sm:text-[13px] leading-snug flex-1">
             AI can introduce inaccuracies. Review every claim against your real experience and edit
             anything that overstates what you did — before you download, print, or submit.
@@ -1864,7 +1883,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
             type="button"
             onClick={dismissAdvisory}
             aria-label="Dismiss"
-            className="p-1 -m-1 text-amber-700 dark:text-amber-300 hover:text-amber-900 hover:bg-amber-100 dark:hover:bg-amber-500/25 rounded transition-colors shrink-0"
+            className="p-1 -m-1 text-slate-400 dark:text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -1876,7 +1895,7 @@ const ResumeReview = ({ embedded = false, draftId: embeddedId = null, onEditHere
           the fixed-viewport split with each pane scrolling independently. */}
       <div className="flex-1 flex flex-col lg:flex-row-reverse lg:min-h-0 lg:overflow-hidden">
         {/* LEFT: Document Preview Area */}
-        <div className="flex-1 overflow-x-auto custom-scrollbar p-4 pb-20 md:p-8 lg:pb-8 flex justify-center bg-slate-100 dark:bg-slate-950 relative min-h-[80vh] lg:min-h-0 lg:overflow-y-auto">
+        <div className="flex-1 overflow-x-auto custom-scrollbar p-4 pb-20 md:p-8 lg:pb-8 flex justify-center bg-[#f9f9f9] dark:bg-slate-950 relative min-h-[80vh] lg:min-h-0 lg:overflow-y-auto">
           {/* Zoom + view controls — collapses to a single icon on demand */}
           <motion.div
             layout

@@ -42,7 +42,14 @@ import { homePathFor } from '../../lib/home';
 // mount changes behaviour by accident.
 // `showWallet`: Aria Studio's sidebar renders the wallet itself, low in the panel above
 // the profile row (see SidebarWallet below), so its nav is destinations only.
-const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', showWallet = true }) => {
+// `showStudioLink`: false in a drawer whose page puts its own way back to the chat in the
+// header (GENIUS, Dec 2026: page links are not needed in the drawer now).
+const StudioSidebarNav = ({
+  onBeforeNavigate,
+  surface = 'prep',
+  showWallet = true,
+  showStudioLink = true,
+}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -73,7 +80,7 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', showWallet = tru
 
   if (!isAuthenticated) return null;
 
-  const hasRows = isAgent || !inAriaStudio;
+  const hasRows = isAgent || (!inAriaStudio && showStudioLink);
   if (!hasRows && !showWallet) return null;
 
   return (
@@ -89,7 +96,7 @@ const StudioSidebarNav = ({ onBeforeNavigate, surface = 'prep', showWallet = tru
             </button>
           )}
           {/* Agents are held out of the Studio entirely. */}
-          {!isAgent && !inAriaStudio && (
+          {!isAgent && !inAriaStudio && showStudioLink && (
             <button type="button" onClick={() => navigate('/aria-studio')} className={rowClass}>
               <AriaOrbit size={16} className="shrink-0" />
               {t('nav.ariaStudio')}

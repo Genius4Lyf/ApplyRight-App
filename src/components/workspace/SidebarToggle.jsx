@@ -20,9 +20,11 @@ const SidebarToggle = ({ onClick, className = '' }) => {
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 dark:focus-visible:ring-slate-100 ${className}`}
+      // The same round, floating button as Aria Studio's menu (GENIUS, Dec 2026), so every
+      // page opens its drawer from one shape.
+      className={`flex h-11 w-11 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-600 shadow-[0_2px_10px_rgba(15,23,42,0.08)] transition-colors hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-300 dark:shadow-black/30 dark:hover:text-white dark:focus-visible:ring-slate-100 ${className}`}
     >
-      <DrawerMenuIcon className="h-4 w-4" />
+      <DrawerMenuIcon className="h-5 w-5 sm:h-4 sm:w-4" />
     </button>
   );
 };

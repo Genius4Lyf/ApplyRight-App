@@ -15,12 +15,13 @@ const CV_HEALTH_ROUTE = '/cv-health'; // the "healthy CV" guide
 const CV_HEALTH_LENGTH_ROUTE = '/cv-health#length'; // deep-links to the length section
 const POPOVER_WIDTH = 280;
 
-// Emerald → amber → rose, keyed by page count (1 / 2 / 3+).
+// Neutral → amber → rose, keyed by page count (1 / 2 / 3+). One page is the goal
+// and needs no colour (GENIUS, Dec 2026: no green while editing).
 const TONE = {
   1: {
-    text: 'text-emerald-600 dark:text-emerald-400',
-    border: 'border-emerald-200 dark:border-emerald-500/30',
-    dot: 'bg-emerald-500',
+    text: 'text-slate-700 dark:text-slate-200',
+    border: 'border-slate-200 dark:border-slate-700',
+    dot: 'bg-slate-900 dark:bg-slate-100',
   },
   2: {
     text: 'text-amber-600 dark:text-amber-400',

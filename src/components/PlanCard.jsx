@@ -48,7 +48,7 @@ const EntitlementRow = ({ icon, iconClasses, label, value, sub, cta, onCta }) =>
   return (
     <div className="flex items-center gap-3 py-3">
       <div
-        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${iconClasses}`}
+        className={`w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 ${iconClasses}`}
       >
         {iconNode}
       </div>
@@ -57,7 +57,9 @@ const EntitlementRow = ({ icon, iconClasses, label, value, sub, cta, onCta }) =>
         {sub && <div className="text-xs text-slate-500 dark:text-slate-400">{sub}</div>}
       </div>
       <div className="text-right shrink-0">
-        <div className="text-sm font-bold text-slate-900 dark:text-slate-100">{value}</div>
+        <div className="font-heading text-lg font-bold leading-tight text-slate-900 dark:text-slate-100">
+          {value}
+        </div>
         {cta && (
           <button
             type="button"
@@ -113,7 +115,7 @@ const PlanCard = () => {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-sm animate-pulse">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 animate-pulse">
         <div className="h-24 bg-slate-100 dark:bg-slate-800 rounded-xl mb-4" />
         <div className="space-y-3">
           <div className="h-10 bg-slate-100 dark:bg-slate-800 rounded-lg" />
@@ -159,30 +161,36 @@ const PlanCard = () => {
     isPaid && planCredits > 0 ? `${planCredits} plan + ${walletCredits} wallet` : 'Top up any time';
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-      {/* Header — plan identity + expiry */}
-      <div className="bg-slate-900 text-white p-6">
+    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+      {/* Header: plan identity + expiry. White, like the rest of the app (GENIUS,
+          Dec 2026: no navy hero, no "Free plan" tag). Job seekers on pay as you go
+          see what they have; only paid plans and agents get a plan name. */}
+      <div className="px-5 pt-5 pb-1">
         <div>
           <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Your plan
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              {isPaid || isAgent ? 'Your plan' : 'Pay as you go'}
             </span>
             {badge && (
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/15 text-white backdrop-blur">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200">
                 <AriaOrbit size={12} tone="mono" /> {badge.label}
               </span>
             )}
           </div>
 
-          <div className="flex items-baseline gap-2">
-            <span className="font-heading text-2xl font-extrabold tracking-tight">{planName}</span>
-          </div>
+          {(isPaid || isAgent) && (
+            <div className="flex items-baseline gap-2">
+              <span className="font-heading text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                {planName}
+              </span>
+            </div>
+          )}
 
           {isPaid ? (
             expiresAt && (
               <div
                 className={`flex items-center gap-1.5 mt-2 text-xs font-medium ${
-                  expiringSoon ? 'text-amber-200' : 'text-slate-400'
+                  expiringSoon ? 'text-amber-700 dark:text-amber-300' : 'text-slate-500'
                 }`}
               >
                 <CalendarClock className="w-3.5 h-3.5" />
@@ -192,10 +200,10 @@ const PlanCard = () => {
               </div>
             )
           ) : (
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-[15px] sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
               {isAgent
                 ? 'Pick an agent plan to create CVs for your clients.'
-                : 'Pay as you go: buy credits when you need them and pay per CV download.'}
+                : 'Buy credits when you need them and pay per CV download.'}
             </p>
           )}
         </div>
@@ -205,7 +213,7 @@ const PlanCard = () => {
       <div className="px-5 divide-y divide-slate-100 dark:divide-slate-800">
         <EntitlementRow
           icon={<AriaOrbit size={18} />}
-          iconClasses="bg-slate-100 dark:bg-slate-800"
+          iconClasses="bg-white dark:bg-slate-900"
           label="AI credits"
           sub={creditsSub}
           value={credits}
@@ -214,7 +222,7 @@ const PlanCard = () => {
         />
         <EntitlementRow
           icon={downloadsUnlimited ? ShieldCheck : Download}
-          iconClasses="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400"
+          iconClasses="bg-white text-slate-700 dark:bg-slate-900 dark:text-slate-200"
           label="CV downloads"
           sub={downloadsUnlimited ? 'Included with your plan' : 'Clean, ready-to-send PDF'}
           value={downloadsLabel}
@@ -228,7 +236,7 @@ const PlanCard = () => {
         <button
           type="button"
           onClick={() => navigate(isAgent ? '/upgrade' : '/credits')}
-          className="w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all transform active:scale-[0.98] bg-slate-900 hover:bg-slate-800 text-white shadow-lg dark:shadow-none"
+          className="w-full h-11 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all transform active:scale-[0.98] bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900"
         >
           {isAgent ? (isPaid ? 'Manage plan' : 'See agent plans') : 'Buy credits'}
           <ChevronRight className="w-4 h-4" />

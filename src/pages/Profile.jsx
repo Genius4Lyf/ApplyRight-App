@@ -387,7 +387,7 @@ const Profile = () => {
             </button>
             <button
               onClick={handleCancelExit}
-              className="px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-lg transition-all transform active:scale-[0.98]"
+              className="px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-all transform active:scale-[0.98]"
             >
               Keep Editing
             </button>
@@ -413,7 +413,7 @@ const Profile = () => {
         <div className="flex flex-col lg:flex-row lg:gap-8 lg:flex-1 lg:min-h-0">
           <aside className="lg:w-56 shrink-0 mb-6 lg:mb-0">
             <div
-              className="flex lg:flex-col gap-1 overflow-x-auto overflow-y-hidden lg:overflow-visible scrollbar-none p-1 rounded-2xl border border-white/60 dark:border-white/10 bg-white/50 dark:bg-slate-900/40 backdrop-blur-xl shadow-sm ring-1 ring-black/5 dark:ring-white/5"
+              className="flex lg:flex-col gap-1 overflow-x-auto overflow-y-hidden lg:overflow-visible scrollbar-none p-1 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
               role="tablist"
             >
               {[
@@ -434,8 +434,8 @@ const Profile = () => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all lg:w-full ${
                       isActive
-                        ? 'bg-white/80 text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.10)] ring-1 ring-black/5 backdrop-blur-md dark:bg-white/10 dark:text-slate-100 dark:ring-white/10'
-                        : 'text-slate-500 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-white/5 hover:text-slate-700 dark:hover:text-slate-200'
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                        : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 hover:text-slate-700 dark:hover:text-slate-200'
                     }`}
                   >
                     <TabIcon className="w-4 h-4 shrink-0" />
@@ -473,13 +473,13 @@ const Profile = () => {
                   dropdown. This page carries the workspace sidebar now rather than a
                   navbar at all, and that sidebar holds the same doors; these stay
                   because on a phone the sidebar is a drawer you have to open first. */}
-                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 shadow-sm">
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2">
                     <button
                       type="button"
                       onClick={() => navigate('/aria-studio', { state: { start: 'prep' } })}
                       className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                     >
-                      <div className="w-9 h-9 rounded-lg bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-full border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
                         <MessageSquare className="w-4 h-4" />
                       </div>
                       <div className="flex-1">
@@ -496,7 +496,7 @@ const Profile = () => {
                       onClick={() => navigate('/credits')}
                       className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                     >
-                      <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 flex items-center justify-center shrink-0">
                         <Sparkles className="w-4 h-4" />
                       </div>
                       <div className="flex-1">
@@ -523,7 +523,7 @@ const Profile = () => {
               <div className="max-w-3xl animate-in fade-in duration-200">
                 <form
                   onSubmit={handleSave}
-                  className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 relative"
+                  className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-6 relative"
                 >
                   {/* Dirty Indicator */}
                   {isDirty && (
@@ -837,12 +837,12 @@ const Profile = () => {
             the automation toggle is part of formData and persists via Save. */}
             {activeTab === 'preferences' && (
               <div className="max-w-3xl space-y-6 animate-in fade-in duration-200">
-                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                   <h3 className="text-md font-bold text-slate-900 dark:text-slate-100 mb-4 flex items-center gap-2">
                     <Moon className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                     Appearance
                   </h3>
-                  <div className="flex items-center justify-between gap-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-700">
+                  <div className="flex items-center justify-between gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                     <div className="flex-1">
                       <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         Theme
@@ -854,7 +854,7 @@ const Profile = () => {
                     <div
                       role="group"
                       aria-label="Theme"
-                      className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700"
+                      className="flex items-center gap-1 p-1 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700"
                     >
                       <button
                         type="button"
@@ -884,7 +884,7 @@ const Profile = () => {
                       </button>
                     </div>
                   </div>
-                  <div className="mt-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-700">
+                  <div className="mt-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                     <div className="mb-3">
                       <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         Colours
@@ -898,12 +898,12 @@ const Profile = () => {
                   </div>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                   <h3 className="text-md font-bold text-slate-900 dark:text-slate-100 mb-4 flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                     Automation Preferences
                   </h3>
-                  <div className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-700">
+                  <div className="flex items-center gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                     <input
                       type="checkbox"
                       id="autoGenerate"
@@ -925,7 +925,7 @@ const Profile = () => {
                   </div>
 
                   {/* App helpers — previously model-only flags, now user-controllable. */}
-                  <div className="flex items-center gap-3 p-3 mt-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-700">
+                  <div className="flex items-center gap-3 p-3 mt-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                     <input
                       type="checkbox"
                       id="showTutorials"
@@ -945,7 +945,7 @@ const Profile = () => {
                     </label>
                   </div>
 
-                  <div className="flex items-center gap-3 p-3 mt-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-700">
+                  <div className="flex items-center gap-3 p-3 mt-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                     <input
                       type="checkbox"
                       id="hideSkillsPrompt"
@@ -994,7 +994,7 @@ const Profile = () => {
             {/* ── Notifications tab ── email/notification preferences */}
             {activeTab === 'notifications' && (
               <div className="max-w-3xl animate-in fade-in duration-200">
-                <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
+                <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                   <h3 className="text-md font-bold text-slate-900 dark:text-slate-100 mb-1 flex items-center gap-2">
                     <Bell className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                     Notifications
@@ -1028,7 +1028,7 @@ const Profile = () => {
                     ].map((row) => (
                       <div
                         key={row.key}
-                        className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-700"
+                        className="flex items-center gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700"
                       >
                         <input
                           type="checkbox"

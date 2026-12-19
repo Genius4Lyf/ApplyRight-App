@@ -120,8 +120,10 @@ const BillingReturn = () => {
   }, [params, goToSuccess, isDownloadReturn, t]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl p-6 sm:p-10 text-center">
+    // Same quiet look as the rest of the app (GENIUS, Dec 2026): a white page and one
+    // bordered card, no grey backdrop and no heavy shadow.
+    <div className="min-h-screen bg-white dark:bg-slate-950 flex items-center justify-center px-4">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900 sm:p-8">
         {state === 'verifying' && (
           <>
             <AriaLoader
@@ -130,10 +132,10 @@ const BillingReturn = () => {
               label={t('billing.return.verifyingTitle')}
               className="mb-4"
             />
-            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            <h1 className="font-heading text-2xl font-bold text-slate-900 dark:text-slate-100">
               {t('billing.return.verifyingTitle')}
             </h1>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-[15px] leading-relaxed text-slate-500 dark:text-slate-400">
               {t('billing.return.verifyingBody')}
             </p>
           </>
@@ -141,18 +143,20 @@ const BillingReturn = () => {
 
         {state === 'success' && (
           <>
-            <CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto mb-4" />
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+              <CheckCircle2 className="h-7 w-7" />
+            </span>
+            <h1 className="font-heading text-2xl font-bold text-slate-900 dark:text-slate-100">
               {t('billing.return.successTitle')}
             </h1>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-[15px] leading-relaxed text-slate-500 dark:text-slate-400">
               {isDownloadReturn
                 ? t('billing.return.successDownload')
                 : t('billing.return.successPlan')}
             </p>
             <button
               onClick={goToSuccess}
-              className="mt-6 w-full py-3 rounded-xl font-bold bg-slate-900 dark:bg-white dark:text-slate-900 text-white hover:opacity-90 transition-colors"
+              className="mt-6 h-12 w-full rounded-xl bg-slate-900 text-[16px] font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
             >
               {isDownloadReturn
                 ? t('billing.return.ctaDownload')
@@ -165,11 +169,13 @@ const BillingReturn = () => {
 
         {state === 'failed' && (
           <>
-            <XCircle className="w-14 h-14 text-rose-500 mx-auto mb-4" />
-            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
+              <XCircle className="h-7 w-7" />
+            </span>
+            <h1 className="font-heading text-2xl font-bold text-slate-900 dark:text-slate-100">
               {t('billing.return.failedTitle')}
             </h1>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-[15px] leading-relaxed text-slate-500 dark:text-slate-400">
               {t('billing.return.failedBody')}
             </p>
             <button
@@ -183,7 +189,7 @@ const BillingReturn = () => {
                 }
                 navigate(failedReturnTo || '/upgrade');
               }}
-              className="mt-6 w-full py-3 rounded-xl font-bold bg-slate-900 dark:bg-white dark:text-slate-900 text-white hover:opacity-90 transition-colors"
+              className="mt-6 h-12 w-full rounded-xl bg-slate-900 text-[16px] font-semibold text-white transition-colors hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
             >
               {failedReturnTo ? t('billing.return.backToOrigin') : t('billing.return.backToPlans')}
             </button>

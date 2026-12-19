@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { bandOf } from '../../lib/applicationInsights';
 import { BAND_TEXT } from '../../lib/noteStyles';
@@ -72,14 +72,8 @@ const FinishCard = ({
     <AriaCard cardKey="finish">
       <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-start gap-3">
-          {/* Green is kept for exactly this: a finished thing. */}
-          <span
-            aria-hidden="true"
-            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/30"
-          >
-            <Check className="h-4 w-4" strokeWidth={2.5} />
-          </span>
-
+          {/* No tick badge here (GENIUS, Dec 2026: remove the green mark). "Ready to send"
+              and the figure on the right already say it is finished. */}
           <div className="min-w-0 flex-1">
             <CardEyebrow className="text-emerald-600 dark:text-emerald-400">
               {t('ariaStudio.finishCard.readyToSend')}
