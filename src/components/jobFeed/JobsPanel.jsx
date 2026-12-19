@@ -5,6 +5,7 @@ import jobFeedService from '../../services/jobFeedService';
 import AriaLoader from '../ui/AriaLoader';
 import FitDot from './FitDot';
 import JobDetail from './JobDetail';
+import SidebarToggle from '../workspace/SidebarToggle';
 import { fitLabel, placeOf, postedWhen } from './jobText';
 
 // THE JOBS TAB (voice plan stage 5, Dec 2026).
@@ -16,6 +17,7 @@ import { fitLabel, placeOf, postedWhen } from './jobText';
 //
 // Used twice: as the phone's Jobs tab inside Aria Studio, and as the /my-jobs page.
 // `onBuildCv` is where "Build my CV" goes when there is no CV yet; it defaults to the chat.
+// `onOpenMenu` opens the drawer, for the phone tab where this page takes the chat's place.
 const TABS = ['week', 'saved'];
 
 const JobRow = ({ job, onOpen }) => {
@@ -61,7 +63,7 @@ const JobRow = ({ job, onOpen }) => {
   );
 };
 
-const JobsPanel = ({ onBuildCv, className = '' }) => {
+const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [tab, setTab] = useState('week');
@@ -119,7 +121,16 @@ const JobsPanel = ({ onBuildCv, className = '' }) => {
 
   return (
     <div className={`h-full min-h-0 overflow-y-auto chat-scroll ${className}`}>
-      <div className="mx-auto w-full max-w-2xl px-5 pb-28 pt-6 sm:px-8">
+      {/* In Aria Studio on a phone this page stands in for the chat, so it carries the
+          same round menu button the chat header has. */}
+      {onOpenMenu && (
+        <div className="px-3 pt-3">
+          <SidebarToggle onClick={onOpenMenu} />
+        </div>
+      )}
+      <div
+        className={`mx-auto w-full max-w-2xl px-5 pb-28 sm:px-8 ${onOpenMenu ? 'pt-4' : 'pt-6'}`}
+      >
         <h1 className="text-[34px] font-bold leading-tight sm:text-[40px]">{t('jobFeed.title')}</h1>
         <p className="mt-1 text-[16px] text-slate-500 dark:text-slate-400">
           {noCv ? t('jobFeed.subtitleNoCv') : week ? t('jobFeed.subtitle', { count }) : '\u00a0'}

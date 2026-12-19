@@ -908,7 +908,10 @@ const StudioDesk = () => {
         {phonePage && (
           <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
             {phonePage === 'jobs' ? (
-              <JobsPanel onBuildCv={() => goToPhoneTab('chat')} />
+              <JobsPanel
+                onBuildCv={() => goToPhoneTab('chat')}
+                onOpenMenu={() => layout.setRailOverlay(true)}
+              />
             ) : phonePage === 'studio' ? (
               // `translateZ(0)` makes this box the containing block for the Studio's own
               // fixed bars (its action bar and zoom control), so they sit above the
