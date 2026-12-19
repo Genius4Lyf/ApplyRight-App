@@ -18,6 +18,16 @@
    Every palette but classic also gets `pal-brand`, which switches these rules on;
    `pal-classic` defines nothing: it is the original near-black look. */
 
+html.pal-applyright {
+  --brand: #1c2a5e;
+  --brand-hover: #15204a;
+  --brand-soft: #fcefc6; /* the landing page's butter */
+  --aria-accent: #e9a23b;
+  --badge: #0d1728;
+  --badge-satellite: #e9a23b;
+  --brand-dk: #e9a23b;
+  --brand-dk-hover: #f0b458;
+}
 html.pal-starfield {
   --brand: #1c2a5e;
   --brand-hover: #15204a;
@@ -282,4 +292,51 @@ html.pal-brand.dark .ar-initials-soft {
   background-color: #3a3a3a !important;
   border-color: color-mix(in srgb, var(--brand-dk) 35%, #3a3a3a) !important;
   color: var(--brand-dk) !important;
+}
+
+/* ── The ApplyRight theme: the landing page, inside the app ─────────────────────
+   Light mode only (dark mode keeps its one calm look, with the gold tone like
+   Starfield). The page is the landing page's cream, white paper cards sit on it, your
+   chat bubble is its peach, the open tab its butter, and the top of the chat sits under
+   a small navy starfield cap with the landing page's curved edge. ── */
+html.pal-applyright:not(.dark) :is(.studio-col-chat, .ar-page) {
+  background-color: #fbf5e7 !important;
+}
+html.pal-applyright:not(.dark) .bg-\[rgb\(242\,240\,240\)\] {
+  background-color: #fde2d2 !important;
+}
+/* The chat's top fade becomes the cap: the header pills float on it, and the
+   transcript scrolls under it the same way it scrolled under the fade. */
+html.pal-applyright:not(.dark) .studio-top-fade {
+  height: 64px !important;
+  border-bottom-left-radius: 50% 18px;
+  border-bottom-right-radius: 50% 18px;
+  background-color: #0d1728 !important;
+  background-image:
+    radial-gradient(1px 1px at 12% 30%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 38% 70%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 63% 22%, rgba(252, 211, 138, 0.8), transparent 60%),
+    radial-gradient(1px 1px at 86% 64%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 94% 18%, rgba(255, 255, 255, 0.5), transparent 60%) !important;
+}
+
+/* ── Ticks and "ready" dots wear the theme (asked for Dec 19): a picked tick, a selected
+   template and the dot that says the editor is ready. Score bars and health dots keep
+   green, amber and rose, because there the colour IS the meaning. ── */
+html.pal-brand:not(.dark)
+  :is(.bg-emerald-500.text-white, nav .bg-emerald-500, .studio-live-dot.bg-emerald-500):not(
+    .cv-template-container *,
+    .ar-fixed-colours,
+    .ar-fixed-colours *
+  ) {
+  background-color: var(--brand) !important;
+}
+html.pal-brand.dark
+  :is(.bg-emerald-500.text-white, nav .bg-emerald-500, .studio-live-dot.bg-emerald-500):not(
+    .cv-template-container *,
+    .ar-fixed-colours,
+    .ar-fixed-colours *
+  ) {
+  background-color: var(--brand-dk) !important;
+  color: #191919 !important;
 }

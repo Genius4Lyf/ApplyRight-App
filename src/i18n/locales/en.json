@@ -192,6 +192,7 @@
       "darkMode": "Dark mode",
       "colours": "Colours",
       "palette": {
+        "applyright": "ApplyRight",
         "starfield": "Starfield",
         "classic": "Classic",
         "ember": "Lagos Ember",
