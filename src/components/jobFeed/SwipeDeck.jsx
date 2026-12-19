@@ -107,8 +107,8 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine, leaveDir }) => {
               opacity: 0,
               zIndex: 3,
               transition: {
-                x: { duration: 0.34, ease: [0.32, 0.72, 0, 1] },
-                opacity: { duration: 0.34, ease: 'easeIn' },
+                x: { duration: 3, ease: [0.32, 0.72, 0, 1] },
+                opacity: { duration: 3, ease: 'easeIn' },
                 zIndex: { duration: 0 },
               },
             }

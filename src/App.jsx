@@ -1,3 +1,4 @@
+import JobsDemo from './pages/JobsDemo';
 import {
   createBrowserRouter,
   RouterProvider,
@@ -545,6 +546,7 @@ const router = createBrowserRouter([
           </MaintenanceGuard>
         ),
       },
+      { path: '/__jobs-demo', element: <JobsDemo /> },
       {
         path: '/post-a-job',
         element: (
