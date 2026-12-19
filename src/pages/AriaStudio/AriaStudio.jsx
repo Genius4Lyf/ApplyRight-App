@@ -32,6 +32,7 @@ import StudioWelcomeGuide from '../../components/ariaStudio/StudioWelcomeGuide';
 import EditModeUnlockedGuide from '../../components/ariaStudio/EditModeUnlockedGuide';
 import TargetJobStrip from '../../components/ariaStudio/TargetJobStrip';
 import StudioBottomNav from '../../components/ariaStudio/StudioBottomNav';
+import JobsPanel from '../../components/jobFeed/JobsPanel';
 import ThemePickerCard from '../../components/ariaStudio/ThemePickerCard';
 import AriaLoader from '../../components/ui/AriaLoader';
 import usePhoneKeyboard from '../../hooks/usePhoneKeyboard';
@@ -134,7 +135,13 @@ const StudioDesk = () => {
     },
     [phoneTab, flushChats, syncFromStudio]
   );
-  const phonePage = usePhoneNav && phoneTab !== 'chat' ? phoneTab : null;
+  // Jobs is the one page that opens before there is a CV (its list says to build one).
+  const phonePage =
+    showPhoneBar && phoneTab === 'jobs'
+      ? 'jobs'
+      : usePhoneNav && phoneTab !== 'chat'
+        ? phoneTab
+        : null;
   const [sessions, setSessions] = useState([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
   // The session awaiting a delete confirm, and which action is in flight.
@@ -458,6 +465,20 @@ const StudioDesk = () => {
       layout.setRailOverlay(false);
       if (phonePage) goToPhoneTab('chat');
       setShowThemePicker(true);
+    },
+    // Jobs for you (voice plan stage 5): in place on a phone, as its own page on a computer.
+    onOpenJobs: async () => {
+      layout.setRailOverlay(false);
+      if (layout.isMobile) {
+        goToPhoneTab('jobs');
+        return;
+      }
+      try {
+        await flushChats?.();
+      } catch {
+        /* Leaving still works if a best-effort save fails. */
+      }
+      navigate('/my-jobs');
     },
     onOpenGuide: () => {
       // A guide is a foreground surface; on a phone it must replace, not sit beside,
@@ -886,7 +907,12 @@ const StudioDesk = () => {
             header and close control; closing goes back to the chat. */}
         {phonePage && (
           <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden bg-white dark:bg-slate-900">
-            {phonePage === 'studio' ? (
+            {phonePage === 'jobs' ? (
+              <JobsPanel
+                onBuildCv={() => goToPhoneTab('chat')}
+                onOpenMenu={() => layout.setRailOverlay(true)}
+              />
+            ) : phonePage === 'studio' ? (
               // `translateZ(0)` makes this box the containing block for the Studio's own
               // fixed bars (its action bar and zoom control), so they sit above the
               // bottom nav instead of underneath it.

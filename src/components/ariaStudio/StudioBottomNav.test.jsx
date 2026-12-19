@@ -43,7 +43,7 @@ describe('the Studio bottom nav', () => {
 
   it('has no Health tab: CV health stays in the header', () => {
     render(<StudioBottomNav tab="studio" onSelect={vi.fn()} />);
-    expect(screen.getAllByRole('button')).toHaveLength(3);
+    expect(screen.getAllByRole('button')).toHaveLength(4);
     expect(
       screen
         .getByRole('button', { name: t('ariaStudio.bottomNav.studio') })
@@ -54,5 +54,18 @@ describe('the Studio bottom nav', () => {
   it('shows the editor-ready dot on Edit', () => {
     const { container } = render(<StudioBottomNav tab="chat" onSelect={vi.fn()} editorReady />);
     expect(container.querySelector('.bg-emerald-500')).toBeTruthy();
+  });
+});
+
+describe('the Jobs tab in the bottom nav', () => {
+  it('comes last, and opens even before there is a CV', () => {
+    const onSelect = vi.fn();
+    render(<StudioBottomNav tab="chat" onSelect={onSelect} canSwitch={false} />);
+    const buttons = screen.getAllByRole('button');
+    const jobs = screen.getByRole('button', { name: t('ariaStudio.bottomNav.jobs') });
+    expect(buttons[buttons.length - 1]).toBe(jobs);
+    expect(jobs.disabled).toBe(false);
+    fireEvent.click(jobs);
+    expect(onSelect).toHaveBeenCalledWith('jobs');
   });
 });

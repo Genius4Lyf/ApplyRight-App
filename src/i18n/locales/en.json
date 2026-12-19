@@ -4997,7 +4997,8 @@
       },
       "noCvsYet": "No CVs here yet.",
       "noApplicationsYet": "No job analyses here yet.",
-      "theme": "Theme"
+      "theme": "Theme",
+      "jobs": "Jobs for you"
     },
     "skillsBuild": {
       "bodyWithJob": "I'll read the roles and projects you just described and pull out the hard skills you can actually back up, weighted toward what this job asks for. Then I'll ask about the ones your roles usually involve but people rarely think to write down. You pick which ones go in.",
@@ -5792,7 +5793,8 @@
       "label": "Studio pages",
       "chat": "Chat",
       "edit": "Edit",
-      "studio": "Studio"
+      "studio": "Studio",
+      "jobs": "Jobs"
     },
     "themePicker": {
       "title": "Theme",
@@ -5925,5 +5927,134 @@
       "ctaGuest": "Sign up as an agent",
       "ctaMember": "See agent plans"
     }
+  },
+  "jobFeed": {
+    "title": "Jobs for you",
+    "subtitle_one": "{{count}} job this week, matched to your CV",
+    "subtitle_other": "{{count}} jobs this week, matched to your CV",
+    "subtitleNoCv": "Matched to your CV every week",
+    "tabsLabel": "Your jobs",
+    "tabs": {
+      "week": "This week",
+      "saved": "Saved"
+    },
+    "loading": "Loading your jobs",
+    "matching": "Matching jobs to your CV",
+    "error": "Your jobs didn't load.",
+    "tryAgain": "Try again",
+    "noCv": "Build your CV with ARIA first. Each week, jobs are matched to the CV you build, and every job shows what's already on it.",
+    "buildCv": "Build my CV",
+    "emptyWeek": "No matches this week yet. New jobs come in as companies post them, so check back in a few days.",
+    "emptySaved": "Jobs you save show here.",
+    "hiring": "Hiring?",
+    "postJob": "Post a job for free",
+    "remote": "Remote",
+    "source": {
+      "company": "Company site",
+      "posted": "Posted on ApplyRight"
+    },
+    "when": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "daysAgo_one": "{{count}} day ago",
+      "daysAgo_other": "{{count}} days ago"
+    },
+    "fit": {
+      "strong": "Strong fit",
+      "good_one": "Good fit, {{count}} gap",
+      "good_other": "Good fit, {{count}} gaps",
+      "good_zero": "Good fit",
+      "stretch_one": "Stretch, {{count}} gap",
+      "stretch_other": "Stretch, {{count}} gaps"
+    },
+    "detail": {
+      "back": "Back to jobs",
+      "save": "Save job",
+      "unsave": "Remove from saved",
+      "posted": "Posted {{when}}",
+      "postedOnApplyRight": "Posted on ApplyRight {{when}}",
+      "viewOriginal": "View the original post",
+      "applyByEmail": "Apply by email:",
+      "closed": "The company has taken this post down.",
+      "howYouFit": "How you fit",
+      "fitLine": "{{met}} of {{total}} requirements are already on your CV.",
+      "onCv": "On your CV",
+      "notOnCv": "Not on your CV",
+      "showAll_one": "Show all {{count}}",
+      "showAll_other": "Show all {{count}}",
+      "showFewer": "Show fewer",
+      "noCv": "Build your CV with ARIA to see how you fit this job.",
+      "noFit": "ARIA couldn't read this job against your CV just now. Open it again in a moment.",
+      "about": "About the role",
+      "readMore": "Read more",
+      "readLess": "Show less",
+      "error": "This job didn't load."
+    }
+  },
+  "postJob": {
+    "title": "Post a job",
+    "intro": "Free for employers. We read every post before it goes live, then show it for 30 days to people whose CVs match.",
+    "fields": {
+      "title": "Job title",
+      "company": "Company",
+      "location": "Location",
+      "remote": "This job can be done remotely",
+      "type": "Type",
+      "description": "About the job",
+      "applyHow": "How to apply",
+      "applyUrl": "Link to apply",
+      "applyEmail": "Email to apply to",
+      "contactEmail": "Your email"
+    },
+    "hints": {
+      "location": "A city in Nigeria, like Lagos or Port Harcourt.",
+      "description": "What the person will do, and what they need. Plain text is fine.",
+      "contactEmail": "Only for us to reach you about this post. It isn't shown."
+    },
+    "applyHow": {
+      "link": "A link",
+      "email": "By email"
+    },
+    "types": {
+      "fullTime": "Full time",
+      "partTime": "Part time",
+      "contract": "Contract",
+      "internship": "Internship",
+      "graduateTrainee": "Graduate trainee"
+    },
+    "errors": {
+      "short": {
+        "title": "Add the job title.",
+        "company": "Add the company's name.",
+        "location": "Add where the job is.",
+        "description": "Say a little more about the job, at least a few sentences."
+      },
+      "long": "This is longer than we can take.",
+      "apply": "Add a link or an email address to apply to.",
+      "invalid": {
+        "applyUrl": "Use a full link that starts with https://",
+        "applyEmail": "Check this email address.",
+        "contactEmail": "Check this email address."
+      }
+    },
+    "submit": "Send for review",
+    "sending": "Sending…",
+    "fineprint": "By posting, you confirm the job is real and that you can hire for it.",
+    "sentTitle": "Thanks, your job is with us.",
+    "sentBody": "We'll read it before it goes live. You can see where it stands below.",
+    "another": "Post another job",
+    "tooMany": "You have a few posts waiting already. Once we've read them, you can post more.",
+    "failed": "That didn't go through. Try again in a moment.",
+    "yourPosts": "Your posts",
+    "status": {
+      "pending": "Waiting for review",
+      "live": "Live until {{date}}",
+      "ended": "Ended",
+      "rejected": "Not approved",
+      "rejectedNote": "Not approved: {{note}}",
+      "withdrawn": "Taken down"
+    },
+    "withdraw": "Take down",
+    "withdrawConfirm": "Take this job down? People will stop seeing it."
   }
 }

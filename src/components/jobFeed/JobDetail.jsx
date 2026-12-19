@@ -1,0 +1,250 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Bookmark, Check, ChevronLeft, ArrowUpRight } from 'lucide-react';
+import jobFeedService from '../../services/jobFeedService';
+import AriaLoader from '../ui/AriaLoader';
+import { placeOf, postedWhen } from './jobText';
+
+// ONE JOB, AND HOW THE CV FITS IT (voice plan stage 5).
+//
+// The top of the mockup GENIUS approved: company, the title in the serif, where and when it
+// was posted, a link back to the original post, then "How you fit" as a plain checklist.
+// A requirement is ticked only when the CV already shows it; the rest say "Not on your CV",
+// which is a gap to talk about, never a mark against the person.
+//
+// Calling or chatting with ARIA to tailor a copy for this job is stage 6, so it is not here.
+const FIRST_ROWS = 4;
+const DESC_PREVIEW = 700;
+
+const JobDetail = ({ id, onBack, onSavedChange }) => {
+  const { t } = useTranslation();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [readMore, setReadMore] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(
+    () =>
+      jobFeedService
+        .getJob(id)
+        .then((d) => {
+          setError(false);
+          setData(d);
+        })
+        .catch(() => setError(true)),
+    [id]
+  );
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const retry = () => {
+    setError(false);
+    setData(null);
+    load();
+  };
+
+  const job = data?.job;
+  const requirements = data?.requirements || [];
+
+  const toggleSave = async () => {
+    if (!job || saving) return;
+    const next = !job.saved;
+    setSaving(true);
+    setData((d) => ({ ...d, job: { ...d.job, saved: next } }));
+    try {
+      if (next) await jobFeedService.save(job.id);
+      else await jobFeedService.unsave(job.id);
+      onSavedChange?.(job.id, next);
+    } catch {
+      setData((d) => ({ ...d, job: { ...d.job, saved: !next } }));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const met = requirements.filter((r) => r.met).length;
+  const rows = showAll ? requirements : requirements.slice(0, FIRST_ROWS);
+  const desc = job?.description || '';
+  const longDesc = desc.length > DESC_PREVIEW;
+  const meta = job
+    ? [
+        placeOf(job, t),
+        job.employmentType,
+        job.postedAt
+          ? job.source === 'Posted on ApplyRight'
+            ? t('jobFeed.detail.postedOnApplyRight', { when: postedWhen(job.postedAt, t) })
+            : t('jobFeed.detail.posted', { when: postedWhen(job.postedAt, t) })
+          : '',
+      ].filter(Boolean)
+    : [];
+
+  return (
+    <div className="h-full min-h-0 overflow-y-auto chat-scroll">
+      <div className="sticky top-0 z-10 flex items-center justify-between bg-white/95 px-3 pb-1 pt-3 dark:bg-slate-900/95">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={t('jobFeed.detail.back')}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-slate-800 hover:bg-black/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.06]"
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+        {job && (
+          <button
+            type="button"
+            onClick={toggleSave}
+            aria-pressed={!!job.saved}
+            aria-label={job.saved ? t('jobFeed.detail.unsave') : t('jobFeed.detail.save')}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-800 hover:bg-black/[0.04] dark:text-slate-100 dark:hover:bg-white/[0.06]"
+          >
+            <Bookmark className="h-5 w-5" fill={job.saved ? 'currentColor' : 'none'} />
+          </button>
+        )}
+      </div>
+
+      <div className="mx-auto w-full max-w-2xl px-5 pb-28 pt-3 sm:px-8">
+        {!data && !error && (
+          <div
+            role="status"
+            aria-label={t('jobFeed.loading')}
+            className="flex justify-center py-20"
+          >
+            <AriaLoader size={36} />
+          </div>
+        )}
+
+        {error && (
+          <div className="py-14 text-center">
+            <p className="text-[16px] text-slate-700 dark:text-slate-200">
+              {t('jobFeed.detail.error')}
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className="mt-4 h-11 rounded-xl border border-slate-200 px-5 text-[15px] font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              {t('jobFeed.tryAgain')}
+            </button>
+          </div>
+        )}
+
+        {job && (
+          <>
+            <p className="text-[16px] text-slate-600 dark:text-slate-300">{job.company}</p>
+            <h1 className="mt-1 text-[32px] font-bold leading-tight sm:text-[38px]">{job.title}</h1>
+            {meta.length > 0 && (
+              <p className="mt-2 text-[15px] text-slate-500 dark:text-slate-400">
+                {meta.join(' · ')}
+              </p>
+            )}
+            {!job.active && (
+              <p className="mt-2 text-[15px] text-slate-600 dark:text-slate-300">
+                {t('jobFeed.detail.closed')}
+              </p>
+            )}
+            {job.url ? (
+              <a
+                href={job.url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="mt-3 inline-flex items-center gap-1 text-[16px] font-semibold text-[#1c2a5e] underline-offset-4 hover:underline dark:text-slate-100"
+              >
+                {t('jobFeed.detail.viewOriginal')}
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            ) : job.applyEmail ? (
+              <p className="mt-3 text-[16px] text-slate-700 dark:text-slate-200">
+                {t('jobFeed.detail.applyByEmail')}{' '}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {job.applyEmail}
+                </span>
+              </p>
+            ) : null}
+
+            <section className="mt-6 border-t border-black/[0.08] pt-6 dark:border-slate-800">
+              <h2 className="text-[20px] font-bold">{t('jobFeed.detail.howYouFit')}</h2>
+              {!data.cv ? (
+                <p className="mt-2 text-[16px] text-slate-600 dark:text-slate-300">
+                  {t('jobFeed.detail.noCv')}
+                </p>
+              ) : requirements.length === 0 ? (
+                <p className="mt-2 text-[16px] text-slate-600 dark:text-slate-300">
+                  {t('jobFeed.detail.noFit')}
+                </p>
+              ) : (
+                <>
+                  <p className="mt-1 text-[16px] text-slate-600 dark:text-slate-300">
+                    {t('jobFeed.detail.fitLine', { met, total: requirements.length })}
+                  </p>
+                  <ul className="mt-4 space-y-3">
+                    {rows.map((r) => (
+                      <li key={r.name} className="flex items-start gap-3 text-[16px]">
+                        <span className="mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                          {r.met ? (
+                            <Check
+                              aria-label={t('jobFeed.detail.onCv')}
+                              className="h-[18px] w-[18px] text-slate-900 dark:text-white"
+                            />
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 rounded-full border-[1.5px] border-slate-400 dark:border-slate-500"
+                            />
+                          )}
+                        </span>
+                        <span
+                          className={`min-w-0 flex-1 ${r.met ? 'text-slate-900 dark:text-slate-50' : 'text-slate-700 dark:text-slate-200'}`}
+                        >
+                          {r.name}
+                        </span>
+                        {!r.met && (
+                          <span className="shrink-0 pt-0.5 text-[14px] text-slate-400 dark:text-slate-500">
+                            {t('jobFeed.detail.notOnCv')}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {requirements.length > FIRST_ROWS && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAll((v) => !v)}
+                      className="ml-[30px] mt-3 text-[15px] font-semibold text-[#1c2a5e] underline-offset-4 hover:underline dark:text-slate-100"
+                    >
+                      {showAll
+                        ? t('jobFeed.detail.showFewer')
+                        : t('jobFeed.detail.showAll', { count: requirements.length })}
+                    </button>
+                  )}
+                </>
+              )}
+            </section>
+
+            {desc && (
+              <section className="mt-6 border-t border-black/[0.08] pt-6 dark:border-slate-800">
+                <h2 className="text-[20px] font-bold">{t('jobFeed.detail.about')}</h2>
+                <p className="mt-2 whitespace-pre-line text-[15.5px] leading-relaxed text-slate-700 dark:text-slate-200">
+                  {readMore || !longDesc ? desc : `${desc.slice(0, DESC_PREVIEW).trimEnd()}…`}
+                </p>
+                {longDesc && (
+                  <button
+                    type="button"
+                    onClick={() => setReadMore((v) => !v)}
+                    className="mt-2 text-[15px] font-semibold text-[#1c2a5e] underline-offset-4 hover:underline dark:text-slate-100"
+                  >
+                    {readMore ? t('jobFeed.detail.readLess') : t('jobFeed.detail.readMore')}
+                  </button>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default JobDetail;

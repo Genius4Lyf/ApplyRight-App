@@ -4993,7 +4993,8 @@
       },
       "noCvsYet": "Aucun CV ici pour l'instant.",
       "noApplicationsYet": "Aucune analyse de poste ici pour l'instant.",
-      "theme": "Thème"
+      "theme": "Thème",
+      "jobs": "Offres pour vous"
     },
     "skillsBuild": {
       "bodyWithJob": "Je vais lire les postes et projets que vous venez de décrire et en tirer les compétences techniques que vous pouvez réellement justifier, en priorisant ce que ce poste demande. Puis je vous interrogerai sur celles que vos postes impliquent d’ordinaire mais que l’on pense rarement à noter. Vous choisissez lesquelles ajouter.",
@@ -5788,7 +5789,8 @@
       "label": "Pages du Studio",
       "chat": "Discussion",
       "edit": "Modifier",
-      "studio": "Studio CV"
+      "studio": "Studio CV",
+      "jobs": "Offres"
     },
     "themePicker": {
       "title": "Thème",
@@ -5921,5 +5923,134 @@
       "ctaGuest": "S'inscrire comme agent",
       "ctaMember": "Voir les formules agent"
     }
+  },
+  "jobFeed": {
+    "title": "Offres pour vous",
+    "subtitle_one": "{{count}} offre cette semaine, choisie pour votre CV",
+    "subtitle_other": "{{count}} offres cette semaine, choisies pour votre CV",
+    "subtitleNoCv": "Choisies pour votre CV chaque semaine",
+    "tabsLabel": "Vos offres",
+    "tabs": {
+      "week": "Cette semaine",
+      "saved": "Enregistrées"
+    },
+    "loading": "Chargement de vos offres",
+    "matching": "Recherche des offres pour votre CV",
+    "error": "Vos offres ne se sont pas chargées.",
+    "tryAgain": "Réessayer",
+    "noCv": "Créez d’abord votre CV avec ARIA. Chaque semaine, les offres sont choisies pour ce CV, et chacune montre ce qu’il contient déjà.",
+    "buildCv": "Créer mon CV",
+    "emptyWeek": "Aucune offre cette semaine pour l’instant. De nouvelles arrivent quand les entreprises publient, revenez dans quelques jours.",
+    "emptySaved": "Les offres que vous enregistrez s’affichent ici.",
+    "hiring": "Vous recrutez ?",
+    "postJob": "Publier une offre gratuitement",
+    "remote": "À distance",
+    "source": {
+      "company": "Site de l’entreprise",
+      "posted": "Publiée sur ApplyRight"
+    },
+    "when": {
+      "today": "Aujourd’hui",
+      "yesterday": "Hier",
+      "daysAgo_one": "il y a {{count}} jour",
+      "daysAgo_other": "il y a {{count}} jours"
+    },
+    "fit": {
+      "strong": "Très bon profil",
+      "good_one": "Bon profil, {{count}} manque",
+      "good_other": "Bon profil, {{count}} manques",
+      "good_zero": "Bon profil",
+      "stretch_one": "Un pas de plus, {{count}} manque",
+      "stretch_other": "Un pas de plus, {{count}} manques"
+    },
+    "detail": {
+      "back": "Retour aux offres",
+      "save": "Enregistrer l’offre",
+      "unsave": "Retirer des enregistrées",
+      "posted": "Publiée {{when}}",
+      "postedOnApplyRight": "Publiée sur ApplyRight {{when}}",
+      "viewOriginal": "Voir l’annonce d’origine",
+      "applyByEmail": "Postuler par e-mail :",
+      "closed": "L’entreprise a retiré cette annonce.",
+      "howYouFit": "Votre profil",
+      "fitLine": "{{met}} exigences sur {{total}} figurent déjà sur votre CV.",
+      "onCv": "Sur votre CV",
+      "notOnCv": "Pas sur votre CV",
+      "showAll_one": "Tout afficher ({{count}})",
+      "showAll_other": "Tout afficher ({{count}})",
+      "showFewer": "Afficher moins",
+      "noCv": "Créez votre CV avec ARIA pour voir votre profil pour cette offre.",
+      "noFit": "ARIA n’a pas pu comparer cette offre à votre CV pour l’instant. Rouvrez-la dans un moment.",
+      "about": "Le poste",
+      "readMore": "Lire la suite",
+      "readLess": "Afficher moins",
+      "error": "Cette offre ne s’est pas chargée."
+    }
+  },
+  "postJob": {
+    "title": "Publier une offre",
+    "intro": "Gratuit pour les employeurs. Nous lisons chaque annonce avant sa mise en ligne, puis la montrons pendant 30 jours aux personnes dont le CV correspond.",
+    "fields": {
+      "title": "Intitulé du poste",
+      "company": "Entreprise",
+      "location": "Lieu",
+      "remote": "Ce poste peut se faire à distance",
+      "type": "Type de contrat",
+      "description": "À propos du poste",
+      "applyHow": "Comment postuler",
+      "applyUrl": "Lien pour postuler",
+      "applyEmail": "E-mail pour postuler",
+      "contactEmail": "Votre e-mail"
+    },
+    "hints": {
+      "location": "Une ville du Nigeria, comme Lagos ou Port Harcourt.",
+      "description": "Ce que la personne fera, et ce dont elle a besoin. Du texte simple suffit.",
+      "contactEmail": "Seulement pour vous joindre à propos de cette annonce. Il n’est pas affiché."
+    },
+    "applyHow": {
+      "link": "Un lien",
+      "email": "Par e-mail"
+    },
+    "types": {
+      "fullTime": "Temps plein",
+      "partTime": "Temps partiel",
+      "contract": "Contrat",
+      "internship": "Stage",
+      "graduateTrainee": "Jeune diplômé"
+    },
+    "errors": {
+      "short": {
+        "title": "Ajoutez l’intitulé du poste.",
+        "company": "Ajoutez le nom de l’entreprise.",
+        "location": "Ajoutez le lieu du poste.",
+        "description": "Décrivez un peu plus le poste, en quelques phrases au moins."
+      },
+      "long": "C’est plus long que ce que nous pouvons accepter.",
+      "apply": "Ajoutez un lien ou une adresse e-mail pour postuler.",
+      "invalid": {
+        "applyUrl": "Utilisez un lien complet qui commence par https://",
+        "applyEmail": "Vérifiez cette adresse e-mail.",
+        "contactEmail": "Vérifiez cette adresse e-mail."
+      }
+    },
+    "submit": "Envoyer pour relecture",
+    "sending": "Envoi…",
+    "fineprint": "En publiant, vous confirmez que le poste est réel et que vous pouvez recruter.",
+    "sentTitle": "Merci, nous avons bien reçu votre offre.",
+    "sentBody": "Nous la lirons avant sa mise en ligne. Vous pouvez suivre son état ci-dessous.",
+    "another": "Publier une autre offre",
+    "tooMany": "Vous avez déjà quelques annonces en attente. Une fois lues, vous pourrez en publier d’autres.",
+    "failed": "Cela n’a pas fonctionné. Réessayez dans un moment.",
+    "yourPosts": "Vos annonces",
+    "status": {
+      "pending": "En attente de relecture",
+      "live": "En ligne jusqu’au {{date}}",
+      "ended": "Terminée",
+      "rejected": "Non approuvée",
+      "rejectedNote": "Non approuvée : {{note}}",
+      "withdrawn": "Retirée"
+    },
+    "withdraw": "Retirer",
+    "withdrawConfirm": "Retirer cette offre ? Elle ne sera plus visible."
   }
 }
