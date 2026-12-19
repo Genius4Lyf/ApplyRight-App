@@ -3,6 +3,8 @@ import JobsPanel from '../components/jobFeed/JobsPanel';
 import JobDetail from '../components/jobFeed/JobDetail';
 import StudioBottomNav from '../components/ariaStudio/StudioBottomNav';
 import PostJob from './PostJob';
+import MyJobs from './MyJobs';
+import AccountShell from '../components/workspace/AccountShell';
 import jobFeedService from '../services/jobFeedService';
 
 // Screenshot harness (do not merge): sample data only.
@@ -56,6 +58,13 @@ jobFeedService.myPosts = async () => ({
 
 const JobsDemo = () => {
   if (view === 'post') return <PostJob />;
+  if (view === 'desk') return <MyJobs />;
+  if (view === 'deskdetail')
+    return (
+      <AccountShell>
+        <JobDetail id="b" onBack={() => {}} />
+      </AccountShell>
+    );
   return (
     <div className="flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
       <div className="min-h-0 flex-1">
