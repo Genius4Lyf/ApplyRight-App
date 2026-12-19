@@ -45,7 +45,7 @@ const TierCard = ({
   // ("Best worldwide"). `featuredFor` makes a tier currency-conditional; tiers
   // with a plain `highlight`/`badge` (e.g. agent plans) stay the same either way.
   // The free tier's feature list names the per-download price, and that price is
-  // region-split (₦500 in Nigeria, $1.50 everywhere else) — so it has to be
+  // region-split (₦200 in Nigeria, $1.50 everywhere else) — so it has to be
   // interpolated in the viewer's currency, not written into the string. Every
   // feature key gets the bag; i18next drops it on the ones with no {{price}}.
   const downloadPrice =

@@ -26,7 +26,7 @@ export const TEMPLATES = [
     sidebar: { side: 'left', width: '34%', className: 'bg-[#0c1627]' },
     name: 'ApplyRight Navy',
     group: 'ApplyRight',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'ApplyRight’s flagship navy layout with an orbital portrait, confident typography, and a focused sidebar.',
@@ -40,7 +40,7 @@ export const TEMPLATES = [
     sidebar: { side: 'right', width: '32%' },
     name: 'ApplyRight Band',
     group: 'ApplyRight',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'A premium ink-band header with ApplyRight’s orbital mark and a clean skills column.',
@@ -51,7 +51,7 @@ export const TEMPLATES = [
     sidebar: { side: 'right', width: '32%' },
     name: 'ApplyRight Band Twin',
     group: 'ApplyRight',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'The warm-paper twin of ApplyRight Band, pairing a soft stone masthead with precise black editorial structure.',
@@ -63,7 +63,7 @@ export const TEMPLATES = [
     sidebar: { side: 'left', width: '32%', className: 'bg-[#f5f5f2] border-r-2 border-[#111318]' },
     name: 'ApplyRight Mono',
     group: 'ApplyRight',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'A restrained black-and-white ApplyRight layout for conservative and highly formal applications.',
@@ -95,7 +95,7 @@ export const TEMPLATES = [
     paper: '#f7f6f2',
     name: 'Modern Professional',
     group: 'Professional',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'A polished consulting-style layout with warm neutrals and precise editorial rhythm.',
@@ -107,7 +107,7 @@ export const TEMPLATES = [
     sidebar: { side: 'left', width: '35%', className: 'bg-[#343d4d]' },
     name: 'Slate Timeline',
     group: 'Sidebar',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'Dark profile rail with a structured career timeline and generous editorial spacing.',
@@ -119,7 +119,7 @@ export const TEMPLATES = [
     sidebar: { side: 'left', width: '36%', className: 'bg-[#193e57]' },
     name: 'Navy Portrait',
     group: 'Sidebar',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'Confident navy sidebar with a bold nameplate for client-facing and commercial roles.',
@@ -129,7 +129,7 @@ export const TEMPLATES = [
     id: 'angular-corporate',
     name: 'Angular Corporate',
     group: 'Professional',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'Full-width geometric header and a crisp single-column body for corporate applications.',
@@ -141,7 +141,7 @@ export const TEMPLATES = [
     sidebar: { side: 'left', width: '38%', className: 'bg-[#d5dfe7]' },
     name: 'Sales Sidebar',
     group: 'Sidebar',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'Soft blue profile banner and rounded sidebar designed for sales and service careers.',
@@ -152,7 +152,7 @@ export const TEMPLATES = [
     rendersPhoto: true,
     name: 'Modern Clean',
     group: 'Professional',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'Crisp teal accents, a compact contact grid, and a contemporary corporate hierarchy.',
@@ -163,7 +163,7 @@ export const TEMPLATES = [
     id: 'executive-corporate',
     name: 'Corporate Clean',
     group: 'Professional',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'A restrained boardroom layout with a strong masthead and disciplined section rules.',
@@ -173,7 +173,7 @@ export const TEMPLATES = [
     id: 'the-ascent',
     name: 'The Ascent',
     group: 'Professional',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'An achievement-led editorial design with copper milestones that signal steady progression.',
@@ -185,7 +185,7 @@ export const TEMPLATES = [
     paper: '#fcfbf7',
     name: 'The Author',
     group: 'Editorial',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'A refined editorial résumé with an ink-and-paper palette and literary display type.',
@@ -197,7 +197,7 @@ export const TEMPLATES = [
     sidebar: { side: 'left', width: '30%', className: 'bg-[#f2f1ed] border-r border-[#d7d5cf]' },
     name: 'Nordic Grid',
     group: 'Sidebar',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description: 'Structured 2-column layout with clean, swiss alignment.',
     thumbnail: 'bg-stone-50 border-stone-200',
@@ -208,7 +208,7 @@ export const TEMPLATES = [
     paper: '#faf8f4',
     name: 'The Profile',
     group: 'Editorial',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'A magazine masthead treatment for brand, comms and creative leadership — serif byline, credits-line contact, summary set as a pulled quote.',
@@ -219,7 +219,7 @@ export const TEMPLATES = [
     rendersPhoto: true,
     name: 'Energy / Industrial',
     group: 'Industry',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'A precise technical-report layout for engineering, operations, HSE, energy, manufacturing, construction, and logistics roles.',
@@ -230,7 +230,7 @@ export const TEMPLATES = [
     paper: '#fbfaf7',
     name: 'Operations Blueprint',
     group: 'Industry',
-    isPro: true,
+    isPro: false,
     cost: 30,
     description:
       'A technical operations layout with a graphite control-panel masthead, safety-orange register marks, and precise delivery-focused hierarchy.',

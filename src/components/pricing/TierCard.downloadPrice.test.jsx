@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // The free plan's feature list names the per-download price, and that price is
-// REGION-SPLIT: ₦500 in Nigeria, $1.50 everywhere else, decided server-side at
+// REGION-SPLIT: ₦200 in Nigeria, $1.50 everywhere else, decided server-side at
 // checkout. The string used to hardcode "₦1,000", so a dollar visitor was quoted a
 // naira price on a page that has a currency toggle right above it.
 //
@@ -24,7 +24,7 @@ afterEach(() => cleanup());
 describe('TierCard — the per-download price follows the currency', () => {
   it('quotes naira to a naira viewer', () => {
     mount('NGN');
-    expect(screen.getByText(/first cv download free, then ₦500 each/i)).toBeTruthy();
+    expect(screen.getByText(/first cv download free, then ₦200 each/i)).toBeTruthy();
   });
 
   it('quotes dollars to a dollar viewer — and no naira anywhere on the card', () => {
@@ -39,7 +39,7 @@ describe('TierCard — the per-download price follows the currency', () => {
     // If someone re-inlines the number into en.json this still passes on the default
     // price but breaks the moment the catalog moves — which is the point: the string
     // must stay a {{price}} slot so a price change is a one-line edit in plans.js.
-    expect(DOWNLOAD_PASS.priceNgn).toBe(500);
+    expect(DOWNLOAD_PASS.priceNgn).toBe(200);
     mount('NGN');
     expect(screen.getByText(new RegExp(`then ₦${DOWNLOAD_PASS.priceNgn} each`, 'i'))).toBeTruthy();
   });
@@ -50,7 +50,7 @@ describe('TierCard — the per-download price follows the currency', () => {
     // this line did unconditionally before. A wrong guess here corrects itself on the
     // next render; a crash would not.
     mount(null);
-    expect(screen.getByText(/then ₦500 each/i)).toBeTruthy();
+    expect(screen.getByText(/then ₦200 each/i)).toBeTruthy();
   });
 });
 
@@ -64,7 +64,7 @@ describe('TierCard — pay-as-you-go cards', () => {
     const { container } = render(<TierCard tier={cvDownload} currency="NGN" onCta={vi.fn()} />);
     expect(screen.getByText(/^per cv$/i)).toBeTruthy();
     expect(screen.queryByText(/^plan$/i)).toBeNull();
-    expect(container.textContent).toMatch(/₦500/);
+    expect(container.textContent).toMatch(/₦200/);
     expect(container.textContent).not.toMatch(/\/\s*(month|day|forever)/i);
   });
 

@@ -110,9 +110,10 @@ export const CREDIT_PACKS = [
 
 // One-off clean CV download (after the free first one). Must match the backend
 // catalog (download_single). The ₦ and $ prices are NOT a conversion of each other:
-// ₦500 is the Nigerian price, $1.50 is the price everywhere else, and the server
+// ₦200 is the Nigerian price (cut from ₦500 on 2026-12-18), $1.50 is the price everywhere
+// else, and the server
 // decides which one a given buyer is allowed to pay.
-export const DOWNLOAD_PASS = { id: 'download_single', priceNgn: 500, priceUsd: 1.5 };
+export const DOWNLOAD_PASS = { id: 'download_single', priceNgn: 200, priceUsd: 1.5 };
 
 // Pay-as-you-go cards for job seekers on the public pricing page, shown after the
 // Free card. Prices come from CREDIT_PACKS / DOWNLOAD_PASS above so they can't drift.

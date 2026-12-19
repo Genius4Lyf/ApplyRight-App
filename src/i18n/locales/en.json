@@ -1013,12 +1013,12 @@
           "4": "Pick any AI model: GPT-4o mini, GPT-5.6 or Claude Sonnet 5",
           "5": "CV Studio — design your CV: accent, spacing, fonts, length coach",
           "6": "Free AI credits to start (earn more via referrals & ads)",
-          "7": "2 starter templates",
+          "7": "Every CV template, free",
           "8": "First CV download free, then {{price}} each"
         }
       },
       "paidCvFeatures": {
-        "0": "All 17 premium CV templates unlocked",
+        "0": "Every CV template, free for everyone",
         "1": "Unlimited watermark-free CV downloads",
         "2": "Full AI scorecard after every live interview",
         "3": "AI answer grading, story grading & adaptive follow-ups",
@@ -1103,7 +1103,7 @@
       "payg": {
         "features": {
           "0": "Credits never expire",
-          "1": "Use them for CV writing, cover letters and premium templates"
+          "1": "Use them for CV writing and cover letters"
         }
       },
       "cvDownload": {
@@ -1131,7 +1131,7 @@
       "ariaCallEyebrow": "Aria call minutes",
       "ariaCallTitle": "Talk your CV out loud",
       "ariaCallSubtitle": "For roles and projects you can describe but can’t quite write.",
-      "subtitle": "Earn credits for free or top up instantly. Credits power AI CV writing, cover letters, role analysis and premium templates.",
+      "subtitle": "Earn credits for free or top up instantly. Credits power AI CV writing, cover letters and role analysis.",
       "yourCredits": "Your A.I credits",
       "fromPlanWallet": "{{plan}} from plan · {{wallet}} in wallet",
       "planLabel": "{{plan}} plan",
@@ -1166,7 +1166,7 @@
       "perCreditUsd": "${{n}} per credit",
       "goUnlimitedEyebrow": "Best for active job hunts",
       "goUnlimitedTitle": "Get a plan",
-      "goUnlimitedSubtitle": "Plans are how you get live interview minutes and the scored review, plus all premium templates and unlimited downloads.",
+      "goUnlimitedSubtitle": "Plans are how you get live interview minutes and the scored review, plus unlimited downloads.",
       "creditsPlusMinutes": "<b>{{credits}} credits</b> + {{minutes}} live interview min",
       "moreMinutesPrompt": "Need just a few more interview minutes?",
       "seeMinuteTopups": "See minute top-ups →",
