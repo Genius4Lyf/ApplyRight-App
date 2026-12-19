@@ -8,7 +8,6 @@ import {
   useReducedMotion,
 } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Bookmark, X } from 'lucide-react';
 import FitDot from './FitDot';
 import { fitLabel, placeOf, postedWhen } from './jobText';
 
@@ -18,12 +17,21 @@ import { fitLabel, placeOf, postedWhen } from './jobText';
 //   swipe left   skips it (nothing is saved; the job stays in the list view)
 //   tap          opens the job, with its fit check
 //
-// The two round buttons under the card do the same as the swipes, for anyone who would
-// rather tap, and for screen readers. Calm, like the rest of the tab: one white card with
-// a hairline border, the title in the serif, and no colour beyond the ink of the fit mark.
+// No buttons under the card (GENIUS, 2026-12-19): the first time the cards open, a short
+// note says how to swipe. On a keyboard, the right and left arrow keys do the same.
+// Calm, like the rest of the tab: one white card with a hairline border, the title in the
+// serif, and no colour beyond the ink of the fit mark.
 const SWIPE_AT = 110;
+const HINT_KEY = 'arJobsSwipeHintSeen';
+const hintSeen = () => {
+  try {
+    return localStorage.getItem(HINT_KEY) === '1';
+  } catch {
+    return true;
+  }
+};
 
-const Card = ({ job, onDecide, onOpen, top }) => {
+const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
@@ -62,6 +70,11 @@ const Card = ({ job, onDecide, onOpen, top }) => {
         tabIndex={top ? 0 : -1}
         aria-hidden={top ? undefined : true}
         onClick={() => top && onOpen(job.id)}
+        onKeyDown={(e) => {
+          if (!top) return;
+          if (e.key === 'ArrowRight') onDecide('save');
+          if (e.key === 'ArrowLeft') onDecide('skip');
+        }}
         className="relative flex h-full w-full flex-col rounded-[28px] border border-black/[0.08] bg-white p-6 text-left shadow-[0_8px_28px_rgba(15,23,42,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/30 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/40"
       >
         {top && (
@@ -82,7 +95,10 @@ const Card = ({ job, onDecide, onOpen, top }) => {
             </motion.span>
           </>
         )}
-        <span className="mt-10 block text-[15px] text-slate-600 dark:text-slate-300">
+        <span className="block text-[13px] font-medium text-slate-400 dark:text-slate-500">
+          {matchedLine}
+        </span>
+        <span className="mt-7 block text-[15px] text-slate-600 dark:text-slate-300">
           {job.company}
         </span>
         <span className="mt-1 block font-heading text-[30px] font-bold leading-tight text-slate-900 dark:text-white">
@@ -107,6 +123,7 @@ const Card = ({ job, onDecide, onOpen, top }) => {
         <span className="mt-4 block text-[14px] text-slate-400 dark:text-slate-500">
           {t('jobFeed.swipe.tapHint')}
         </span>
+        <span className="sr-only">{t('jobFeed.swipe.keysHint')}</span>
       </button>
     </motion.div>
   );
@@ -119,15 +136,33 @@ const Card = ({ job, onDecide, onOpen, top }) => {
  * @param onOpen    (id) => void
  * @param onShowList () => void
  */
-const SwipeDeck = ({ jobs, skipped = [], onDecide, onOpen, onShowList, onShowSaved }) => {
+const SwipeDeck = ({
+  jobs,
+  skipped = [],
+  matchedLine = '',
+  onDecide,
+  onOpen,
+  onShowList,
+  onShowSaved,
+}) => {
   const { t } = useTranslation();
   const [exitDir, setExitDir] = useState('skip');
+  const [showHint, setShowHint] = useState(() => !hintSeen());
+  const closeHint = () => {
+    setShowHint(false);
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      /* Shown again next visit. */
+    }
+  };
   const queue = jobs.filter((j) => !j.saved && !skipped.includes(j.id));
   const top = queue[0];
 
   const decide = (dir) => {
     if (!top) return;
     setExitDir(dir);
+    if (showHint) closeHint();
     onDecide(top, dir);
   };
 
@@ -161,11 +196,8 @@ const SwipeDeck = ({ jobs, skipped = [], onDecide, onOpen, onShowList, onShowSav
   }
 
   return (
-    <div className="pt-5">
-      <p className="mb-3 text-[14px] text-slate-500 dark:text-slate-400">
-        {t('jobFeed.swipe.left', { count: queue.length })}
-      </p>
-      <div className="relative h-[400px] select-none touch-pan-y">
+    <div className="pt-6">
+      <div className="relative h-[420px] select-none touch-pan-y">
         <AnimatePresence custom={exitDir} initial={false}>
           {queue
             .slice(0, 2)
@@ -175,29 +207,61 @@ const SwipeDeck = ({ jobs, skipped = [], onDecide, onOpen, onShowList, onShowSav
                 key={job.id}
                 job={job}
                 top={job.id === top.id}
+                matchedLine={matchedLine}
                 onDecide={decide}
                 onOpen={onOpen}
               />
             ))}
         </AnimatePresence>
-      </div>
-      <div className="mt-6 flex items-center justify-center gap-6">
-        <button
-          type="button"
-          onClick={() => decide('skip')}
-          aria-label={t('jobFeed.swipe.skipAria', { title: top.title })}
-          className="flex h-14 w-14 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-white"
-        >
-          <X className="h-6 w-6" />
-        </button>
-        <button
-          type="button"
-          onClick={() => decide('save')}
-          aria-label={t('jobFeed.swipe.saveAria', { title: top.title })}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1c2a5e] text-white shadow-[0_2px_10px_rgba(15,23,42,0.12)] hover:bg-[#16224d] dark:bg-white dark:text-slate-900"
-        >
-          <Bookmark className="h-6 w-6" />
-        </button>
+        {/* How to swipe, once, the first time the cards open. */}
+        {showHint && (
+          <div
+            role="dialog"
+            aria-label={t('jobFeed.swipe.hintTitle')}
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-[28px] bg-white/95 px-8 text-center dark:bg-slate-900/95"
+          >
+            <p className="font-heading text-[24px] font-bold text-slate-900 dark:text-white">
+              {t('jobFeed.swipe.hintTitle')}
+            </p>
+            <div className="mt-6 grid w-full max-w-xs grid-cols-2 gap-4 text-[15px]">
+              <div>
+                <p className="text-[26px] leading-none text-slate-400" aria-hidden="true">
+                  ←
+                </p>
+                <p className="mt-2 font-semibold text-slate-900 dark:text-white">
+                  {t('jobFeed.swipe.skip')}
+                </p>
+                <p className="mt-0.5 text-slate-500 dark:text-slate-400">
+                  {t('jobFeed.swipe.hintSkip')}
+                </p>
+              </div>
+              <div>
+                <p
+                  className="text-[26px] leading-none text-[#1c2a5e] dark:text-white"
+                  aria-hidden="true"
+                >
+                  →
+                </p>
+                <p className="mt-2 font-semibold text-slate-900 dark:text-white">
+                  {t('jobFeed.swipe.save')}
+                </p>
+                <p className="mt-0.5 text-slate-500 dark:text-slate-400">
+                  {t('jobFeed.swipe.hintSave')}
+                </p>
+              </div>
+            </div>
+            <p className="mt-6 text-[15px] text-slate-600 dark:text-slate-300">
+              {t('jobFeed.swipe.hintTap')}
+            </p>
+            <button
+              type="button"
+              onClick={closeHint}
+              className="mt-6 h-11 rounded-full bg-[#1c2a5e] px-7 text-[15px] font-semibold text-white hover:bg-[#16224d] dark:bg-white dark:text-slate-900"
+            >
+              {t('jobFeed.swipe.hintOk')}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

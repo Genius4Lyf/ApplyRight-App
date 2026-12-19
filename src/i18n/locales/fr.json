@@ -5944,9 +5944,6 @@
   },
   "jobFeed": {
     "title": "Offres pour vous",
-    "subtitle_one": "{{count}} offre cette semaine, choisie pour votre CV",
-    "subtitle_other": "{{count}} offres cette semaine, choisies pour votre CV",
-    "subtitleNoCv": "Choisies pour votre CV chaque semaine",
     "tabsLabel": "Vos offres",
     "tabs": {
       "week": "Cette semaine",
@@ -5960,8 +5957,6 @@
     "buildCv": "Créer mon CV",
     "emptyWeek": "Aucune offre cette semaine pour l’instant. De nouvelles arrivent quand les entreprises publient, revenez dans quelques jours.",
     "emptySaved": "Les offres que vous enregistrez s’affichent ici.",
-    "hiring": "Vous recrutez ?",
-    "postJob": "Publier une offre gratuitement",
     "remote": "À distance",
     "source": {
       "company": "Site de l’entreprise",
@@ -6007,15 +6002,18 @@
     "swipe": {
       "save": "Enregistrer",
       "skip": "Passer",
-      "tapHint": "Glissez à droite pour enregistrer, à gauche pour passer. Touchez pour voir votre profil.",
-      "left_one": "{{count}} offre restante cette semaine",
-      "left_other": "{{count}} offres restantes cette semaine",
+      "tapHint": "Touchez pour voir votre profil.",
       "doneTitle": "Voilà les offres de la semaine.",
       "doneBody": "Celles que vous avez enregistrées sont dans Enregistrées. De nouvelles arrivent la semaine prochaine.",
       "openSaved": "Ouvrir les offres enregistrées",
       "seeList": "Les voir en liste",
-      "skipAria": "Passer {{title}}",
-      "saveAria": "Enregistrer {{title}}"
+      "matched": "Choisie pour votre CV cette semaine",
+      "keysHint": "Appuyez sur la flèche droite pour enregistrer cette offre, ou gauche pour la passer.",
+      "hintTitle": "Parcourez vos offres",
+      "hintSkip": "Pas pour vous",
+      "hintSave": "Gardez-la dans Enregistrées",
+      "hintTap": "Touchez une carte pour voir votre profil pour l’offre.",
+      "hintOk": "Compris"
     },
     "view": {
       "label": "Afficher les offres en",
