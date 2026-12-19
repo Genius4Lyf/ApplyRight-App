@@ -287,12 +287,12 @@ html.pal-brand.dark .ar-initials-soft {
 /* ── Adaptive background ─────────────────────────────────────────────────────────
    A second choice beside the palette, for light mode only (dark mode keeps its one
    calm look). Plain keeps white pages. Adaptive gives the page a warm paper ground with a
-   soft wash of the theme's two colours across the top, so it feels welcoming rather
+   soft nude wash across the top, so it feels welcoming rather
    than tinted: white cards sit on it, the chat bubble takes a light tone of ARIA's
    colour. `bg-adaptive` goes on <html> with the palette, app routes only; Classic has no
    colour to take, so it stays plain. The CV itself never changes. */
-/* Each theme's wash pairs a warm light (top left) with its own colour (top right), so no
-   page is a flat tint of one hue. */
+/* The wash is one warm, nude light per theme (gold or peach), never the theme colour
+   itself (asked for Dec 19: "just the nude"). */
 html.pal-starfield {
   --wash-warm: #e9a23b;
 }
@@ -319,19 +319,34 @@ html.bg-adaptive.pal-brand:not(.dark) {
 }
 html.bg-adaptive.pal-brand:not(.dark) :is(.studio-col-chat, .ar-page) {
   background-color: var(--ar-paper) !important;
-  background-image:
-    radial-gradient(
-      120% 55% at 0% 0%,
-      color-mix(in srgb, var(--wash-warm) 20%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      90% 45% at 100% 6%,
-      color-mix(in srgb, var(--brand) 12%, transparent),
-      transparent 72%
-    ) !important;
+  background-image: radial-gradient(
+    130% 60% at 0% 0%,
+    color-mix(in srgb, var(--wash-warm) 22%, transparent),
+    transparent 72%
+  ) !important;
   background-attachment: local;
 }
 html.bg-adaptive.pal-brand:not(.dark) .bg-\[rgb\(242\,240\,240\)\] {
   background-color: color-mix(in srgb, var(--aria-accent) 15%, #fff) !important;
+}
+
+/* ── Ticks and "ready" dots wear the theme (asked for Dec 19): a picked tick, a selected
+   template and the dot that says the editor is ready. Score bars and health dots keep
+   green, amber and rose, because there the colour IS the meaning. ── */
+html.pal-brand:not(.dark)
+  :is(.bg-emerald-500.text-white, nav .bg-emerald-500, .studio-live-dot.bg-emerald-500):not(
+    .cv-template-container *,
+    .ar-fixed-colours,
+    .ar-fixed-colours *
+  ) {
+  background-color: var(--brand) !important;
+}
+html.pal-brand.dark
+  :is(.bg-emerald-500.text-white, nav .bg-emerald-500, .studio-live-dot.bg-emerald-500):not(
+    .cv-template-container *,
+    .ar-fixed-colours,
+    .ar-fixed-colours *
+  ) {
+  background-color: var(--brand-dk) !important;
+  color: #191919 !important;
 }
