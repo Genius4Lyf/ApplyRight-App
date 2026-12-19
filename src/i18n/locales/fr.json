@@ -4353,7 +4353,8 @@
     "interview": {
       "label": "Comparer mon CV à une offre",
       "short": "Comparer"
-    }
+    },
+    "backToChat": "Retour au chat"
   },
   "ariaStudio": {
     "studioFlow": {

@@ -9,6 +9,7 @@ import { toCvRow } from '../lib/workspaceRows';
 import StudioOverlay from '../components/ariaStudio/StudioOverlay';
 import WorkspaceSidebar from '../components/workspace/WorkspaceSidebar';
 import { useWorkspaceLayout } from './useWorkspaceLayout';
+import usePagePush from './usePagePush';
 
 // Everything a page needs to carry the workspace sidebar, so hosting it costs three lines:
 // a toggle in the header, `{sidebar}` anywhere in the tree, and this call.
@@ -32,7 +33,10 @@ import { useWorkspaceLayout } from './useWorkspaceLayout';
 // sidebar stops being a drawer and becomes a 248px column the page lays out around
 // (`inlineSidebar`), the way Aria Studio carries its session rail. Off by default, so a
 // surface that hasn't been restructured to make room for a column is unaffected.
-export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
+// `chatStyle`: the drawer behaves like Aria Studio's chat drawer (GENIUS, Dec 2026): the
+// page slides aside as a dimmed card (spread `pagePush.pageProps` on the page and render
+// `pagePush.backdrop` in it), and the drawer carries no page links or close button.
+export function useWorkspaceSidebar({ scope, activeId, persistent = false, chatStyle = false }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -180,9 +184,10 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
       open={drawerOpen}
       onClose={closeSidebar}
       side="left"
+      pushesPage={chatStyle}
       label={t(`workspace.${copy}.title`)}
     >
-      <WorkspaceSidebar {...railProps} onClose={closeSidebar} />
+      <WorkspaceSidebar {...railProps} onClose={closeSidebar} chatStyle={chatStyle} />
     </StudioOverlay>
   );
 
@@ -206,8 +211,11 @@ export function useWorkspaceSidebar({ scope, activeId, persistent = false }) {
     </div>
   ) : null;
 
+  const pagePush = usePagePush(chatStyle && drawerOpen);
+
   return {
     open: drawerOpen,
+    pagePush: chatStyle ? pagePush : null,
     openSidebar,
     closeSidebar,
     sidebar,
