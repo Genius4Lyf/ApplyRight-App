@@ -283,7 +283,7 @@ const CreditStore = () => {
             visitors get the quiet "Paying from Nigeria?" escape hatch instead. */}
           {resolved && showToggle && (
             <div className="flex justify-center">
-              <div className="bg-slate-100 dark:bg-slate-900/80 p-1 rounded-full flex gap-1 border border-slate-200/50 dark:border-slate-700/50 shadow-inner">
+              <div className="bg-white dark:bg-slate-900 p-1 rounded-full flex gap-1 border border-slate-200 dark:border-slate-700">
                 <button
                   type="button"
                   onClick={() => setManualCurrency('NGN')}
@@ -337,51 +337,22 @@ const CreditStore = () => {
           {/* ── Balance hero ──────────────────────────────────────────────
             Anchors the page: how many credits you have + your current plan
             and CV downloads, all in one glance. */}
+          {/* Duet-style (GENIUS, Dec 2026: this page still had the old look): one white
+            card split down the middle, credits on one side and CV downloads on the other.
+            No plan badge — monthly plans were removed on 2026-12-17, so "Free plan"
+            described a choice nobody has any more. */}
           {entitlement && (
-            <div className="rounded-3xl bg-slate-900 p-6 sm:p-8 text-white shadow-xl">
-              {/* Top row: plan badge + manage/upgrade action, now separate from the stats */}
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold backdrop-blur">
-                  {isPaid ? (
-                    <>
-                      <AriaOrbit size={16} tone="mono" />
-                      <span className="capitalize">
-                        {t('billing.creditStore.planLabel', {
-                          plan: entitlement.planId || entitlement.tier,
-                        })}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <AriaOrbit size={16} tone="mono" />
-                      <span>{t('nav.account.freePlan')}</span>
-                    </>
-                  )}
-                </div>
-                {isAgent && (
-                  <button
-                    onClick={() => navigate('/upgrade')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-900 hover:bg-slate-100 transition-colors"
-                  >
-                    {isPaid
-                      ? t('billing.creditStore.managePlan')
-                      : t('billing.creditStore.seeAllPlans')}
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-
-              {/* Two equal-weight stats: credits and CV downloads */}
-              <div className="grid grid-cols-2 gap-6 sm:gap-10">
-                <div>
-                  <p className="text-xs uppercase tracking-wider font-bold text-slate-400">
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 divide-x divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+                <div className="p-5 sm:p-6">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
                     {t('billing.creditStore.yourCredits')}
                   </p>
-                  <p className="font-heading text-4xl sm:text-5xl font-black leading-tight tabular-nums mt-1">
+                  <p className="mt-2 font-heading text-4xl sm:text-5xl font-bold leading-none tabular-nums text-slate-900 dark:text-white">
                     {availableCredits}
                   </p>
                   {isPaid && (entitlement.planCredits ?? 0) >= 0 && (
-                    <p className="text-sm text-slate-400 mt-1">
+                    <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                       {t('billing.creditStore.fromPlanWallet', {
                         plan: entitlement.planCredits ?? 0,
                         wallet: entitlement.walletCredits ?? 0,
@@ -390,16 +361,16 @@ const CreditStore = () => {
                   )}
                 </div>
 
-                <div>
-                  <p className="text-xs uppercase tracking-wider font-bold text-slate-400">
+                <div className="p-5 sm:p-6">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
                     {t('billing.creditStore.downloadsEyebrow')}
                   </p>
-                  <p className="font-heading text-4xl sm:text-5xl font-black leading-tight mt-1">
+                  <p className="mt-2 font-heading text-4xl sm:text-5xl font-bold leading-none text-slate-900 dark:text-white">
                     {downloadsUnlimited
                       ? t('billing.creditStore.downloadsUnlimited')
                       : entitlement.downloads?.passRemaining || 0}
                   </p>
-                  <p className="text-sm text-slate-400 mt-1">
+                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                     {isPaid && entitlement.expiresAt
                       ? t('billing.creditStore.untilDate', {
                           date: new Date(entitlement.expiresAt).toLocaleDateString(),
@@ -410,6 +381,17 @@ const CreditStore = () => {
                   </p>
                 </div>
               </div>
+              {isAgent && (
+                <button
+                  onClick={() => navigate('/upgrade')}
+                  className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-700 transition-colors dark:bg-white dark:text-slate-900"
+                >
+                  {isPaid
+                    ? t('billing.creditStore.managePlan')
+                    : t('billing.creditStore.seeAllPlans')}
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
             </div>
           )}
 
@@ -429,7 +411,7 @@ const CreditStore = () => {
                   disabled={!!buyingPack || !currency}
                   className={`relative flex items-center justify-between rounded-2xl border p-5 text-left transition-colors disabled:opacity-60 ${
                     p.best
-                      ? 'border-slate-900 dark:border-white bg-slate-50 dark:bg-slate-800/50'
+                      ? 'border-slate-900 ring-1 ring-slate-900 dark:border-white dark:ring-white'
                       : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600'
                   }`}
                 >
@@ -509,7 +491,7 @@ const CreditStore = () => {
                     disabled={!!buyingPack || !currency}
                     className={`relative flex items-center justify-between rounded-2xl border p-5 text-left transition-colors disabled:opacity-60 ${
                       best
-                        ? 'border-slate-900 dark:border-white bg-slate-50 dark:bg-slate-800/50'
+                        ? 'border-slate-900 ring-1 ring-slate-900 dark:border-white dark:ring-white'
                         : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600'
                     }`}
                   >
@@ -570,11 +552,10 @@ const CreditStore = () => {
               {/* Watch ad — NATIVE ANDROID ONLY. Web has no ads; the earn-credits
                 surface on web is "Invite friends" + the paid top-up zones below. */}
               {isAndroidNative() && (
-                <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow flex flex-col">
-                  <div className="absolute top-0 right-0 w-48 h-48 bg-slate-50 dark:bg-slate-800/40 rounded-full blur-3xl -mr-12 -mt-12 opacity-60" />
+                <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 transition-shadow flex flex-col">
                   <div className="relative z-10 p-5 sm:p-7 flex flex-col flex-1">
                     <div className="flex items-start justify-between">
-                      <div className="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md">
+                      <div className="w-11 h-11 rounded-full bg-slate-900 flex items-center justify-center text-white">
                         <Play className="w-6 h-6 ml-0.5 fill-white" />
                       </div>
                       {adStats.streak > 0 && (
@@ -620,11 +601,10 @@ const CreditStore = () => {
 
               {/* Invite friends */}
               <div
-                className={`relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow flex flex-col ${!isAndroidNative() ? 'md:col-span-2' : ''}`}
+                className={`relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 transition-shadow flex flex-col ${!isAndroidNative() ? 'md:col-span-2' : ''}`}
               >
-                <div className="absolute top-0 right-0 w-48 h-48 bg-slate-50 dark:bg-slate-800/40 rounded-full blur-3xl -mr-12 -mt-12 opacity-60" />
                 <div className="relative z-10 p-5 sm:p-7 flex flex-col flex-1">
-                  <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-900 dark:text-slate-100">
+                  <div className="w-11 h-11 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-900 dark:text-slate-100">
                     <Share2 className="w-6 h-6" />
                   </div>
 
@@ -738,7 +718,7 @@ const CreditStore = () => {
                       <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
                         {t('billing.creditStore.yourReferralCode')}
                       </label>
-                      <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-center justify-between gap-4">
+                      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-center justify-between gap-4">
                         <div className="font-mono text-xl font-bold text-slate-800 dark:text-slate-200 tracking-wider">
                           {loadingCode
                             ? t('billing.creditStore.codeLoadingUpper')
@@ -764,7 +744,7 @@ const CreditStore = () => {
                       <button
                         onClick={handleCopyLink}
                         disabled={loadingCode || !referralCode}
-                        className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-center justify-between gap-4 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex items-center justify-between gap-4 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <div className="text-sm text-slate-700 dark:text-slate-300 font-medium truncate">
                           {loadingCode

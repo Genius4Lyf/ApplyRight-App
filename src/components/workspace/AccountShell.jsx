@@ -33,11 +33,11 @@ const AccountShell = ({ children, overlays }) => {
   // repeating that up here would be the same word twice, and the header's job is to say
   // which part of the app you are in.
   const header = (
-    <div className="shrink-0 flex items-center gap-2 px-3 py-2">
-      {!railInline && <SidebarToggle onClick={openSidebar} className="-ml-1" />}
-      <span className="font-mono text-[13px] font-semibold tracking-[0.08em] text-slate-700 dark:text-slate-200">
-        {t('workspace.account.title')}
-      </span>
+    // Just the round menu button, as in Aria Studio — no spaced-out "Account" label beside
+    // it. The page's own heading says where you are.
+    <div className="shrink-0 flex items-center gap-2 px-3 pt-3 pb-1">
+      {!railInline && <SidebarToggle onClick={openSidebar} />}
+      <span className="sr-only">{t('workspace.account.title')}</span>
     </div>
   );
 

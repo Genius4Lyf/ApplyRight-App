@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { X, FileText, Trash2 } from 'lucide-react';
+import { X, FileText, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BAND_TEXT } from '../../lib/noteStyles';
 import AriaOrbit from '../cv/AriaOrbit';
 import useOrbitSize from '../../hooks/useOrbitSize';
 import StudioSidebarNav from '../ariaStudio/StudioSidebarNav';
 import StudioSidebarProfile from '../ariaStudio/StudioSidebarProfile';
-import NewCvMenu from './NewCvMenu';
 import RailFilter from './RailFilter';
 import CvOriginIcon from './CvOriginIcon';
 
@@ -46,7 +45,6 @@ const WorkspaceSidebar = ({
   onDelete,
   onClose,
   onBuildWithAria,
-  onInterview,
   inline = false,
   // Passed straight through to the account block so it names the right minute balance.
   surface = 'prep',
@@ -65,9 +63,11 @@ const WorkspaceSidebar = ({
         behind is a narrow strip.
         As an inline COLUMN there is no control, because there is nothing to dismiss: at
         that width the panel is part of the page rather than something laid over it. */}
-      <div className="shrink-0 flex items-center gap-2 px-3 pt-3">
-        <AriaOrbit size={18} className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate font-mono text-[17px] sm:text-[13px] font-semibold tracking-[0.08em] text-slate-700 dark:text-slate-200">
+      {/* The same head as Aria Studio's sidebar (GENIUS, Dec 2026: these pages still had the
+        old one): ARIA's mark and a plain sans name, not a spaced-out mono label. */}
+      <div className="shrink-0 flex items-center gap-2.5 px-4 pt-4 pb-2">
+        <AriaOrbit size={20} className="shrink-0" />
+        <span className="min-w-0 flex-1 truncate text-[18px] sm:text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
           {title}
         </span>
         {!inline && onClose && (
@@ -82,8 +82,21 @@ const WorkspaceSidebar = ({
         )}
       </div>
 
-      <div className="shrink-0 px-3 pt-2.5 pb-2">
-        <NewCvMenu onBuildWithAria={onBuildWithAria} onInterview={onInterview} />
+      {/* New CV as a quiet row with its + in a circle, exactly as in Aria Studio's
+        sidebar, in place of a filled button beside "Check a job" — that door was taken
+        out of the Studio's drawer on 2026-12-18 and goes here too. */}
+      <div className="shrink-0 px-2 pt-1 pb-1">
+        <button
+          type="button"
+          onClick={onBuildWithAria}
+          aria-label={t('workspace.newCv.aria')}
+          className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-[16px] sm:text-[13.5px] font-medium text-slate-800 dark:text-slate-100 hover:bg-black/[0.04] dark:hover:bg-slate-800/60 transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100"
+        >
+          <span className="flex h-7 w-7 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-black/[0.09] text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+            <Plus className="h-4 w-4" />
+          </span>
+          {t('workspace.newCv.label')}
+        </button>
       </div>
 
       <StudioSidebarNav surface={surface} />

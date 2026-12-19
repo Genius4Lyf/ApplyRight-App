@@ -31,9 +31,9 @@ const CvStudioIndex = () => {
   }, []);
 
   const header = (
-    <div className="shrink-0 flex items-center gap-2 px-3 py-2">
-      {!railInline && <SidebarToggle onClick={openSidebar} className="-ml-1" />}
-      <span className="font-mono text-[13px] font-semibold tracking-[0.08em] text-slate-700 dark:text-slate-200">
+    <div className="shrink-0 flex items-center gap-2.5 px-3 pt-3 pb-1">
+      {!railInline && <SidebarToggle onClick={openSidebar} />}
+      <span className="text-[17px] sm:text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
         {t('workspace.cvStudio.title')}
       </span>
     </div>
