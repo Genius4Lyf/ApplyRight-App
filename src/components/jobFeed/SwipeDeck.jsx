@@ -3,6 +3,7 @@ import {
   // eslint-disable-next-line no-unused-vars
   motion,
   AnimatePresence,
+  animate,
   useMotionValue,
   useTransform,
   useReducedMotion,
@@ -48,6 +49,9 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   // How many requirement rows fit in the room the card has; the rest are left out whole
   // rather than cut in half on a short screen.
   const checksRef = useRef(null);
+  // A drag ends with the pointer let go over the card, which the browser counts as a tap:
+  // that tap must not open the job.
+  const dragged = useRef(false);
   const [rowsShown, setRowsShown] = useState(99);
   useLayoutEffect(() => {
     const box = checksRef.current;
@@ -74,21 +78,38 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   return (
     <motion.div
       className="absolute inset-0"
+      // The card being swiped stays on top of the stack while it flies off: without a
+      // z-index, the card that leaves can end up under the next one in the page.
+      style={{ x, rotate, zIndex: top ? 2 : 1 }}
       data-tint={tintOf(job.id)}
-      style={top ? { x, rotate } : undefined}
       drag={top ? 'x' : false}
-      dragSnapToOrigin
       dragElastic={0.6}
+      onPointerDown={() => {
+        dragged.current = false;
+      }}
+      onDragStart={() => {
+        dragged.current = true;
+      }}
       onDragEnd={(_, info) => {
         if (info.offset.x > SWIPE_AT || info.velocity.x > 600) onDecide('save');
         else if (info.offset.x < -SWIPE_AT || info.velocity.x < -600) onDecide('skip');
+        else animate(x, 0, { type: 'spring', stiffness: 500, damping: 34 });
       }}
       initial={reduce ? { opacity: 0 } : { scale: 0.96, y: 10, opacity: 0 }}
       animate={top ? { scale: 1, y: 0, opacity: 1 } : { scale: 0.96, y: 12, opacity: 1 }}
       exit={(dir) =>
         reduce
           ? { opacity: 0 }
-          : { x: dir === 'save' ? 420 : -420, opacity: 0, transition: { duration: 0.22 } }
+          : {
+              x: dir === 'save' ? 560 : -560,
+              opacity: 0,
+              zIndex: 3,
+              transition: {
+                x: { duration: 0.34, ease: [0.32, 0.72, 0, 1] },
+                opacity: { duration: 0.34, ease: 'easeIn' },
+                zIndex: { duration: 0 },
+              },
+            }
       }
       transition={{ type: 'spring', stiffness: 380, damping: 34 }}
     >
@@ -96,7 +117,10 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
         type="button"
         tabIndex={top ? 0 : -1}
         aria-hidden={top ? undefined : true}
-        onClick={() => top && onOpen(job.id)}
+        onClick={() => {
+          if (!top || dragged.current) return;
+          onOpen(job.id);
+        }}
         onKeyDown={(e) => {
           if (!top) return;
           if (e.key === 'ArrowRight') onDecide('save');
@@ -126,7 +150,7 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
         {top && (
           <>
             <span className="block shrink-0 text-[13px] font-medium text-slate-400 dark:text-slate-500">
-              {matchedLine}
+              {typeof matchedLine === 'function' ? matchedLine(job) : matchedLine}
             </span>
             <span className="mt-4 block shrink-0 text-[15px] text-slate-600 dark:text-slate-300">
               {job.company}

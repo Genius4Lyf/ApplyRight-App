@@ -5,7 +5,8 @@ import api from './api';
 const jobFeedService = {
   getWeek: () => api.get('/job-feed').then((r) => r.data),
   getSaved: () => api.get('/job-feed/saved').then((r) => r.data),
-  getJob: (id) => api.get(`/job-feed/${id}`).then((r) => r.data),
+  getJob: (id, cvId) =>
+    api.get(`/job-feed/${id}`, cvId ? { params: { cv: cvId } } : undefined).then((r) => r.data),
   save: (id) => api.post(`/job-feed/${id}/save`).then((r) => r.data),
   unsave: (id) => api.delete(`/job-feed/${id}/save`).then((r) => r.data),
 

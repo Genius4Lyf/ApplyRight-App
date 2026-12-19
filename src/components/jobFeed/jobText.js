@@ -33,9 +33,29 @@ export const fitLabel = (fit, t) => {
 // The job's own text as blocks the page can lay out: short lines on their own are the
 // post's headings ("What you'll do"), runs of "• " lines are lists, everything else is a
 // paragraph. The feeds send plain text with line breaks, so this is all the structure there is.
+// Link addresses left in a job's text, from before the server cleaned them: the words of a
+// link stay, a bracketed address after them goes, and an address in a sentence is shortened.
+const ADDR = '(?:https?:\\/\\/|www\\.|mailto:)';
+const shortUrl = (url) =>
+  url
+    .replace(/^(?:https?:\/\/)?(?:www\.)?/i, '')
+    .replace(/^mailto:/i, '')
+    .replace(/[/?#]+$/, '');
+export const stripLinks = (text = '') =>
+  String(text || '')
+    .replace(new RegExp(`\\[([^\\]\\n]+)\\]\\(\\s*${ADDR}[^)\\s]*\\s*\\)`, 'gi'), '$1')
+    .replace(new RegExp(`[ \\t]*\\[\\s*${ADDR}[^\\]\\s]*\\s*\\]`, 'gi'), '')
+    .replace(new RegExp(`[ \\t]*\\(\\s*${ADDR}[^)\\s]*\\s*\\)`, 'gi'), '')
+    .replace(new RegExp(`<\\s*(${ADDR}[^>\\s]*)\\s*>`, 'gi'), (_, u) => shortUrl(u))
+    .replace(new RegExp(`${ADDR}[^\\s<>\\]\\)"']+`, 'gi'), (u) => {
+      const tail = (u.match(/[.,;:!?]+$/) || [''])[0];
+      return shortUrl(u.slice(0, u.length - tail.length)) + tail;
+    })
+    .replace(/\[\s*\]|\(\s*\)/g, '');
+
 export const descriptionBlocks = (text = '') => {
   const blocks = [];
-  const lines = String(text || '').split('\n');
+  const lines = stripLinks(text).split('\n');
   let para = [];
   let list = [];
   const flushPara = () => {
