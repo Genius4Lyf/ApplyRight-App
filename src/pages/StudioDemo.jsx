@@ -290,7 +290,7 @@ const ChatView = ({ t, picked, setPicked }) => {
           <div className="px-1 text-[17px] leading-6 text-[rgb(31,31,31)] dark:text-slate-100">
             <AriaMessageText text="Let's do your internship at Delta Energy Services. What did a normal week look like for you there?" />
           </div>
-          <div className="pal-user-bubble self-end max-w-[86%] rounded-[28px] bg-[rgb(242,240,240)] px-6 py-4 text-[16px] leading-6 text-[rgb(31,31,31)] dark:text-slate-100">
+          <div className="pal-user-bubble self-end max-w-[86%] rounded-[28px] bg-[rgb(242,240,240)] px-6 py-4 text-[16px] leading-6 text-[rgb(31,31,31)] dark:bg-slate-800 dark:text-slate-50">
             I checked the pumps every morning and wrote the handover notes for the night crew
           </div>
           <div className="px-1 text-[17px] leading-6 text-[rgb(31,31,31)] dark:text-slate-100">
