@@ -250,9 +250,10 @@ html.pal-brand.dark .aria-mark {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
-/* Phone bar: the open tab on a soft tint of the tone; Edit and Studio icons in it */
+/* Phone bar: the open tab on a lifted navy with its icon and label in the tone (a tint of
+   gold on navy reads as brown); Edit and Studio icons in the tone too */
 html.pal-brand.dark nav button[aria-current='page'].dark\:bg-slate-800 {
-  background-color: color-mix(in srgb, var(--brand-dk) 16%, #16223b) !important;
+  background-color: #22314f !important;
   color: var(--brand-dk) !important;
 }
 html.pal-brand.dark nav .dark\:text-\[\#DFA83C\],
@@ -278,7 +279,7 @@ html.pal-brand.dark .ar-initials {
   color: #0d1728 !important;
 }
 html.pal-brand.dark .ar-initials-soft {
-  background-color: color-mix(in srgb, var(--brand-dk) 16%, #16223b) !important;
-  border-color: color-mix(in srgb, var(--brand-dk) 30%, #16223b) !important;
+  background-color: #22314f !important;
+  border-color: color-mix(in srgb, var(--brand-dk) 35%, #22314f) !important;
   color: var(--brand-dk) !important;
 }
