@@ -5,7 +5,7 @@ import AriaCard from '../components/ariaStudio/AriaCard';
 import SectionIntroCard from '../components/ariaStudio/SectionIntroCard';
 import { applyPaletteClass, isPalette, DEFAULT_PALETTE } from '../utils/palette';
 
-// SCREENSHOT HARNESS — sample data only, never merged. Stage 3 of the voice plan: the call
+// SCREENSHOT HARNESS (sample data only, never merged). Stage 3 of the voice plan: the call
 // offered on the section menu, the call at the door, and the call once it moves onto an entry.
 //   /__build-call-demo?view=menu|door|entry&palette=starfield
 export default function BuildCallDemo() {
