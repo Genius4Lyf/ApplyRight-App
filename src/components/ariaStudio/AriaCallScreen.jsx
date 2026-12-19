@@ -235,8 +235,13 @@ const AriaCallScreen = ({
         </div>
       </div>
 
-      {/* ARIA and her words. */}
-      <div className="flex min-h-0 flex-1 flex-col items-center overflow-hidden px-7">
+      {/* ARIA and her words. On hold they step back, so the sheet is all there is to read. */}
+      <div
+        className={`flex min-h-0 flex-1 flex-col items-center overflow-hidden px-7 transition-opacity duration-300 ${
+          holding ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+        aria-hidden={holding || undefined}
+      >
         <div className="flex flex-[0.9] items-center justify-center">
           <div
             ref={circleRef}
