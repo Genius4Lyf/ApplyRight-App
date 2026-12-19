@@ -523,3 +523,50 @@ html.dark [data-sonner-toaster][data-sonner-theme] {
 html.pal-brand.dark [data-sonner-toaster][data-sonner-theme] {
   --success-text: var(--brand-dk);
 }
+
+/* ── The Jobs tab in the ApplyRight theme: the landing page's cream, a serif title, the
+   job cards in the landing page's colours (mint, butter, peach in turn as you swipe),
+   the list on butter, and the job page's sections on mint and butter cards. ── */
+html.pal-applyright:not(.dark) .ar-jobs {
+  background-color: #fbf5e7;
+}
+html.pal-applyright:not(.dark) .ar-jobs .sticky.bg-white\/95 {
+  background-color: rgb(251 245 231 / 0.95) !important;
+}
+html.pal-applyright:not(.dark) .ar-jobs :is(h1, h2) {
+  font-family: var(--font-heading);
+  color: #0d1728;
+}
+html.pal-applyright:not(.dark) .ar-jobs [role='tab'][aria-selected='true'] {
+  border-color: #e9a23b !important;
+  color: #0d1728 !important;
+}
+html.pal-applyright:not(.dark) .ar-jobs [role='tablist'] {
+  border-color: rgb(13 23 40 / 0.1) !important;
+}
+html.pal-applyright:not(.dark) .ar-jobs .rounded-\[28px\].bg-white {
+  background-color: #d4f3e1 !important;
+  border-color: rgb(12 75 56 / 0.12) !important;
+  box-shadow: 0 10px 30px -14px rgb(13 23 40 / 0.25) !important;
+}
+html.pal-applyright:not(.dark) .ar-jobs .rounded-\[28px\].bg-white :is(.border-black\/\[0\.08\]) {
+  border-color: rgb(13 23 40 / 0.1) !important;
+}
+html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) {
+  margin-top: 12px;
+  border-radius: 24px;
+  padding: 0 18px;
+  background-color: #fcefc6;
+}
+html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) > li {
+  border-color: rgb(13 23 40 / 0.08) !important;
+}
+html.pal-applyright:not(.dark) .ar-jobs section.border-t {
+  border: 0 !important;
+  border-radius: 24px;
+  padding: 20px;
+  background-color: #d4f3e1;
+}
+html.pal-applyright:not(.dark) .ar-jobs section.border-t ~ section.border-t {
+  background-color: #fcefc6;
+}
