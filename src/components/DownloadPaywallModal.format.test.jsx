@@ -53,7 +53,7 @@ afterEach(() => cleanup());
 
 const buy = async (format) => {
   render(<DownloadPaywallModal open onClose={() => {}} templateId="ats-clean" format={format} />);
-  fireEvent.click(screen.getByText('billing.downloadPaywall.payCta'));
+  fireEvent.click(screen.getByText('billing.downloadPaywall.payLead'));
   await waitFor(() => expect(hrefSpy).toContain('checkout.example'));
 };
 
@@ -72,7 +72,7 @@ describe('what the paywall carries across checkout', () => {
     // An older caller, or a surface that only offers one format, must not accidentally
     // promise a Word file.
     render(<DownloadPaywallModal open onClose={() => {}} templateId="ats-clean" />);
-    fireEvent.click(screen.getByText('billing.downloadPaywall.payCta'));
+    fireEvent.click(screen.getByText('billing.downloadPaywall.payLead'));
     await waitFor(() => expect(hrefSpy).toContain('checkout.example'));
     expect(readCheckoutFormat()).toBe('pdf');
   });

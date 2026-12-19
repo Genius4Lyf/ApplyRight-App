@@ -47,10 +47,35 @@ const AdminJobPosts = () => {
     }
   };
 
+  const [reading, setReading] = useState(false);
+  const readFeeds = async () => {
+    setReading(true);
+    try {
+      const r = await jobFeedService.refresh();
+      toast.success(
+        `Read ${r.sources} feeds: ${r.kept} jobs in Nigeria${r.failed?.length ? `, ${r.failed.length} failed` : ''}`
+      );
+    } catch {
+      toast.error('Could not read the careers feeds');
+    } finally {
+      setReading(false);
+    }
+  };
+
   return (
     <AdminLayout>
       <div className="max-w-3xl">
-        <h1 className="text-2xl font-bold">Posted jobs</h1>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-bold">Posted jobs</h1>
+          <button
+            type="button"
+            onClick={readFeeds}
+            disabled={reading}
+            className="h-10 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-800 disabled:opacity-50"
+          >
+            {reading ? 'Reading…' : 'Read careers feeds now'}
+          </button>
+        </div>
         <p className="mt-1 text-sm text-slate-500">
           Read each one before it goes live. Check that the company is real, the job is real, and
           the way to apply goes to the company.

@@ -14,6 +14,7 @@ const jobFeedService = {
   withdraw: (id) => api.delete(`/job-feed/posted/${id}`).then((r) => r.data),
 
   // Admin
+  refresh: () => api.post('/job-feed/refresh').then((r) => r.data),
   reviewList: (status = 'pending') =>
     api.get(`/job-feed/posted/review?status=${encodeURIComponent(status)}`).then((r) => r.data),
   review: (id, decision, note = '') =>

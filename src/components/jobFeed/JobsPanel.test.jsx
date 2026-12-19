@@ -44,6 +44,9 @@ const renderPanel = (props = {}) =>
 
 beforeEach(() => {
   Object.values(svc).forEach((f) => f.mockReset());
+  localStorage.clear();
+  // Most of these read the list; the cards have their own tests below.
+  localStorage.setItem('arJobsView', 'list');
 });
 afterEach(cleanup);
 
@@ -52,7 +55,6 @@ describe('the Jobs tab', () => {
     svc.getWeek.mockResolvedValue({ cv: { id: 'd1' }, weekOf: '2026-12-14', jobs: [JOB] });
     renderPanel();
     expect(await screen.findByText('Admin Officer')).toBeTruthy();
-    expect(screen.getByText(t('jobFeed.subtitle', { count: 1 }))).toBeTruthy();
     expect(screen.getByText('Good fit, 2 gaps')).toBeTruthy();
     expect(screen.getByText(t('jobFeed.source.company'))).toBeTruthy();
     expect(screen.getByText(t('jobFeed.when.today'))).toBeTruthy();
@@ -106,6 +108,78 @@ describe('the Jobs tab', () => {
     renderPanel();
     fireEvent.click(await screen.findByRole('button', { name: t('jobFeed.tryAgain') }));
     expect(await screen.findByText('Admin Officer')).toBeTruthy();
+  });
+});
+
+describe('the jobs as cards', () => {
+  const second = { ...JOB, id: 'j2', title: 'Sales Executive' };
+  const topCard = async (title) =>
+    (await screen.findAllByRole('button', { name: new RegExp(title) })).find(
+      (b) => !b.getAttribute('aria-hidden')
+    );
+  beforeEach(() => {
+    localStorage.setItem('arJobsView', 'cards');
+    localStorage.setItem('arJobsSwipeHintSeen', '1');
+    svc.getWeek.mockResolvedValue({ cv: { id: 'd1' }, weekOf: '2026-12-14', jobs: [JOB, second] });
+  });
+
+  it('shows how to swipe the first time, once', async () => {
+    localStorage.removeItem('arJobsSwipeHintSeen');
+    renderPanel();
+    expect(await screen.findByRole('dialog', { name: t('jobFeed.swipe.hintTitle') })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t('jobFeed.swipe.hintOk') }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem('arJobsSwipeHintSeen')).toBe('1');
+  });
+
+  it('has no save or skip buttons, and says the jobs are matched on the card', async () => {
+    svc.getWeek.mockResolvedValue({
+      cv: { id: 'd1' },
+      weekOf: '2026-12-14',
+      jobs: [
+        {
+          ...JOB,
+          fit: {
+            ...JOB.fit,
+            checks: [
+              { name: 'Degree in any discipline', met: true },
+              { name: 'Excel for stock records', met: false },
+            ],
+          },
+        },
+      ],
+    });
+    renderPanel();
+    expect(await screen.findByText('Excel for stock records')).toBeTruthy();
+    await topCard('Admin Officer');
+    expect(screen.getAllByText(t('jobFeed.swipe.matched')).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /^Save / })).toBeNull();
+    expect(screen.queryByText(/Hiring/)).toBeNull();
+  });
+
+  it('saves the job on the right, which then shows in Saved', async () => {
+    svc.save.mockResolvedValue({ saved: true });
+    renderPanel();
+    fireEvent.keyDown(await topCard('Admin Officer'), { key: 'ArrowRight' });
+    await waitFor(() => expect(svc.save).toHaveBeenCalledWith('j1'));
+    expect(await topCard('Sales Executive')).toBeTruthy();
+  });
+
+  it('skips on the left without saving, and remembers it for the week', async () => {
+    renderPanel();
+    fireEvent.keyDown(await topCard('Admin Officer'), { key: 'ArrowLeft' });
+    expect(svc.save).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem('arJobsSkipped:2026-12-14'))).toEqual(['j1']);
+    expect(await topCard('Sales Executive')).toBeTruthy();
+  });
+
+  it('says when the week is done, and offers the list and the saved jobs', async () => {
+    localStorage.setItem('arJobsSkipped:2026-12-14', JSON.stringify(['j1', 'j2']));
+    renderPanel();
+    expect(await screen.findByText(t('jobFeed.swipe.doneTitle'))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t('jobFeed.swipe.seeList') }));
+    expect(await screen.findByText('Admin Officer')).toBeTruthy();
+    expect(localStorage.getItem('arJobsView')).toBe('list');
   });
 });
 

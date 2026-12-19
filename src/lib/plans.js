@@ -113,7 +113,33 @@ export const CREDIT_PACKS = [
 // ₦200 is the Nigerian price (cut from ₦500 on 2026-12-18), $1.50 is the price everywhere
 // else, and the server
 // decides which one a given buyer is allowed to pay.
-export const DOWNLOAD_PASS = { id: 'download_single', priceNgn: 200, priceUsd: 1.5 };
+//
+// listPriceNgn is the "was" price shown struck through beside the real one (owner's
+// decision, 2026-12-19). Display only — the server charges priceNgn from its own catalog.
+export const DOWNLOAD_PASS = {
+  id: 'download_single',
+  priceNgn: 200,
+  listPriceNgn: 500,
+  priceUsd: 1.5,
+  passes: 1,
+};
+
+// Five download passes in one payment. Must match the backend catalog (download_pack_5).
+// Naira only for now: there is no dollar price yet, so priceUsd is null, the paywall hides
+// the bundle when paying in USD, and the server refuses a USD checkout (NGN_ONLY).
+export const DOWNLOAD_PACK = {
+  id: 'download_pack_5',
+  priceNgn: 1000,
+  listPriceNgn: 2500,
+  priceUsd: null,
+  passes: 5,
+};
+
+// Whole-number percentage off the list price, e.g. ₦200 against ₦500 → 60.
+export const percentOff = (item) =>
+  item?.listPriceNgn > item?.priceNgn
+    ? Math.round((1 - item.priceNgn / item.listPriceNgn) * 100)
+    : 0;
 
 // Pay-as-you-go cards for job seekers on the public pricing page, shown after the
 // Free card. Prices come from CREDIT_PACKS / DOWNLOAD_PASS above so they can't drift.

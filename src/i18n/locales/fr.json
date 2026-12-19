@@ -997,7 +997,17 @@
       "fastTitle": "Prêt à envoyer en un clic",
       "fastBody": "— pas besoin de tout retaper dans un autre outil, ni de le reconstruire avec l'IA. Prêt en quelques secondes.",
       "payCta": "Payer {{price}} — télécharger",
-      "unlimitedCta": "Passer à l'illimité — voir les formules"
+      "unlimitedCta": "Passer à l'illimité — voir les formules",
+      "sheetTitle": "Téléchargez votre CV",
+      "sheetSubtitle": "Payez pour un CV, ou prenez cinq passes et économisez.",
+      "singleLabel": "1 téléchargement de CV",
+      "singleHint": "{{off}} % de remise",
+      "packLabel": "5 passes CV",
+      "packHint": "{{each}} par CV · {{off}} % de remise",
+      "payLead": "Payer",
+      "wasPrice": "au lieu de {{price}}",
+      "whyLine": "Du vrai texte lisible par les logiciels de recrutement, la mise en page exacte du modèle, sans filigrane.",
+      "passesNote": "Les passes n'expirent pas. Un pass couvre un téléchargement, PDF ou Word."
     },
     "plans": {
       "free": {
@@ -1232,6 +1242,13 @@
       "failedBody": "Si vous avez été débité, cela apparaîtra sous peu — vérifiez votre solde dans la boutique de crédits. Aucun débit pour un paiement annulé.",
       "backToPlans": "Retour à la boutique",
       "backToOrigin": "Retour à votre page précédente"
+    },
+    "downloadPasses": {
+      "usedOf": "{{used}} sur {{total}} utilisés",
+      "sheetHeading": "Passes de téléchargement",
+      "passLeft_one": "{{count}} pass restant",
+      "passLeft_other": "{{count}} passes restants",
+      "usesOne": "Ce téléchargement utilise un pass."
     }
   },
   "cvBuilder": {
@@ -5897,7 +5914,8 @@
     },
     "download": {
       "title": "Téléchargement de CV",
-      "blurb": "Un PDF propre, sans filigrane, quand votre CV est prêt à envoyer. Le premier est gratuit."
+      "blurb": "Un PDF propre, sans filigrane, quand votre CV est prêt à envoyer. Le premier est gratuit.",
+      "bundleLead": "Ou 5 passes CV pour"
     },
     "oneTime": "paiement unique",
     "perCv": "par CV",
@@ -5927,9 +5945,6 @@
   },
   "jobFeed": {
     "title": "Offres pour vous",
-    "subtitle_one": "{{count}} offre cette semaine, choisie pour votre CV",
-    "subtitle_other": "{{count}} offres cette semaine, choisies pour votre CV",
-    "subtitleNoCv": "Choisies pour votre CV chaque semaine",
     "tabsLabel": "Vos offres",
     "tabs": {
       "week": "Cette semaine",
@@ -5943,8 +5958,6 @@
     "buildCv": "Créer mon CV",
     "emptyWeek": "Aucune offre cette semaine pour l’instant. De nouvelles arrivent quand les entreprises publient, revenez dans quelques jours.",
     "emptySaved": "Les offres que vous enregistrez s’affichent ici.",
-    "hiring": "Vous recrutez ?",
-    "postJob": "Publier une offre gratuitement",
     "remote": "À distance",
     "source": {
       "company": "Site de l’entreprise",
@@ -5986,6 +5999,27 @@
       "readMore": "Lire la suite",
       "readLess": "Afficher moins",
       "error": "Cette offre ne s’est pas chargée."
+    },
+    "swipe": {
+      "save": "Enregistrer",
+      "skip": "Passer",
+      "tapHint": "Touchez pour voir votre profil.",
+      "doneTitle": "Voilà les offres de la semaine.",
+      "doneBody": "Celles que vous avez enregistrées sont dans Enregistrées. De nouvelles arrivent la semaine prochaine.",
+      "openSaved": "Ouvrir les offres enregistrées",
+      "seeList": "Les voir en liste",
+      "matched": "Choisie pour votre CV cette semaine",
+      "keysHint": "Appuyez sur la flèche droite pour enregistrer cette offre, ou gauche pour la passer.",
+      "hintTitle": "Parcourez vos offres",
+      "hintSkip": "Pas pour vous",
+      "hintSave": "Gardez-la dans Enregistrées",
+      "hintTap": "Touchez une carte pour voir votre profil pour l’offre.",
+      "hintOk": "Compris"
+    },
+    "view": {
+      "label": "Afficher les offres en",
+      "cards": "Cartes",
+      "list": "Liste"
     }
   },
   "postJob": {

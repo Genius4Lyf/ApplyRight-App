@@ -1001,7 +1001,17 @@
       "fastTitle": "Send-ready in one tap",
       "fastBody": "— no retyping into another tool, no AI rebuild. Done in seconds.",
       "payCta": "Pay {{price}} — download",
-      "unlimitedCta": "Go unlimited — see plans"
+      "unlimitedCta": "Go unlimited — see plans",
+      "sheetTitle": "Download your CV",
+      "sheetSubtitle": "Pay for one CV, or get five passes and save.",
+      "singleLabel": "1 CV download",
+      "singleHint": "{{off}}% off",
+      "packLabel": "5 CV passes",
+      "packHint": "{{each}} per CV · {{off}}% off",
+      "payLead": "Pay",
+      "wasPrice": "was {{price}}",
+      "whyLine": "Real text hiring software can read, exact template formatting, no watermark.",
+      "passesNote": "Passes don't expire. One pass covers one download, PDF or Word."
     },
     "plans": {
       "free": {
@@ -1236,6 +1246,13 @@
       "failedBody": "If you were charged, it will reflect shortly — check your balance in the credit store. You were not charged for a cancelled payment.",
       "backToPlans": "Back to the store",
       "backToOrigin": "Back to where you were"
+    },
+    "downloadPasses": {
+      "usedOf": "{{used}} of {{total}} used",
+      "sheetHeading": "Download passes",
+      "passLeft_one": "{{count}} pass left",
+      "passLeft_other": "{{count}} passes left",
+      "usesOne": "This download uses one pass."
     }
   },
   "cvBuilder": {
@@ -5901,7 +5918,8 @@
     },
     "download": {
       "title": "CV download",
-      "blurb": "One clean, watermark-free PDF when your CV is ready to send. Your first one is free."
+      "blurb": "One clean, watermark-free PDF when your CV is ready to send. Your first one is free.",
+      "bundleLead": "Or 5 CV passes for"
     },
     "oneTime": "one-time",
     "perCv": "per CV",
@@ -5931,9 +5949,6 @@
   },
   "jobFeed": {
     "title": "Jobs for you",
-    "subtitle_one": "{{count}} job this week, matched to your CV",
-    "subtitle_other": "{{count}} jobs this week, matched to your CV",
-    "subtitleNoCv": "Matched to your CV every week",
     "tabsLabel": "Your jobs",
     "tabs": {
       "week": "This week",
@@ -5947,8 +5962,6 @@
     "buildCv": "Build my CV",
     "emptyWeek": "No matches this week yet. New jobs come in as companies post them, so check back in a few days.",
     "emptySaved": "Jobs you save show here.",
-    "hiring": "Hiring?",
-    "postJob": "Post a job for free",
     "remote": "Remote",
     "source": {
       "company": "Company site",
@@ -5990,6 +6003,27 @@
       "readMore": "Read more",
       "readLess": "Show less",
       "error": "This job didn't load."
+    },
+    "swipe": {
+      "save": "Save",
+      "skip": "Skip",
+      "tapHint": "Tap to see how you fit.",
+      "doneTitle": "That's this week's jobs.",
+      "doneBody": "The ones you saved are in Saved. New matches come in next week.",
+      "openSaved": "Open saved jobs",
+      "seeList": "See them as a list",
+      "matched": "Matched to your CV this week",
+      "keysHint": "Press the right arrow to save this job, or the left arrow to skip it.",
+      "hintTitle": "Swipe through your jobs",
+      "hintSkip": "Not for you",
+      "hintSave": "Keep it in Saved",
+      "hintTap": "Tap a card to see how your CV fits the job.",
+      "hintOk": "Got it"
+    },
+    "view": {
+      "label": "Show jobs as",
+      "cards": "Cards",
+      "list": "List"
     }
   },
   "postJob": {

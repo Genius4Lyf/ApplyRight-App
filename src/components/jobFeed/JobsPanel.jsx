@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LayoutList, GalleryHorizontalEnd } from 'lucide-react';
 import jobFeedService from '../../services/jobFeedService';
 import AriaLoader from '../ui/AriaLoader';
 import FitDot from './FitDot';
 import JobDetail from './JobDetail';
+import SwipeDeck from './SwipeDeck';
 import SidebarToggle from '../workspace/SidebarToggle';
 import { fitLabel, placeOf, postedWhen } from './jobText';
 
@@ -19,6 +21,25 @@ import { fitLabel, placeOf, postedWhen } from './jobText';
 // `onBuildCv` is where "Build my CV" goes when there is no CV yet; it defaults to the chat.
 // `onOpenMenu` opens the drawer, for the phone tab where this page takes the chat's place.
 const TABS = ['week', 'saved'];
+
+// List or cards (GENIUS, 2026-12-19). Remembered on this device, cards first.
+const VIEW_KEY = 'arJobsView';
+const readView = () => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'cards';
+  } catch {
+    return 'cards';
+  }
+};
+// Jobs passed on with a left swipe, kept for the week so the deck does not show them again.
+const skipKey = (weekOf) => `arJobsSkipped:${weekOf || ''}`;
+const readSkipped = (weekOf) => {
+  try {
+    return JSON.parse(localStorage.getItem(skipKey(weekOf)) || '[]');
+  } catch {
+    return [];
+  }
+};
 
 const JobRow = ({ job, onOpen }) => {
   const { t } = useTranslation();
@@ -67,6 +88,9 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [tab, setTab] = useState('week');
+  const [view, setViewState] = useState(readView);
+  // Read from this device for the week on show; written back on each left swipe.
+  const [skipState, setSkipState] = useState({ week: null, ids: [] });
   const [week, setWeek] = useState(null);
   const [saved, setSaved] = useState(null);
   const [error, setError] = useState(false);
@@ -95,6 +119,49 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
     if (tab === 'saved') load('saved');
   }, [tab, week, load]);
 
+  const setView = (v) => {
+    setViewState(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* Only remembered for this visit. */
+    }
+  };
+
+  const weekOf = week?.weekOf;
+  const skipped = skipState.week === weekOf ? skipState.ids : readSkipped(weekOf);
+
+  // A swipe. Right saves (and the job moves to Saved); left only skips, nothing is stored
+  // on the server, and the job stays in the list view.
+  const onDecide = useCallback(
+    async (job, dir) => {
+      if (dir === 'skip') {
+        const next = [...new Set([...skipped, job.id])];
+        setSkipState({ week: weekOf, ids: next });
+        try {
+          localStorage.setItem(skipKey(weekOf), JSON.stringify(next));
+        } catch {
+          /* Only remembered for this visit. */
+        }
+        return;
+      }
+      setWeek((w) =>
+        w ? { ...w, jobs: w.jobs.map((j) => (j.id === job.id ? { ...j, saved: true } : j)) } : w
+      );
+      setSaved((list) => (list ? [{ ...job, saved: true }, ...list] : list));
+      try {
+        await jobFeedService.save(job.id);
+      } catch {
+        // Put it back in the deck rather than claim it was saved.
+        setWeek((w) =>
+          w ? { ...w, jobs: w.jobs.map((j) => (j.id === job.id ? { ...j, saved: false } : j)) } : w
+        );
+        setSaved((list) => (list ? list.filter((j) => j.id !== job.id) : list));
+      }
+    },
+    [weekOf, skipped]
+  );
+
   // Saving on the job page updates the lists behind it.
   const onSavedChange = useCallback((id, isSaved) => {
     setWeek((w) =>
@@ -117,29 +184,56 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
   const jobs = tab === 'saved' ? saved : week?.jobs;
   const loading = !error && (tab === 'saved' ? saved === null : week === null);
   const noCv = tab === 'week' && week && !week.cv;
-  const count = week?.jobs?.length || 0;
 
   return (
     <div className={`h-full min-h-0 overflow-y-auto chat-scroll ${className}`}>
-      {/* In Aria Studio on a phone this page stands in for the chat, so it carries the
-          same round menu button the chat header has. */}
-      {onOpenMenu && (
-        <div className="px-3 pt-3">
-          <SidebarToggle onClick={onOpenMenu} />
-        </div>
-      )}
+      {/* The top bar: the drawer's menu button on the left where this page stands in for
+          the chat (Aria Studio on a phone), and the cards / list switch on the right. */}
+      <div className="flex h-14 items-center justify-between px-3 pt-3">
+        {onOpenMenu ? <SidebarToggle onClick={onOpenMenu} /> : <span />}
+        {tab === 'week' && week && !noCv && (
+          <div
+            role="group"
+            aria-label={t('jobFeed.view.label')}
+            className="flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-white p-0.5 shadow-[0_2px_10px_rgba(15,23,42,0.06)] dark:border-slate-700/80 dark:bg-slate-900"
+          >
+            {[
+              ['cards', GalleryHorizontalEnd],
+              ['list', LayoutList],
+              // eslint-disable-next-line no-unused-vars
+            ].map(([id, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={view === id}
+                aria-label={t(`jobFeed.view.${id}`)}
+                onClick={() => setView(id)}
+                className={`flex h-9 w-10 items-center justify-center rounded-full transition-colors ${
+                  view === id
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <div
-        className={`mx-auto w-full max-w-2xl px-5 pb-28 sm:px-8 ${onOpenMenu ? 'pt-4' : 'pt-6'}`}
+        className={`mx-auto w-full max-w-2xl px-5 pt-1 sm:px-8 ${
+          tab === 'week' && view === 'cards' ? 'pb-6' : 'pb-28'
+        }`}
       >
-        <h1 className="text-[34px] font-bold leading-tight sm:text-[40px]">{t('jobFeed.title')}</h1>
-        <p className="mt-1 text-[16px] text-slate-500 dark:text-slate-400">
-          {noCv ? t('jobFeed.subtitleNoCv') : week ? t('jobFeed.subtitle', { count }) : '\u00a0'}
-        </p>
+        {/* Centred, with the two tabs under it (GENIUS, 2026-12-19). */}
+        <h1 className="text-center text-[34px] font-bold leading-tight sm:text-[40px]">
+          {t('jobFeed.title')}
+        </h1>
 
         <div
           role="tablist"
           aria-label={t('jobFeed.tabsLabel')}
-          className="mt-5 flex gap-7 border-b border-black/[0.08] dark:border-slate-800"
+          className="mt-4 flex justify-center gap-8 border-b border-black/[0.08] dark:border-slate-800"
         >
           {TABS.map((id) => {
             const active = tab === id;
@@ -207,24 +301,36 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
           </p>
         )}
 
-        {!loading && !error && !noCv && jobs && jobs.length > 0 && (
-          <ul className="mt-1">
-            {jobs.map((job) => (
-              <JobRow key={job.id} job={job} onOpen={setOpenId} />
-            ))}
-          </ul>
-        )}
+        {!loading &&
+          !error &&
+          !noCv &&
+          jobs &&
+          jobs.length > 0 &&
+          tab === 'week' &&
+          view === 'cards' && (
+            <SwipeDeck
+              jobs={jobs}
+              skipped={skipped}
+              onDecide={onDecide}
+              onOpen={setOpenId}
+              matchedLine={t('jobFeed.swipe.matched')}
+              onShowList={() => setView('list')}
+              onShowSaved={() => setTab('saved')}
+            />
+          )}
 
-        <p className="mt-10 text-[14px] text-slate-500 dark:text-slate-400">
-          {t('jobFeed.hiring')}{' '}
-          <button
-            type="button"
-            onClick={() => navigate('/post-a-job')}
-            className="font-semibold text-[#1c2a5e] underline-offset-4 hover:underline dark:text-slate-100"
-          >
-            {t('jobFeed.postJob')}
-          </button>
-        </p>
+        {!loading &&
+          !error &&
+          !noCv &&
+          jobs &&
+          jobs.length > 0 &&
+          (tab === 'saved' || view === 'list') && (
+            <ul className="mt-1">
+              {jobs.map((job) => (
+                <JobRow key={job.id} job={job} onOpen={setOpenId} />
+              ))}
+            </ul>
+          )}
       </div>
     </div>
   );
