@@ -299,7 +299,9 @@ const ChatView = ({ t, picked, setPicked }) => {
           <div className="px-1 text-[17px] leading-6 text-[rgb(31,31,31)] dark:text-slate-100">
             <AriaMessageText text="Good. Here are lines built from what you said. Keep the ones that are true." />
           </div>
-          <PickCard picked={picked} setPicked={setPicked} t={t} />
+          <div className="aria-row self-stretch">
+            <PickCard picked={picked} setPicked={setPicked} t={t} />
+          </div>
           <AriaOrbit size={16} className="aria-mark self-start ml-1" />
         </div>
       </div>
