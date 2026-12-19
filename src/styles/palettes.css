@@ -310,15 +310,15 @@ html.pal-applyright:not(.dark) .bg-\[rgb\(242\,240\,240\)\] {
    left, a yellow dot, a teal ring). The header pills float on it, and the transcript
    scrolls under it the same way it scrolled under the fade. */
 html.pal-applyright:not(.dark) .studio-top-fade {
-  height: 86px !important; /* the transcript starts at 7rem, so nothing hides under it */
-  border-bottom-left-radius: 50% 26px;
-  border-bottom-right-radius: 50% 26px;
+  height: 72px !important; /* a short band behind the header's buttons, ending just under them */
+  border-bottom-left-radius: 50% 14px;
+  border-bottom-right-radius: 50% 14px;
   background-color: #0d1728 !important;
   background-image:
-    radial-gradient(circle at 26% 104%, #f08a6c 0 17px, transparent 18px),
-    radial-gradient(circle at 57% 80%, #ffde3c 0 4px, transparent 5px),
-    radial-gradient(circle at 73% 82%, transparent 0 5px, #2f9c8f 6px 8.5px, transparent 9.5px),
-    radial-gradient(circle at 42% 88%, #e9a23b 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 22% 108%, #f08a6c 0 12px, transparent 13px),
+    radial-gradient(circle at 50% 93%, #ffde3c 0 3px, transparent 4px),
+    radial-gradient(circle at 68% 92%, transparent 0 3px, #2f9c8f 4px 5.5px, transparent 6.5px),
+    radial-gradient(circle at 38% 95%, #e9a23b 0 2px, transparent 3px),
     radial-gradient(1px 1px at 12% 30%, rgba(255, 255, 255, 0.8), transparent 60%),
     radial-gradient(1px 1px at 46% 76%, rgba(255, 255, 255, 0.6), transparent 60%),
     radial-gradient(1.5px 1.5px at 63% 22%, rgba(252, 211, 138, 0.8), transparent 60%),
