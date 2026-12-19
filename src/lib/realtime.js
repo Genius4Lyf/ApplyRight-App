@@ -105,6 +105,15 @@ export function createRealtimeSession({
   // the same "wait for the audio to drain" dispatch as onHandoff, so she is never cut off
   // mid-sentence. The interview never passes this and is unaffected.
   onFinish,
+  // Aria Live only. The words she is saying, as they arrive, so the call screen can show her
+  // line while she speaks it instead of a beat after she has finished.
+  onAriaText,
+  // Aria Live only. 'hold' asks for push to talk once the data channel opens: the server's
+  // turn detection is switched off and a turn ends when the button is let go. The session is
+  // always minted hands-free, so a call where that switch is refused still works exactly as
+  // it did before. onTalkMode(mode, { rejected }) reports the mode actually in force.
+  preferTalkMode = 'hands-free',
+  onTalkMode,
 }) {
   let pc = null;
   let localStream = null;
@@ -141,6 +150,23 @@ export function createRealtimeSession({
   let pendingFinish = false; // finish_interview called; waiting for the goodbye to finish
   let finishFired = false; // onFinish dispatched (once)
   let volTimer = null;
+  // ── Talk modes (Aria Live) ──
+  // `talkMode` is only ever the CONFIRMED mode. A requested change waits in `pendingMode`
+  // until the server's session.updated says it took, because pushing to talk while the
+  // server is still detecting turns on its own would answer every sentence twice.
+  let talkMode = 'hands-free';
+  let pendingMode = null;
+  let modeTimer = null;
+  let pressing = false;
+  let pressedAt = 0;
+  let releaseTimer = null;
+  // On hold the mic is off whatever the mode, so nothing said while reading bullets starts a
+  // turn or costs a second.
+  let holdMuted = false;
+  let speaking = false;
+  let finishAcked = false;
+  let ariaText = '';
+  let ariaResponseId = null;
 
   const fail = (code, message) => onError && onError({ code, message });
 
@@ -167,7 +193,18 @@ export function createRealtimeSession({
 
   // The mic is live only once the greeting is done AND the user hasn't muted.
   const applyMic = () => {
-    if (micTrack) micTrack.enabled = micUnlocked && !userMuted;
+    if (!micTrack) return;
+    if (holdMuted || silent) {
+      micTrack.enabled = false;
+      return;
+    }
+    // Push to talk: open only while the button is held. No greeting gate, because pressing
+    // IS the user taking the floor.
+    if (talkMode === 'hold') {
+      micTrack.enabled = pressing && !userMuted;
+      return;
+    }
+    micTrack.enabled = micUnlocked && !userMuted;
   };
 
   const clearMicTimers = () => {
@@ -185,6 +222,134 @@ export function createRealtimeSession({
     if (micUnlocked || silent) return; // never open the mic while pre-warmed/silent
     micUnlocked = true;
     clearMicTimers();
+    applyMic();
+  };
+
+  // Our own client events carry an event_id starting `ar_`, so an error the server sends
+  // back about one of them (a commit on an empty buffer, a cancel with nothing playing) is
+  // recognised as ours and handled here instead of being reported as a call failure.
+  const send = (event) => {
+    if (!dc || dc.readyState !== 'open') return false;
+    try {
+      dc.send(JSON.stringify(event));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // The server's own default for these calls (realtime.service buildTurnDetection).
+  const HANDS_FREE_DETECTION = { type: 'semantic_vad', eagerness: 'low' };
+
+  const settleMode = (mode, rejected = false) => {
+    if (modeTimer) {
+      clearTimeout(modeTimer);
+      modeTimer = null;
+    }
+    pendingMode = null;
+    talkMode = mode;
+    if (mode === 'hands-free') {
+      pressing = false;
+      // Switching mid-call: the greeting is long over, so the mic opens now.
+      if (hasSpoken) micUnlocked = true;
+    }
+    applyMic();
+    if (onTalkMode) onTalkMode(talkMode, { rejected });
+  };
+
+  const requestMode = (mode) => {
+    if (mode !== 'hold' && mode !== 'hands-free') return;
+    if (mode === talkMode && !pendingMode) {
+      if (onTalkMode) onTalkMode(talkMode, { rejected: false });
+      return;
+    }
+    pendingMode = mode;
+    const ok = send({
+      type: 'session.update',
+      event_id: 'ar_mode',
+      session: {
+        type: 'realtime',
+        audio: { input: { turn_detection: mode === 'hold' ? null : HANDS_FREE_DETECTION } },
+      },
+    });
+    if (modeTimer) clearTimeout(modeTimer);
+    if (!ok) {
+      settleMode(talkMode, true);
+      return;
+    }
+    // No confirmation is the same as a refusal: stay in the mode that is known to work.
+    modeTimer = setTimeout(() => {
+      if (pendingMode) settleMode(talkMode, true);
+    }, 4000);
+  };
+
+  const readTurnDetection = (session) => {
+    if (!session) return undefined;
+    if (session.audio?.input && 'turn_detection' in session.audio.input) {
+      return session.audio.input.turn_detection;
+    }
+    if ('turn_detection' in session) return session.turn_detection;
+    return undefined;
+  };
+
+  // Shortest press that counts as an answer. Anything quicker is a tap, and committing it
+  // would make ARIA answer a fraction of a second of silence.
+  const MIN_PRESS_MS = 350;
+  // The mic stays open this long after the button is let go, so the last word is not cut off
+  // on its way to the server.
+  const RELEASE_TAIL_MS = 220;
+
+  const interrupt = () => {
+    if (!speaking) return;
+    send({ type: 'response.cancel', event_id: 'ar_cancel' });
+    send({ type: 'output_audio_buffer.clear', event_id: 'ar_clear' });
+  };
+
+  const pressTalk = () => {
+    if (stopped || holdMuted || talkMode !== 'hold') return false;
+    if (releaseTimer) {
+      clearTimeout(releaseTimer);
+      releaseTimer = null;
+    }
+    // Pressing while ARIA is talking is the user taking the floor, like on a phone call.
+    interrupt();
+    if (!pressing) send({ type: 'input_audio_buffer.clear', event_id: 'ar_clear_in' });
+    pressing = true;
+    pressedAt = Date.now();
+    micUnlocked = true;
+    clearMicTimers();
+    applyMic();
+    if (onState) onState('listening');
+    return true;
+  };
+
+  const releaseTalk = () => {
+    if (!pressing || releaseTimer) return;
+    const held = Date.now() - pressedAt;
+    releaseTimer = setTimeout(() => {
+      releaseTimer = null;
+      pressing = false;
+      applyMic();
+      if (talkMode !== 'hold') return;
+      if (held < MIN_PRESS_MS) {
+        send({ type: 'input_audio_buffer.clear', event_id: 'ar_clear_in' });
+        return;
+      }
+      send({ type: 'input_audio_buffer.commit', event_id: 'ar_commit' });
+      send({ type: 'response.create', event_id: 'ar_respond' });
+    }, RELEASE_TAIL_MS);
+  };
+
+  const setHoldMuted = (muted) => {
+    holdMuted = !!muted;
+    if (holdMuted) {
+      if (releaseTimer) {
+        clearTimeout(releaseTimer);
+        releaseTimer = null;
+      }
+      pressing = false;
+      send({ type: 'input_audio_buffer.clear', event_id: 'ar_clear_in' });
+    }
     applyMic();
   };
 
@@ -220,6 +385,7 @@ export function createRealtimeSession({
     // Ask the interviewer to speak first — the session instructions tell it to
     // greet warmly and ask the opening question.
     dc.onopen = () => {
+      if (preferTalkMode === 'hold') requestMode('hold');
       // A pre-warmed next interviewer (autoGreet:false) stays silent until
       // activate() fires the first response, so we don't speak over the current
       // interviewer who is still talking.
@@ -234,8 +400,39 @@ export function createRealtimeSession({
       try {
         const msg = JSON.parse(e.data);
         if (msg.type === 'error') {
+          const ours = String(msg.error?.event_id || '');
+          if (ours === 'ar_mode' && pendingMode) {
+            settleMode(talkMode, true);
+            return;
+          }
+          // An empty commit or a cancel with nothing playing: expected now and then, harmless.
+          if (ours.startsWith('ar_')) return;
           fail('REALTIME_EVENT', msg.error?.message || 'realtime error');
           return;
+        }
+        if (msg.type === 'session.updated' && pendingMode) {
+          const td = readTurnDetection(msg.session);
+          if (pendingMode === 'hold' && td === null) settleMode('hold');
+          else if (pendingMode === 'hands-free' && td) settleMode('hands-free');
+        }
+        if (
+          msg.type === 'response.output_audio_transcript.delta' ||
+          msg.type === 'response.audio_transcript.delta'
+        ) {
+          if (msg.response_id && msg.response_id !== ariaResponseId) {
+            ariaResponseId = msg.response_id;
+            ariaText = '';
+          }
+          ariaText += msg.delta || '';
+          if (onAriaText && ariaText.trim()) onAriaText(ariaText);
+        }
+        if (
+          (msg.type === 'response.output_audio_transcript.done' ||
+            msg.type === 'response.audio_transcript.done') &&
+          msg.transcript
+        ) {
+          ariaText = msg.transcript;
+          if (onAriaText) onAriaText(ariaText);
         }
         // Track whether the candidate is mid-speech (server VAD), so the
         // time-up fallback prompt only fires in a genuinely silent room.
@@ -263,7 +460,19 @@ export function createRealtimeSession({
         if (fnName === 'hand_off_to_next') pendingHandoff = true;
         // Idempotent on purpose: OpenAI reports one call through two events, and a flag that
         // is merely set twice does no harm, where acting twice would end the call twice.
-        if (fnName === 'finish_interview') pendingFinish = true;
+        if (fnName === 'finish_interview') {
+          pendingFinish = true;
+          // Answer the tool call (without asking for a reply) so the conversation stays
+          // well-formed if the call is kept open on hold and ARIA is asked to read bullets.
+          if (fnCallId && !finishAcked) {
+            finishAcked = true;
+            send({
+              type: 'conversation.item.create',
+              event_id: 'ar_finish_ack',
+              item: { type: 'function_call_output', call_id: fnCallId, output: '{"ok":true}' },
+            });
+          }
+        }
         if (fnName === 'set_active_speaker') {
           let speaker = '';
           try {
@@ -308,6 +517,8 @@ export function createRealtimeSession({
         if (turn && onCaption) onCaption(turn);
         const s = eventToState(msg.type);
         telemetry.onEvent(msg, s);
+        if (s === 'speaking') speaking = true;
+        else if (s === 'listening') speaking = false;
         if (s) {
           // First real state means the AI is engaging — cancel the connect guard.
           if (connectTimer) {
@@ -398,6 +609,8 @@ export function createRealtimeSession({
   const stop = () => {
     stopped = true;
     clearMicTimers();
+    if (modeTimer) clearTimeout(modeTimer);
+    if (releaseTimer) clearTimeout(releaseTimer);
     if (volTimer) {
       clearInterval(volTimer);
       volTimer = null;
@@ -469,6 +682,12 @@ export function createRealtimeSession({
     fadeOut,
     toggleMute,
     sendInstruction,
+    pressTalk,
+    releaseTalk,
+    setTalkMode: requestMode,
+    getTalkMode: () => talkMode,
+    setHoldMuted,
+    interrupt,
     isReady: () => ready,
     isUserSpeaking: () => userSpeaking,
     getLocalStream: () => localStream,

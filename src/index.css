@@ -1201,3 +1201,98 @@
     animation: none;
   }
 }
+
+/* ── ARIA call screen (AriaCallScreen.jsx) ──
+   ARIA's mark at call size: a white ring and dot on the brand circle, with the satellite in
+   the palette's accent. It turns slowly while she listens and a little faster while she
+   talks. Reduced motion parks it. */
+.aria-call-mark {
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+.aria-call-mark-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+}
+.aria-call-mark-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 9999px;
+  background: #fff;
+}
+.aria-call-mark-sat {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 9999px;
+  background: var(--aria-accent, #e9a23b);
+  transform: rotate(-40deg) translateX(22px);
+  animation: ariaCallOrbit 9s linear infinite;
+}
+.aria-call-mark[data-speaking='true'] .aria-call-mark-sat {
+  animation-duration: 3.2s;
+}
+@keyframes ariaCallOrbit {
+  from {
+    transform: rotate(-40deg) translateX(22px);
+  }
+  to {
+    transform: rotate(320deg) translateX(22px);
+  }
+}
+
+/* The small "Listening" bars. Five hairline bars that breathe; still under reduced motion. */
+.aria-call-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+.aria-call-bars span {
+  display: block;
+  width: 3px;
+  border-radius: 9999px;
+  background: currentColor;
+  height: 6px;
+  animation: ariaCallBar 1.1s ease-in-out infinite;
+}
+.aria-call-bars span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.aria-call-bars span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.aria-call-bars span:nth-child(4) {
+  animation-delay: 0.45s;
+}
+.aria-call-bars span:nth-child(5) {
+  animation-delay: 0.6s;
+}
+@keyframes ariaCallBar {
+  0%,
+  100% {
+    height: 5px;
+  }
+  50% {
+    height: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aria-call-mark-sat,
+  .aria-call-bars span {
+    animation: none;
+  }
+  .aria-call-bars span {
+    height: 10px;
+  }
+}

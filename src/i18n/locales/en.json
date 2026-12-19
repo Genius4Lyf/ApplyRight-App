@@ -5556,6 +5556,44 @@
           "normal": "Normal",
           "slower": "A bit slower"
         }
+      },
+      "screen": {
+        "title": "Call with ARIA",
+        "connecting": "Connecting…",
+        "listening": "Listening",
+        "muted": "Muted",
+        "holdToAnswer": "Hold the button to answer",
+        "holdToTalk": "Hold to talk",
+        "handsFree": "Hands-free",
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "end": "End",
+        "collapse": "Show the chat",
+        "open": "Open the call",
+        "tapToOpen": "Tap to open the call.",
+        "close": "Close",
+        "onHold": "On hold · time on hold is free",
+        "minLeft": "{{n}} min left",
+        "secLeft": "{{n}} sec left"
+      },
+      "hold": {
+        "title": "Your bullets",
+        "titleFor": "Your {{title}} bullets",
+        "wrapping": "ARIA is going over your call.",
+        "picking": "ARIA can write them from what you said.",
+        "generating": "ARIA is writing them now.",
+        "pickedSome_one": "ARIA picked one. Keep the ones that are true.",
+        "pickedSome_other": "ARIA picked {{count}}. Keep the ones that are true.",
+        "keepTrue": "Keep the ones that are true.",
+        "write": "Write {{n}} bullets · {{cr}} credits",
+        "changeCount": "Change how many",
+        "suggested": "Suggested",
+        "listenPicks": "Listen to ARIA's picks",
+        "readAll": "Read all aloud",
+        "stop": "Stop",
+        "ariasPick": "ARIA's pick",
+        "save_one": "Save 1 and continue",
+        "save_other": "Save {{count}} and continue"
       }
     },
     "sectionCoach": {

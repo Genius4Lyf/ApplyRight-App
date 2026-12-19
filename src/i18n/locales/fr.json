@@ -5552,6 +5552,44 @@
           "normal": "Normal",
           "slower": "Un peu plus lent"
         }
+      },
+      "screen": {
+        "title": "Appel avec ARIA",
+        "connecting": "Connexion…",
+        "listening": "À l’écoute",
+        "muted": "Micro coupé",
+        "holdToAnswer": "Maintenez le bouton pour répondre",
+        "holdToTalk": "Maintenir pour parler",
+        "handsFree": "Mains libres",
+        "mute": "Couper",
+        "unmute": "Réactiver",
+        "end": "Raccrocher",
+        "collapse": "Afficher la discussion",
+        "open": "Ouvrir l’appel",
+        "tapToOpen": "Touchez pour ouvrir l’appel.",
+        "close": "Fermer",
+        "onHold": "En attente · l’attente est gratuite",
+        "minLeft": "{{n}} min restantes",
+        "secLeft": "{{n}} s restantes"
+      },
+      "hold": {
+        "title": "Vos puces",
+        "titleFor": "Vos puces pour {{title}}",
+        "wrapping": "ARIA relit votre appel.",
+        "picking": "ARIA peut les rédiger à partir de ce que vous avez dit.",
+        "generating": "ARIA les rédige.",
+        "pickedSome_one": "ARIA en a choisi une. Gardez celles qui sont vraies.",
+        "pickedSome_other": "ARIA en a choisi {{count}}. Gardez celles qui sont vraies.",
+        "keepTrue": "Gardez celles qui sont vraies.",
+        "write": "Rédiger {{n}} puces · {{cr}} crédits",
+        "changeCount": "Changer le nombre",
+        "suggested": "Conseillé",
+        "listenPicks": "Écouter les choix d’ARIA",
+        "readAll": "Tout lire à voix haute",
+        "stop": "Arrêter",
+        "ariasPick": "Choix d’ARIA",
+        "save_one": "Enregistrer 1 et continuer",
+        "save_other": "Enregistrer {{count}} et continuer"
       }
     },
     "sectionCoach": {
