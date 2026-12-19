@@ -484,7 +484,7 @@ const StudioDemo = () => {
 
   if (view === 'jobs')
     return (
-      <div className="flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
+      <div className="ar-page flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
         <div className="min-h-0 flex-1">
           <JobsPanel onBuildCv={() => {}} onOpenMenu={() => {}} />
         </div>
@@ -515,7 +515,7 @@ const StudioDemo = () => {
   if (view === 'edit' || view === 'health' || view === 'health-partial' || view === 'health-scan') {
     const seed = view === 'health-partial' ? PARTIAL : view === 'health-scan' ? SCANNED : SAMPLE;
     return (
-      <div className="h-[100dvh] bg-white dark:bg-slate-900">
+      <div className="ar-page h-[100dvh] bg-white dark:bg-slate-900">
         <Panel seed={seed}>
           {view === 'edit' ? (
             <StudioLivePreview isSheet onClose={() => {}} />
@@ -529,7 +529,7 @@ const StudioDemo = () => {
 
   if (view === 'build' || view === 'build2' || view === 'typing') {
     return (
-      <div className="fixed inset-0 flex flex-col bg-white dark:bg-slate-900">
+      <div className="ar-page fixed inset-0 flex flex-col bg-white dark:bg-slate-900">
         <div className="flex-1 min-h-0 w-full max-w-[760px] mx-auto flex flex-col px-4 pb-4">
           <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-5 pt-6 pb-6">
             {view === 'build2' ? (
@@ -626,7 +626,7 @@ const StudioDemo = () => {
 
   if (view === 'account') {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="ar-page min-h-screen bg-white">
         <div className="px-3 pt-3 pb-1">
           <SidebarToggle onClick={() => {}} />
         </div>
@@ -671,7 +671,7 @@ const StudioDemo = () => {
 
   if (view === 'more') {
     return (
-      <div className="min-h-screen bg-white px-4 py-6 dark:bg-slate-900">
+      <div className="ar-page min-h-screen bg-white px-4 py-6 dark:bg-slate-900">
         <div className="mx-auto flex max-w-[640px] flex-col gap-6">
           <div className="aria-row flex flex-col">
             <EntryPickerCard
@@ -714,7 +714,7 @@ const StudioDemo = () => {
 
   const [count, setCount] = [4, () => {}];
   return (
-    <div className="min-h-screen bg-white px-4 py-6 dark:bg-slate-900">
+    <div className="ar-page min-h-screen bg-white px-4 py-6 dark:bg-slate-900">
       <div className="mx-auto flex max-w-[640px] flex-col gap-6">
         {/* Replica of SectionCoach's count picker (sample data). */}
         <AriaCard cardKey="picking">
