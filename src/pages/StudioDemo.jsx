@@ -238,14 +238,19 @@ const PickCard = ({ picked, setPicked, t }) => (
               >
                 ✓
               </span>
-              <span className="min-w-0 text-[14px] leading-relaxed text-slate-700 dark:text-slate-200">{b}</span>
+              <span className="min-w-0 text-[14px] leading-relaxed text-slate-700 dark:text-slate-200">
+                {b}
+              </span>
             </button>
           </li>
         );
       })}
     </ul>
     <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-3 dark:border-white/[0.06]">
-      <button type="button" className="text-xs font-semibold text-slate-500 dark:text-slate-400 px-2 py-1.5 rounded-lg">
+      <button
+        type="button"
+        className="text-xs font-semibold text-slate-500 dark:text-slate-400 px-2 py-1.5 rounded-lg"
+      >
         {t('ariaStudio.sectionCoach.tryAnotherAngle')}
       </button>
       <button
@@ -271,15 +276,23 @@ const DEMO_ROLE = {
 
 const ChatView = ({ t, picked, setPicked }) => {
   React.useEffect(() => {
-    if (QS.get('toast')) setTimeout(() => toast.success('Saved to your CV', { duration: 600000 }), 1200);
+    if (QS.get('toast'))
+      setTimeout(() => toast.success('Saved to your CV', { duration: 600000 }), 1200);
   }, []);
   const [draft, setDraft] = useState('I also trained two new interns');
   return (
     <div className="studio-col-chat relative flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
       {QS.get('picker') && <ThemePickerCard onClose={() => {}} />}
       <SignOutConfirm open={!!QS.get('signout')} onCancel={() => {}} onConfirm={() => {}} />
-      <ResumeSessionModal session={QS.get('resume') ? { title: 'Graduate Trainee CV' } : null} onResume={() => {}} onDismiss={() => {}} />
-      <div aria-hidden="true" className="studio-top-fade pointer-events-none absolute inset-x-0 top-0 z-0 h-28" />
+      <ResumeSessionModal
+        session={QS.get('resume') ? { title: 'Graduate Trainee CV' } : null}
+        onResume={() => {}}
+        onDismiss={() => {}}
+      />
+      <div
+        aria-hidden="true"
+        className="studio-top-fade pointer-events-none absolute inset-x-0 top-0 z-0 h-28"
+      />
       <div className="relative z-10 flex items-center gap-2 px-3 pt-3 pb-2">
         <button
           type="button"
@@ -302,15 +315,19 @@ const ChatView = ({ t, picked, setPicked }) => {
             />
           </div>
         ) : (
-        <div
-          className={`flex min-w-0 flex-1 items-center gap-2 rounded-full px-4 py-1.5 ${FLOATING_PILL}`}
-        >
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-bold text-slate-900 dark:text-white">Graduate Trainee</p>
-            <p className="truncate text-[11.5px] text-slate-500 dark:text-slate-400">Coastline Energy</p>
+          <div
+            className={`flex min-w-0 flex-1 items-center gap-2 rounded-full px-4 py-1.5 ${FLOATING_PILL}`}
+          >
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-bold text-slate-900 dark:text-white">
+                Graduate Trainee
+              </p>
+              <p className="truncate text-[11.5px] text-slate-500 dark:text-slate-400">
+                Coastline Energy
+              </p>
+            </div>
+            <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
           </div>
-          <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
-        </div>
         )}
         <div className={`flex shrink-0 items-center gap-0.5 rounded-full p-1 ${FLOATING_PILL}`}>
           <span className="inline-flex h-9 items-center rounded-full px-2.5 font-heading text-[15px] font-bold tabular-nums text-amber-600 dark:text-amber-400">
@@ -429,54 +446,156 @@ const installStub = () => {
 // Screenshot harness (do not merge): sample data only.
 const day = (n) => new Date(Date.now() - n * 86400000).toISOString();
 const JOBS = [
-  { id: 'a', title: 'Graduate Trainee, Customer Experience', company: 'Coastline Energy', location: 'Port Harcourt', postedAt: day(0), source: 'Company site', url: 'https://example.com/1', active: true, fit: { level: 'strong', met: 7, total: 8, checks: [{ name: 'Degree in any discipline', met: true }, { name: 'Customer service experience', met: true }, { name: 'Good written English', met: true }, { name: 'Willing to work in Port Harcourt', met: true }] } },
-  { id: 'b', title: 'Admin Officer', company: 'Brightpath Logistics', location: 'Lagos', postedAt: day(2), source: 'Posted on ApplyRight', url: '', applyEmail: 'jobs@brightpath.example', active: true, fit: { level: 'good', met: 6, total: 8, checks: [{ name: 'Degree in any discipline', met: true }, { name: 'Customer service experience', met: true }, { name: 'Excel for stock records', met: false }, { name: 'Handling supplier invoices', met: false }] } },
-  { id: 'c', title: 'Customer Service Associate', company: 'Halcyon Bank', location: 'Lagos', postedAt: day(2), source: 'Company site', url: 'https://example.com/3', active: true, fit: { level: 'strong', met: 6, total: 6 } },
-  { id: 'd', title: 'Junior Data Analyst', company: 'Kora Health', location: '', remote: true, postedAt: day(3), source: 'Company site', url: 'https://example.com/4', active: true, fit: { level: 'stretch', met: 1, total: 6, checks: [{ name: 'SQL', met: false }, { name: 'Python or R', met: false }, { name: 'Degree in a numbers subject', met: true }, { name: 'Dashboards in Power BI', met: false }, { name: 'A year of data work', met: false }, { name: 'Clear written English', met: false }] } },
-  { id: 'e', title: 'Sales Executive', company: 'Nwafor Motors', location: 'Port Harcourt', postedAt: day(4), source: 'Company site', url: 'https://example.com/5', active: true, fit: { level: 'good', met: 5, total: 6 } },
+  {
+    id: 'a',
+    title: 'Graduate Trainee, Customer Experience',
+    company: 'Coastline Energy',
+    location: 'Port Harcourt',
+    postedAt: day(0),
+    source: 'Company site',
+    url: 'https://example.com/1',
+    active: true,
+    fit: {
+      level: 'strong',
+      met: 7,
+      total: 8,
+      checks: [
+        { name: 'Degree in any discipline', met: true },
+        { name: 'Customer service experience', met: true },
+        { name: 'Good written English', met: true },
+        { name: 'Willing to work in Port Harcourt', met: true },
+      ],
+    },
+  },
+  {
+    id: 'b',
+    title: 'Admin Officer',
+    company: 'Brightpath Logistics',
+    location: 'Lagos',
+    postedAt: day(2),
+    source: 'Posted on ApplyRight',
+    url: '',
+    applyEmail: 'jobs@brightpath.example',
+    active: true,
+    fit: {
+      level: 'good',
+      met: 6,
+      total: 8,
+      checks: [
+        { name: 'Degree in any discipline', met: true },
+        { name: 'Customer service experience', met: true },
+        { name: 'Excel for stock records', met: false },
+        { name: 'Handling supplier invoices', met: false },
+      ],
+    },
+  },
+  {
+    id: 'c',
+    title: 'Customer Service Associate',
+    company: 'Halcyon Bank',
+    location: 'Lagos',
+    postedAt: day(2),
+    source: 'Company site',
+    url: 'https://example.com/3',
+    active: true,
+    fit: { level: 'strong', met: 6, total: 6 },
+  },
+  {
+    id: 'd',
+    title: 'Junior Data Analyst',
+    company: 'Kora Health',
+    location: '',
+    remote: true,
+    postedAt: day(3),
+    source: 'Company site',
+    url: 'https://example.com/4',
+    active: true,
+    fit: {
+      level: 'stretch',
+      met: 1,
+      total: 6,
+      checks: [
+        { name: 'SQL', met: false },
+        { name: 'Python or R', met: false },
+        { name: 'Degree in a numbers subject', met: true },
+        { name: 'Dashboards in Power BI', met: false },
+        { name: 'A year of data work', met: false },
+        { name: 'Clear written English', met: false },
+      ],
+    },
+  },
+  {
+    id: 'e',
+    title: 'Sales Executive',
+    company: 'Nwafor Motors',
+    location: 'Port Harcourt',
+    postedAt: day(4),
+    source: 'Company site',
+    url: 'https://example.com/5',
+    active: true,
+    fit: { level: 'good', met: 5, total: 6 },
+  },
 ];
 const params = new URLSearchParams(window.location.search);
 const jview = params.get('view') || '';
-if (jview.startsWith('jobs')) try {
-  localStorage.setItem('arJobsView', params.get('as') || 'cards');
-  localStorage.removeItem('arJobsSkipped:2026-12-14');
-  if (params.get('hint') === '1') localStorage.removeItem('arJobsSwipeHintSeen');
-  else localStorage.setItem('arJobsSwipeHintSeen', '1');
-} catch {
-  /* demo */
-}
-if (jview.startsWith('jobs')) jobFeedService.getWeek = async () =>
-  jview === 'nocv' ? { cv: null, jobs: [] } : { cv: { id: 'd' }, weekOf: '2026-12-14', jobs: JOBS };
+if (jview.startsWith('jobs'))
+  try {
+    localStorage.setItem('arJobsView', params.get('as') || 'cards');
+    localStorage.removeItem('arJobsSkipped:2026-12-14');
+    if (params.get('hint') === '1') localStorage.removeItem('arJobsSwipeHintSeen');
+    else localStorage.setItem('arJobsSwipeHintSeen', '1');
+  } catch {
+    /* demo */
+  }
+if (jview.startsWith('jobs'))
+  jobFeedService.getWeek = async () =>
+    jview === 'nocv'
+      ? { cv: null, jobs: [] }
+      : { cv: { id: 'd' }, weekOf: '2026-12-14', jobs: JOBS };
 if (jview.startsWith('jobs')) jobFeedService.getSaved = async () => ({ jobs: [JOBS[1]] });
 if (jview.startsWith('jobs')) jobFeedService.save = async () => ({ saved: true });
-if (jview.startsWith('jobs')) jobFeedService.getJob = async (id) => ({
-  job: {
-    ...JOBS.find((j) => j.id === id),
-    employmentType: 'Full time',
-    url: 'https://example.com/2',
-    source: 'Company site',
-    description:
-      "About the role\nBrightpath moves goods for shops across Lagos, and our operations team keeps it all running. We\u2019re looking for an admin officer who likes order.\n\nWhat you\u2019ll do\n\u2022 Keep stock records up to date in Excel\n\u2022 Match supplier invoices to deliveries\n\u2022 Look after the front desk and visitors\n\nWhat you\u2019ll need\n\u2022 A degree in any discipline\n\u2022 Some customer service experience\n\u2022 Comfort with spreadsheets\n\nWhat we offer\nHealth cover, a transport allowance and a team that will teach you the trade.",
-  },
-  cv: { id: 'd' },
-  requirements: [
-    { name: 'Degree in any discipline', met: true },
-    { name: 'Customer service experience', met: true },
-    { name: 'Excel for stock records', met: false },
-    { name: 'Handling supplier invoices', met: false },
-    { name: 'Good written English', met: true },
-    { name: 'Front desk or reception work', met: true },
-    { name: 'NYSC completed', met: true },
-    { name: 'Lives in or near Lagos', met: true },
-  ],
-});
-if (jview.startsWith('jobs')) jobFeedService.myPosts = async () => ({
-  posts: [
-    { id: 'p1', title: 'Admin Officer', company: 'Brightpath Logistics', status: 'approved', live: true, expiresAt: day(-28) },
-    { id: 'p2', title: 'Dispatch Rider', company: 'Brightpath Logistics', status: 'pending', live: false },
-  ],
-});
-
+if (jview.startsWith('jobs'))
+  jobFeedService.getJob = async (id) => ({
+    job: {
+      ...JOBS.find((j) => j.id === id),
+      employmentType: 'Full time',
+      url: 'https://example.com/2',
+      source: 'Company site',
+      description:
+        'About the role\nBrightpath moves goods for shops across Lagos, and our operations team keeps it all running. We\u2019re looking for an admin officer who likes order.\n\nWhat you\u2019ll do\n\u2022 Keep stock records up to date in Excel\n\u2022 Match supplier invoices to deliveries\n\u2022 Look after the front desk and visitors\n\nWhat you\u2019ll need\n\u2022 A degree in any discipline\n\u2022 Some customer service experience\n\u2022 Comfort with spreadsheets\n\nWhat we offer\nHealth cover, a transport allowance and a team that will teach you the trade.',
+    },
+    cv: { id: 'd' },
+    requirements: [
+      { name: 'Degree in any discipline', met: true },
+      { name: 'Customer service experience', met: true },
+      { name: 'Excel for stock records', met: false },
+      { name: 'Handling supplier invoices', met: false },
+      { name: 'Good written English', met: true },
+      { name: 'Front desk or reception work', met: true },
+      { name: 'NYSC completed', met: true },
+      { name: 'Lives in or near Lagos', met: true },
+    ],
+  });
+if (jview.startsWith('jobs'))
+  jobFeedService.myPosts = async () => ({
+    posts: [
+      {
+        id: 'p1',
+        title: 'Admin Officer',
+        company: 'Brightpath Logistics',
+        status: 'approved',
+        live: true,
+        expiresAt: day(-28),
+      },
+      {
+        id: 'p2',
+        title: 'Dispatch Rider',
+        company: 'Brightpath Logistics',
+        status: 'pending',
+        live: false,
+      },
+    ],
+  });
 
 const StudioDemo = () => {
   const { t } = useTranslation();
@@ -494,12 +613,60 @@ const StudioDemo = () => {
       </div>
     );
   if (view === 'chat') return <ChatView t={t} picked={picked} setPicked={setPicked} />;
+  if (view === 'drawer-push') {
+    // The phone drawer as it really opens: the page slides aside as a rounded, dimmed
+    // card over a backdrop. `before=1` shows main before the fix (white backdrop, Jobs row).
+    const before = new URLSearchParams(window.location.search).get('before') === '1';
+    const surface = `${before ? '' : 'ar-drawer '}bg-[#f9f9f9] dark:bg-slate-900`;
+    return (
+      <div className="fixed inset-0 overflow-hidden">
+        <div aria-hidden="true" className={`absolute inset-0 ${surface}`} />
+        <div
+          className="ar-page absolute inset-0 overflow-hidden bg-white dark:bg-slate-950 origin-left"
+          style={{
+            transform: 'translateX(min(calc(100% - 72px), 380px)) scale(0.96)',
+            borderRadius: 32,
+          }}
+        >
+          <ChatView t={t} picked={picked} setPicked={setPicked} />
+          <div className="pointer-events-none absolute inset-0 z-[100] bg-black/40" />
+        </div>
+        <div className={`absolute inset-y-0 left-0 w-[min(calc(100%-72px),380px)] ${surface}`}>
+          <SessionRail
+            sessions={[
+              {
+                _id: 'a',
+                kind: 'cv',
+                title: 'Graduate Trainee CV',
+                updatedAt: new Date().toISOString(),
+              },
+              {
+                _id: 'b',
+                kind: 'cv',
+                title: 'Maintenance Intern CV',
+                updatedAt: new Date(Date.now() - 864e5).toISOString(),
+              },
+            ]}
+            activeId="a"
+            onNewCv={() => {}}
+            onOpenThemes={() => {}}
+            onOpenJobs={before ? () => {} : undefined}
+          />
+        </div>
+      </div>
+    );
+  }
   if (view === 'drawer')
     return (
       <div className="h-[100dvh] w-[85vw] max-w-[340px] border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <SessionRail
           sessions={[
-            { _id: 'a', kind: 'cv', title: 'Graduate Trainee CV', updatedAt: new Date().toISOString() },
+            {
+              _id: 'a',
+              kind: 'cv',
+              title: 'Graduate Trainee CV',
+              updatedAt: new Date().toISOString(),
+            },
             {
               _id: 'b',
               kind: 'cv',
