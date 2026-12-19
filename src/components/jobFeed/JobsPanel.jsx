@@ -174,7 +174,7 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
 
   if (openId) {
     return (
-      <div className={`h-full min-h-0 ${className}`}>
+      <div className={`ar-jobs h-full min-h-0 ${className}`}>
         <JobDetail id={openId} onBack={() => setOpenId(null)} onSavedChange={onSavedChange} />
       </div>
     );
@@ -186,7 +186,7 @@ const JobsPanel = ({ onBuildCv, onOpenMenu, className = '' }) => {
   const noCv = tab === 'week' && week && !week.cv;
 
   return (
-    <div className={`h-full min-h-0 overflow-y-auto chat-scroll ${className}`}>
+    <div className={`ar-jobs h-full min-h-0 overflow-y-auto chat-scroll ${className}`}>
       {/* The top bar: the drawer's menu button on the left where this page stands in for
           the chat (Aria Studio on a phone), and the cards / list switch on the right. */}
       <div className="flex h-14 items-center justify-between px-3 pt-3">
