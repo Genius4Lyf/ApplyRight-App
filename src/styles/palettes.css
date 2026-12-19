@@ -326,34 +326,35 @@ html.pal-applyright:not(.dark) .studio-top-fade {
     radial-gradient(1px 1px at 22% 80%, rgba(255, 255, 255, 0.55), transparent 60%) !important;
 }
 
-/* ARIA's cards in the chat take the landing page's colour cards, mint and butter in
-   turn; the lines inside stay ink, so they read like paper on a coloured card. */
-html.pal-applyright:not(.dark) .aria-row:nth-child(odd) .rounded-2xl.border.bg-white {
-  background-color: #d4f3e1 !important;
-  border-color: rgb(12 75 56 / 0.12) !important;
-}
-html.pal-applyright:not(.dark) .aria-row:nth-child(even) .rounded-2xl.border.bg-white {
-  background-color: #fcefc6 !important;
-  border-color: rgb(180 83 9 / 0.14) !important;
+/* ARIA's cards in the chat: one clear surface, white on the cream, with a border a shade
+   darker than the page, so the text always reads (GENIUS, 2026-12-19: one colour that
+   keeps the text very clear, not a different tint per card). */
+html.pal-applyright:not(.dark) .aria-row .rounded-2xl.border.bg-white {
+  background-color: #ffffff !important;
+  border-color: rgb(13 23 40 / 0.14) !important;
+  box-shadow: 0 1px 2px rgb(13 23 40 / 0.04);
 }
 html.pal-applyright:not(.dark) .aria-row .rounded-2xl.border.bg-white :is(.divide-slate-100) > * {
-  border-color: rgb(13 23 40 / 0.08) !important;
+  border-color: rgb(13 23 40 / 0.1) !important;
 }
 
 /* The CV editor's sections rotate the landing page's grounds (peach, mint, butter),
    with Gelasio titles like the landing page's headings. */
 html.pal-applyright:not(.dark) .ar-section {
-  border-color: transparent !important;
+  border-color: rgb(13 23 40 / 0.1) !important;
   box-shadow: none !important;
 }
 html.pal-applyright:not(.dark) .ar-section:nth-of-type(3n + 1) {
   background-color: #fde2d2 !important;
+  border-color: #f3bea2 !important;
 }
 html.pal-applyright:not(.dark) .ar-section:nth-of-type(3n + 2) {
   background-color: #d4f3e1 !important;
+  border-color: #a9dcc0 !important;
 }
 html.pal-applyright:not(.dark) .ar-section:nth-of-type(3n) {
   background-color: #fcefc6 !important;
+  border-color: #ecd48b !important;
 }
 html.pal-applyright:not(.dark) .ar-section-title {
   font-family: var(--font-heading) !important;
@@ -579,7 +580,7 @@ html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) {
   flex-direction: column;
   gap: 10px;
   margin-top: 14px;
-  min-height: calc(100dvh - 300px);
+  min-height: calc(100dvh - 250px);
 }
 html.pal-applyright:not(.dark) .ar-jobs ul:has(> li > button) > li {
   --tint: #fcefc6;
@@ -633,6 +634,18 @@ html.pal-applyright:not(.dark) {
   --color-slate-400: #5a6474;
   --color-slate-500: #4f5968;
   --color-slate-600: #3f4857;
+  /* Green becomes the landing page's mint and sea green, so nothing in the app keeps the
+     old bright green. */
+  --color-emerald-50: #e6f7ee;
+  --color-emerald-100: #d4f3e1;
+  --color-emerald-200: #b5e6cb;
+  --color-emerald-300: #86d0b2;
+  --color-emerald-400: #3fae9f;
+  --color-emerald-500: #2f9c8f;
+  --color-emerald-600: #23796f;
+  --color-emerald-700: #1c5f57;
+  --color-emerald-800: #174b45;
+  --color-emerald-900: #123b37;
 }
 html.pal-applyright:not(.dark) :is(.cv-template-container, .ar-fixed-colours) {
   --color-slate-600: oklch(44.6% 0.043 257.281);
@@ -642,8 +655,23 @@ html.pal-applyright:not(.dark) :is(.cv-template-container, .ar-fixed-colours) {
   --color-slate-200: oklch(92.9% 0.013 255.508);
   --color-slate-100: oklch(96.8% 0.007 247.896);
   --color-slate-50: oklch(98.4% 0.003 247.858);
+  --color-emerald-50: oklch(97.9% 0.021 166.113);
+  --color-emerald-100: oklch(95% 0.052 163.051);
+  --color-emerald-200: oklch(90.5% 0.093 164.15);
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-emerald-400: oklch(76.5% 0.177 163.223);
+  --color-emerald-500: oklch(69.6% 0.17 162.48);
+  --color-emerald-600: oklch(59.6% 0.145 163.225);
+  --color-emerald-700: oklch(50.8% 0.118 165.612);
+  --color-emerald-800: oklch(43.2% 0.095 166.913);
+  --color-emerald-900: oklch(37.8% 0.077 168.94);
 }
 /* Faint black lines (black at 4 to 8%) read as white on the tints: same faint navy. */
 html.pal-applyright:not(.dark) :is(.border-black\/\[0\.06\], .border-black\/\[0\.08\]) {
   border-color: rgb(13 23 40 / 0.12) !important;
+}
+
+/* Top bars inside a themed page (the editor sheet's header) sit on the same cream. */
+html.pal-applyright:not(.dark) .ar-page > .shrink-0.border-b.bg-white {
+  background-color: #fbf5e7 !important;
 }
