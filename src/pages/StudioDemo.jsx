@@ -14,6 +14,8 @@ import AriaComposer from '../components/cv/AriaComposer';
 import EntryPickerCard from '../components/ariaStudio/EntryPickerCard';
 import TargetJobAskCard from '../components/ariaStudio/TargetJobAskCard';
 import HuntOfferCard from '../components/ariaStudio/HuntOfferCard';
+import WorkspaceSidebar from '../components/workspace/WorkspaceSidebar';
+import SidebarToggle from '../components/workspace/SidebarToggle';
 
 // SCREENSHOT HARNESS — sample data only, never merged. Renders the Edit page, the CV
 // health panel and the bullet picker with a made-up CV, so they can be photographed on a
@@ -262,6 +264,51 @@ const StudioDemo = () => {
               draftId="demo"
               onOpenEditor={() => {}}
               onOpenPanel={() => {}}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'account') {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="px-3 pt-3 pb-1">
+          <SidebarToggle onClick={() => {}} />
+        </div>
+        <div className="px-4 pt-4 space-y-6">
+          <h1 className="text-center font-heading text-4xl font-bold text-slate-900">
+            {t('billing.creditStore.title', 'Credits')}
+          </h1>
+          <div className="grid grid-cols-2 divide-x divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="p-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
+                {t('billing.creditStore.yourCredits')}
+              </p>
+              <p className="mt-2 font-heading text-4xl font-bold leading-none tabular-nums text-slate-900">
+                4
+              </p>
+            </div>
+            <div className="p-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
+                {t('billing.creditStore.downloadsEyebrow')}
+              </p>
+              <p className="mt-2 font-heading text-4xl font-bold leading-none text-slate-900">2</p>
+              <p className="mt-2 text-sm text-slate-500">
+                {t('billing.creditStore.downloadsPerCv', { price: '₦200' })}
+              </p>
+            </div>
+          </div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
+            Drawer (sample)
+          </p>
+          <div className="h-[300px] overflow-hidden rounded-2xl border border-slate-200 bg-[#f9f9f9]">
+            <WorkspaceSidebar
+              showList={false}
+              title={t('workspace.account.title')}
+              onBuildWithAria={() => {}}
+              onClose={() => {}}
             />
           </div>
         </div>
