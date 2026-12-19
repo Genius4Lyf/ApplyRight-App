@@ -646,6 +646,8 @@ html.pal-applyright:not(.dark) {
   --color-emerald-700: #1c5f57;
   --color-emerald-800: #174b45;
   --color-emerald-900: #123b37;
+  /* Amber text (the score, labels) a step deeper so it reads on cream: 5.1:1. */
+  --color-amber-600: #a3520b;
 }
 html.pal-applyright:not(.dark) :is(.cv-template-container, .ar-fixed-colours) {
   --color-slate-600: oklch(44.6% 0.043 257.281);
@@ -674,4 +676,9 @@ html.pal-applyright:not(.dark) :is(.border-black\/\[0\.06\], .border-black\/\[0\
 /* Top bars inside a themed page (the editor sheet's header) sit on the same cream. */
 html.pal-applyright:not(.dark) .ar-page > .shrink-0.border-b.bg-white {
   background-color: #fbf5e7 !important;
+}
+
+/* Lines not picked in ARIA's pick lists stay readable: lighter, not faded out. */
+html.pal-applyright:not(.dark) .aria-row button[aria-pressed='false'].opacity-55 {
+  opacity: 0.8;
 }

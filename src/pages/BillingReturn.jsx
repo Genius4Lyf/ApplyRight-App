@@ -122,7 +122,7 @@ const BillingReturn = () => {
   return (
     // Same quiet look as the rest of the app (GENIUS, Dec 2026): a white page and one
     // bordered card, no grey backdrop and no heavy shadow.
-    <div className="min-h-screen bg-white dark:bg-slate-950 flex items-center justify-center px-4">
+    <div className="ar-page min-h-screen bg-white dark:bg-slate-950 flex items-center justify-center px-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900 sm:p-8">
         {state === 'verifying' && (
           <>
