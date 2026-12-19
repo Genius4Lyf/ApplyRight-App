@@ -27,7 +27,7 @@ const BuildRoadmapCard = ({ status = {}, onStart, starting, onUploadInstead }) =
       {/* Duet-style (GENIUS, Dec 2026): one white card, the plan and its button up top,
           and the other way in as a row along the bottom edge rather than a second bordered
           box with an OR divider above it. */}
-      <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="ar-build w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="px-4 pb-4 pt-4">
           <CardEyebrow>{t('ariaStudio.buildRoadmap.heresThePlan')}</CardEyebrow>
           <p className="aria-keep-size mt-1.5 text-[16px] leading-snug text-slate-700 dark:text-slate-200 sm:text-[15px]">

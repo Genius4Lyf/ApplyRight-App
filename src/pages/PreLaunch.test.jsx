@@ -65,7 +65,7 @@ describe('PreLaunch — the way out', () => {
     mount();
     fireEvent.click(signOutButton());
 
-    expect(screen.getByText(/are you sure you want to sign out/i)).toBeTruthy();
+    expect(screen.getByRole('alertdialog', { name: /sign out of applyright/i })).toBeTruthy();
     // Nothing has happened yet.
     expect(localStorage.getItem('token')).toBe('fake.jwt');
     expect(navigate).not.toHaveBeenCalled();

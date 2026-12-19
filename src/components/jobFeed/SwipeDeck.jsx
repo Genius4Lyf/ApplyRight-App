@@ -33,6 +33,10 @@ const hintSeen = () => {
   }
 };
 
+// A steady colour per job (themes such as ApplyRight give each card its own tint),
+// taken from the id so a card keeps its colour as the deck moves.
+const tintOf = (id = '') => [...String(id)].reduce((n, c) => n + c.charCodeAt(0), 0) % 4;
+
 const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
@@ -77,6 +81,7 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
       // The card being swiped stays on top of the stack while it flies off: without a
       // z-index, the card that leaves can end up under the next one in the page.
       style={{ x, rotate, zIndex: top ? 2 : 1 }}
+      data-tint={tintOf(job.id)}
       drag={top ? 'x' : false}
       dragElastic={0.6}
       onPointerDown={() => {

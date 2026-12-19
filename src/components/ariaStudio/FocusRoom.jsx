@@ -64,7 +64,7 @@ const FocusRoom = ({ open, onClose, eyebrow, icon, title, subtitle, footer, chil
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
         {eyebrow && (
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-emerald-200/80 px-2.5 py-1 text-[12.5px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400">
+          <span className="ar-room-eyebrow inline-flex min-w-0 items-center gap-1.5 rounded-full border border-emerald-200/80 px-2.5 py-1 text-[12.5px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:text-emerald-400">
             {icon}
             <span className="truncate">{eyebrow}</span>
           </span>
@@ -73,7 +73,7 @@ const FocusRoom = ({ open, onClose, eyebrow, icon, title, subtitle, footer, chil
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-[600px] px-5 pb-8 pt-6">
-          <h2 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+          <h2 className="ar-room-title text-[26px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
             {title}
           </h2>
           {subtitle && (
@@ -84,7 +84,7 @@ const FocusRoom = ({ open, onClose, eyebrow, icon, title, subtitle, footer, chil
       </div>
 
       {footer && (
-        <div className="shrink-0 border-t border-black/[0.06] bg-white px-5 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 dark:border-slate-800 dark:bg-slate-900">
+        <div className="ar-room-footer shrink-0 border-t border-black/[0.06] bg-white px-5 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 dark:border-slate-800 dark:bg-slate-900">
           <div className="mx-auto w-full max-w-[600px]">{footer}</div>
         </div>
       )}

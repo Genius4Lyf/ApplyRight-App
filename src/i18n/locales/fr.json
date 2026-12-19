@@ -204,8 +204,8 @@
     "creditsAria": "Crédits CV — appuyez pour recharger",
     "getPlan": "Choisir une formule",
     "logout": {
-      "title": "Se déconnecter ?",
-      "body": "Voulez-vous vraiment vous déconnecter ?",
+      "title": "Se déconnecter d’ApplyRight ?",
+      "body": "Vous pourrez vous reconnecter à tout moment.",
       "confirm": "Se déconnecter"
     },
     "mobile": {
@@ -1749,7 +1749,7 @@
       "noJobBody": "Ajoutez une description de poste à l’étape Poste visé et Aria évaluera votre CV au regard exact de ce que cet employeur attend.",
       "addJd": "Ajouter une description de poste",
       "yourTargetRole": "Votre poste visé",
-      "matched": "Présents — vous les avez",
+      "matched": "Présents — vous les avez",
       "missing": "Manquants — intégrez-les s’ils sont vrais"
     },
     "modelPicker": {

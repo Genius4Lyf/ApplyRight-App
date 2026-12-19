@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { PALETTES } from '../utils/palette';
-import BrandMark from './BrandMark';
+import AriaStarMark from './AriaStarMark';
 
 // What each swatch shows: the palette's main colour, with its accent as a small dot.
 // Inline colours on purpose: a swatch must show its own palette, not the active one.
 const SWATCH = {
-  // The landing page's own look: the ApplyRight mark in navy on its cream.
-  applyright: { fill: '#fbf5e7', dot: '#1c2a5e', mark: true },
+  // The landing page's own look, shown as ARIA's starfield mark.
+  applyright: { fill: '#0d1728', dot: '#e9a23b', mark: true },
   starfield: { fill: '#1c2a5e', dot: '#e9a23b' },
   classic: { fill: '#0f172a', dot: '#ffffff' },
   ember: { fill: '#b9472a', dot: '#fbede7' },
@@ -24,13 +24,11 @@ const Swatch = ({ palette, selected, size }) => {
   return (
     <span
       aria-hidden="true"
-      className={`ar-fixed-colours relative grid shrink-0 place-items-center rounded-full ${
-        mark ? 'ring-1 ring-inset ring-[#1c2a5e]/15' : ''
-      }`}
+      className="ar-fixed-colours relative grid shrink-0 place-items-center rounded-full"
       style={{ width: size, height: size, backgroundColor: fill }}
     >
       {mark ? (
-        <BrandMark color={dot} label="" className={size > 24 ? 'h-4 w-4' : 'h-3 w-3'} />
+        <AriaStarMark size={size} fixed />
       ) : selected ? (
         <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
       ) : (

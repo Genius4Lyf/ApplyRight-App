@@ -208,9 +208,9 @@
     "creditsAria": "CV credits — tap to top up",
     "getPlan": "Get a plan",
     "logout": {
-      "title": "Sign Out?",
-      "body": "Are you sure you want to sign out?",
-      "confirm": "Sign Out"
+      "title": "Sign out of ApplyRight?",
+      "body": "You can sign back in any time.",
+      "confirm": "Sign out"
     },
     "mobile": {
       "home": "Home",
@@ -1753,7 +1753,7 @@
       "noJobBody": "Add a job description on the Target step and ARIA will score your CV against exactly what this employer wants.",
       "addJd": "Add a job description",
       "yourTargetRole": "Your target role",
-      "matched": "Matched — you’ve got these",
+      "matched": "Matched — you’ve got these",
       "missing": "Missing — weave these in if they’re true"
     },
     "modelPicker": {
