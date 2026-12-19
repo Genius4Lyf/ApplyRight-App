@@ -738,7 +738,10 @@ const PinnedEntryCard = ({
             ))}
           </div>
 
-          <dl className={`mt-4 ${ROOM_LIST}`} aria-label={t('ariaStudio.pinnedEntry.detailsPanel')}>
+          <dl
+            className={`ar-room-list mt-4 ${ROOM_LIST}`}
+            aria-label={t('ariaStudio.pinnedEntry.detailsPanel')}
+          >
             {renderRoomFields()}
           </dl>
 
@@ -748,7 +751,7 @@ const PinnedEntryCard = ({
                 {t('ariaStudio.pinnedEntry.achievementsList')}
                 <span className="text-[13px] font-medium text-slate-400">{bullets.length}</span>
               </h3>
-              <ul className={`mt-2 ${ROOM_LIST}`}>
+              <ul className={`ar-room-list ar-room-bullets mt-2 ${ROOM_LIST}`}>
                 {bullets.map((b, i) => (
                   <li
                     key={i}
@@ -780,7 +783,7 @@ const PinnedEntryCard = ({
     // pointer moving from header into body would read as leaving the card and let the
     // idle timer close it mid-read.
     <div
-      className="relative"
+      className="ar-build relative"
       onMouseEnter={() => setInteracting(true)}
       onMouseLeave={() => setInteracting(false)}
       onTouchStart={bumpActivity}

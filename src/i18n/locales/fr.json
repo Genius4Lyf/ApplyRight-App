@@ -204,8 +204,8 @@
     "creditsAria": "Crédits CV — appuyez pour recharger",
     "getPlan": "Choisir une formule",
     "logout": {
-      "title": "Se déconnecter ?",
-      "body": "Voulez-vous vraiment vous déconnecter ?",
+      "title": "Se déconnecter d’ApplyRight ?",
+      "body": "Vous pourrez vous reconnecter à tout moment.",
       "confirm": "Se déconnecter"
     },
     "mobile": {
