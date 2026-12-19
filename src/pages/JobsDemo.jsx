@@ -51,7 +51,7 @@ const JobsDemo = () => {
   return (
     <div className="flex h-[100dvh] flex-col bg-white dark:bg-slate-900">
       <div className="min-h-0 flex-1">
-        {view === 'detail' ? <JobDetail id="b" onBack={() => {}} /> : <JobsPanel onBuildCv={() => {}} />}
+        {view === 'detail' ? <JobDetail id="b" onBack={() => {}} /> : <JobsPanel onBuildCv={() => {}} onOpenMenu={() => {}} />}
       </div>
       {view !== 'detail' && <StudioBottomNav tab="jobs" onSelect={() => {}} />}
     </div>
