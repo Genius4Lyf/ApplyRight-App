@@ -285,75 +285,33 @@ html.pal-brand.dark .ar-initials-soft {
 }
 
 /* ── Adaptive background ─────────────────────────────────────────────────────────
-   A second choice beside the palette: Plain keeps white (light) or neutral near-black
-   (dark); Adaptive washes the whole app in the theme's colour. `bg-adaptive` goes on
-   <html> with the palette, app routes only. Classic has no colour to take, so it stays
-   plain. The CV itself never changes. */
-html.pal-starfield {
-  --brand-deep: #0d1728; /* the boot screen's navy */
-  --brand-lift: #8ea2e6; /* navy's own light tone, so raised layers stay blue, not gold */
-}
-html.pal-ember {
-  --brand-deep: #23120d;
-}
-html.pal-violet {
-  --brand-deep: #16112f;
-}
-html.pal-hibiscus {
-  --brand-deep: #230d1a;
-}
-html.pal-harmattan {
-  --brand-deep: #1e170b;
-}
-html.pal-atlantic {
-  --brand-deep: #08211f;
-}
-
-/* Light: a soft tint of the theme on every surface that was white, a deeper tint for
-   fills, bubbles and hairlines. Text stays ink. */
+   A second choice beside the palette, for light mode only (dark mode keeps its one
+   calm look). Plain keeps white pages. Adaptive gives the page a warm paper ground with a
+   soft wash of the theme's two colours across the top, so it feels welcoming rather
+   than tinted: white cards sit on it, the chat bubble takes a light tone of ARIA's
+   colour. `bg-adaptive` goes on <html> with the palette, app routes only; Classic has no
+   colour to take, so it stays plain. The CV itself never changes. */
 html.bg-adaptive.pal-brand:not(.dark) {
-  --color-white: color-mix(in srgb, var(--brand) 10%, #fff);
-  --color-slate-50: color-mix(in srgb, var(--brand) 14%, #fff);
-  --color-slate-100: color-mix(in srgb, var(--brand) 18%, #fff);
-  --color-slate-200: color-mix(in srgb, var(--brand) 24%, #fff);
-  --color-background: color-mix(in srgb, var(--brand) 10%, #fff);
+  --ar-paper: #fbf8f3;
+  --color-background: var(--ar-paper);
+  --color-slate-50: color-mix(in srgb, var(--aria-accent) 5%, #faf7f2);
+  --color-slate-100: color-mix(in srgb, var(--aria-accent) 8%, #f6f2ea);
+}
+html.bg-adaptive.pal-brand:not(.dark) :is(.studio-col-chat, .ar-page) {
+  background-color: var(--ar-paper) !important;
+  background-image:
+    radial-gradient(
+      120% 55% at 0% 0%,
+      color-mix(in srgb, var(--aria-accent) 17%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      90% 45% at 100% 6%,
+      color-mix(in srgb, var(--brand) 11%, transparent),
+      transparent 72%
+    ) !important;
+  background-attachment: local;
 }
 html.bg-adaptive.pal-brand:not(.dark) .bg-\[rgb\(242\,240\,240\)\] {
-  background-color: color-mix(in srgb, var(--brand) 20%, #fff) !important;
-}
-html.bg-adaptive.pal-brand:not(.dark) .bg-\[\#f9f9f9\] {
-  background-color: color-mix(in srgb, var(--brand) 16%, #fff) !important;
-}
-
-/* Dark: the page is a deep shade of the theme (Starfield's is the loader navy), with
-   lighter steps of the same hue for raised surfaces and hairlines. */
-html.bg-adaptive.pal-brand.dark {
-  --color-slate-950: color-mix(in srgb, var(--brand-deep) 80%, #000);
-  --color-slate-900: var(--brand-deep);
-  --color-slate-800: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 13%, var(--brand-deep));
-  --color-slate-700: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 20%, var(--brand-deep));
-  --color-slate-600: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 32%, var(--brand-deep));
-  --color-background: var(--brand-deep);
-  --color-surface: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 7%, var(--brand-deep));
-  --color-border: color-mix(in srgb, var(--brand-lift, var(--brand-dk)) 13%, var(--brand-deep));
-}
-html.bg-adaptive.pal-brand.dark .aria-mark {
-  background:
-    radial-gradient(1.2px 1.2px at 22% 28%, #fff 60%, transparent 61%),
-    radial-gradient(1px 1px at 74% 20%, rgba(255, 255, 255, 0.7) 60%, transparent 61%),
-    radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.6) 60%, transparent 61%),
-    radial-gradient(1.3px 1.3px at 30% 78%, rgba(255, 255, 255, 0.8) 60%, transparent 61%),
-    radial-gradient(circle at 50% 40%, var(--color-slate-700), var(--color-slate-800));
-}
-html.bg-adaptive.pal-brand.dark nav button[aria-current='page'].dark\:bg-slate-800,
-html.bg-adaptive.pal-brand.dark .ar-initials-soft {
-  background-color: var(--color-slate-700) !important;
-}
-
-/* The CV and fixed-colour pieces keep plain white and Tailwind's own slate. */
-html.bg-adaptive :is(.cv-template-container, .ar-fixed-colours) {
-  --color-white: #fff;
-  --color-slate-50: oklch(98.4% 0.003 247.858);
-  --color-slate-100: oklch(96.8% 0.007 247.896);
-  --color-slate-200: oklch(92.9% 0.013 255.508);
+  background-color: color-mix(in srgb, var(--aria-accent) 15%, #fff) !important;
 }
