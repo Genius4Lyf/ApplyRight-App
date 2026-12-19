@@ -367,6 +367,35 @@ html.pal-applyright:not(.dark) .ar-page [aria-current='true'] {
   background-color: #fcefc6 !important;
 }
 
+/* The phone bar: each tab wears its own landing-page colour, like the landing page's
+   colour cards: Chat terracotta on peach, Edit amber on butter, Studio teal on a soft
+   mint, Jobs court green on mint. Every colour is 4.5:1 or more on white and on its own
+   tint, so the labels stay readable. The open tab fills with its tint. */
+html.pal-applyright:not(.dark) nav .ar-tab-chat {
+  --tab: #a3471f;
+  --tab-soft: #fde2d2;
+}
+html.pal-applyright:not(.dark) nav .ar-tab-preview {
+  --tab: #9a4508;
+  --tab-soft: #fcefc6;
+}
+html.pal-applyright:not(.dark) nav .ar-tab-studio {
+  --tab: #19675e;
+  --tab-soft: #dcf2ee;
+}
+html.pal-applyright:not(.dark) nav .ar-tab-jobs {
+  --tab: #0c4b38;
+  --tab-soft: #d4f3e1;
+}
+html.pal-applyright:not(.dark) nav .ar-tab,
+html.pal-applyright:not(.dark) nav .ar-tab :is(svg, .lucide-layout-template) {
+  color: var(--tab) !important;
+}
+html.pal-applyright:not(.dark) nav button[aria-current='page'].ar-tab {
+  background-color: var(--tab-soft) !important;
+  color: var(--tab) !important;
+}
+
 /* ── Ticks and "ready" dots wear the theme (asked for Dec 19): a picked tick, a selected
    template and the dot that says the editor is ready. Score bars and health dots keep
    green, amber and rose, because there the colour IS the meaning. ── */

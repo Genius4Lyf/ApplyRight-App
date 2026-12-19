@@ -71,7 +71,7 @@ const StudioBottomNav = ({ tab, onSelect, editorReady = false, canSwitch = true 
               onClick={() => onSelect(id)}
               disabled={locked}
               aria-current={active ? 'page' : undefined}
-              className={`${item(active)} ${locked ? 'opacity-40 pointer-events-none' : ''}`}
+              className={`ar-tab ar-tab-${id} ${item(active)} ${locked ? 'opacity-40 pointer-events-none' : ''}`}
             >
               <span className="relative inline-flex">
                 <Icon
