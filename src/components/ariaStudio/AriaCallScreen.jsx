@@ -269,6 +269,19 @@ const AriaCallScreen = ({
         </div>
       </div>
 
+      {/* On hold: ARIA waits, small, above the sheet. A tall sheet simply covers her. */}
+      {holding && (
+        <div className="pointer-events-none absolute inset-x-0 top-[124px] flex justify-center" aria-hidden="true">
+          <div className="grid h-[72px] w-[72px] place-items-center rounded-full bg-slate-900 dark:bg-slate-800">
+            <span className="aria-call-mark scale-[0.62]">
+              <span className="aria-call-mark-ring" />
+              <span className="aria-call-mark-dot" />
+              <span className="aria-call-mark-sat" />
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Controls. Hidden under the sheet while on hold. */}
       {!holding && (
         <div className="flex items-start justify-center gap-6 px-6 pb-8 pt-2 sm:gap-10">
