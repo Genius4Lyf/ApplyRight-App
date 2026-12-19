@@ -16,6 +16,13 @@ import TargetJobAskCard from '../components/ariaStudio/TargetJobAskCard';
 import HuntOfferCard from '../components/ariaStudio/HuntOfferCard';
 import WorkspaceSidebar from '../components/workspace/WorkspaceSidebar';
 import SidebarToggle from '../components/workspace/SidebarToggle';
+import { Routes, Route } from 'react-router-dom';
+import api from '../services/api';
+import CreditStore from './CreditStore';
+import Profile from './Profile';
+import CvStudioIndex from './CvStudioIndex';
+import ResumeReview from './ResumeReview';
+import BillingReturn from './BillingReturn';
 
 // SCREENSHOT HARNESS — sample data only, never merged. Renders the Edit page, the CV
 // health panel and the bullet picker with a made-up CV, so they can be photographed on a
@@ -173,6 +180,72 @@ const Panel = ({ seed, children }) => {
   return <AriaStudioContext.Provider value={value}>{children}</AriaStudioContext.Provider>;
 };
 
+// Real pages on sample data: every API call is answered here, nothing reaches a server.
+const PAGE_ROUTES = {
+  credits: '/credits',
+  profile: '/profile',
+  studio: '/cv-studio',
+  editor: '/resume/demo-cv',
+  paid: '/billing/return?status=successful&tx_ref=demo&transaction_id=1',
+};
+const SAMPLE_USER = {
+  _id: 'demo-user',
+  name: 'Ada Okafor',
+  firstName: 'Ada',
+  lastName: 'Okafor',
+  email: 'ada.okafor@example.com',
+  credits: 4,
+  role: 'user',
+  referralCode: 'ADA4CV',
+};
+const stubFor = (url = '', method = 'get') => {
+  if (url.includes('/billing/entitlement'))
+    return {
+      tier: 'free',
+      availableCredits: 4,
+      walletCredits: 4,
+      downloads: { passRemaining: 2 },
+      ariaCall: { minutesRemaining: 0 },
+    };
+  if (url.includes('/billing/balance')) return { credits: 4 };
+  if (url.includes('/billing/ad-stats')) return { streak: 0, cooldownRemainingMs: 0 };
+  if (url.includes('/billing/transactions')) return [];
+  if (url.includes('/billing/verify'))
+    return { status: 'successful', entitlement: { tier: 'free', availableCredits: 104 } };
+  if (url.includes('/auth/config'))
+    return { credits: { adReward: 5, referralBonus: 10, signupBonus: 20 } };
+  if (url.includes('/users/me/referrals')) return { code: 'ADA4CV', referrals: [], count: 0 };
+  if (url.includes('/users/me/stats')) return { cvs: 2, downloads: 1 };
+  if (url.includes('/users/profile')) return method === 'get' ? SAMPLE_USER : SAMPLE_USER;
+  if (url.includes('/cv/list'))
+    return {
+      cvs: [
+        { ...SAMPLE, updatedAt: new Date().toISOString() },
+        {
+          ...SAMPLE,
+          _id: 'demo-cv-2',
+          title: 'Site Engineer CV',
+          updatedAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+        },
+      ],
+    };
+  if (/\/cv\/[^/]+$/.test(url)) return SAMPLE;
+  if (url.includes('/studio/sessions')) return { sessions: [] };
+  return {};
+};
+const installStub = () => {
+  if (api.defaults.__demoStub) return;
+  api.defaults.__demoStub = true;
+  api.defaults.adapter = async (config) => ({
+    data: stubFor(config.url, (config.method || 'get').toLowerCase()),
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config,
+    request: {},
+  });
+};
+
 const StudioDemo = () => {
   const { t } = useTranslation();
   const view = new URLSearchParams(window.location.search).get('view') || 'edit';
@@ -268,6 +341,22 @@ const StudioDemo = () => {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (view && view.startsWith('page-')) {
+    const key = view.slice(5);
+    installStub();
+    localStorage.setItem('token', 'demo-token');
+    localStorage.setItem('user', JSON.stringify(SAMPLE_USER));
+    return (
+      <Routes location={PAGE_ROUTES[key] || '/credits'}>
+        <Route path="/credits" element={<CreditStore />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/cv-studio" element={<CvStudioIndex />} />
+        <Route path="/resume/:id" element={<ResumeReview />} />
+        <Route path="/billing/return" element={<BillingReturn />} />
+      </Routes>
     );
   }
 
