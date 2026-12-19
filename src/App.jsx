@@ -357,6 +357,8 @@ const Finalize = lazyWithRetry(() => import('./pages/CVBuilder/Finalize'), 'Fina
 
 // ... existing router configuration ...
 
+import DownloadDemo from './pages/__demo/DownloadDemo';
+
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
@@ -602,6 +604,11 @@ const router = createBrowserRouter([
             </ProtectedRoute>
           </MaintenanceGuard>
         ),
+      },
+      // SCREENSHOT HARNESS — demo branch only, never merged.
+      {
+        path: '/__download-demo',
+        element: <DownloadDemo />,
       },
       {
         path: '/resume/:id',
