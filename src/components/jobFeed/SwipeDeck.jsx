@@ -3,6 +3,7 @@ import {
   // eslint-disable-next-line no-unused-vars
   motion,
   AnimatePresence,
+  animate,
   useMotionValue,
   useTransform,
   useReducedMotion,
@@ -70,20 +71,31 @@ const Card = ({ job, onDecide, onOpen, top, matchedLine }) => {
   return (
     <motion.div
       className="absolute inset-0"
-      style={top ? { x, rotate } : undefined}
+      // The card being swiped stays on top of the stack while it flies off: without a
+      // z-index, the card that leaves can end up under the next one in the page.
+      style={{ x, rotate, zIndex: top ? 2 : 1 }}
       drag={top ? 'x' : false}
-      dragSnapToOrigin
       dragElastic={0.6}
       onDragEnd={(_, info) => {
         if (info.offset.x > SWIPE_AT || info.velocity.x > 600) onDecide('save');
         else if (info.offset.x < -SWIPE_AT || info.velocity.x < -600) onDecide('skip');
+        else animate(x, 0, { type: 'spring', stiffness: 500, damping: 34 });
       }}
       initial={reduce ? { opacity: 0 } : { scale: 0.96, y: 10, opacity: 0 }}
       animate={top ? { scale: 1, y: 0, opacity: 1 } : { scale: 0.96, y: 12, opacity: 1 }}
       exit={(dir) =>
         reduce
           ? { opacity: 0 }
-          : { x: dir === 'save' ? 420 : -420, opacity: 0, transition: { duration: 0.22 } }
+          : {
+              x: dir === 'save' ? 560 : -560,
+              opacity: 0,
+              zIndex: 3,
+              transition: {
+                x: { duration: 0.34, ease: [0.32, 0.72, 0, 1] },
+                opacity: { duration: 0.34, ease: 'easeIn' },
+                zIndex: { duration: 0 },
+              },
+            }
       }
       transition={{ type: 'spring', stiffness: 380, damping: 34 }}
     >
