@@ -8,8 +8,10 @@
    palette retargets those utilities. Tailwind v4 utilities live in @layer, and this
    file is unlayered, so these rules win.
 
+   Dark mode has its own set at the end of this file: the page is navy, so each
+   palette brings a lighter tone of its colour (--brand-dk) that reads on navy.
+
    Never touched:
-   - dark mode (`.dark` keeps its own look),
    - the CV itself and template thumbnails (`.cv-template-container`,
      `.ar-fixed-colours`), because a CV must look the same whatever the app's theme,
    - public pages, because the `pal-*` class is only set on app routes.
@@ -23,6 +25,8 @@ html.pal-starfield {
   --aria-accent: #e9a23b;
   --badge: #0f172a;
   --badge-satellite: #e9a23b;
+  --brand-dk: #e9a23b;
+  --brand-dk-hover: #f0b458;
 }
 html.pal-ember {
   --brand: #b9472a;
@@ -31,6 +35,8 @@ html.pal-ember {
   --aria-accent: #b9472a;
   --badge: #0f172a;
   --badge-satellite: #e9a99a;
+  --brand-dk: #ee8a6b;
+  --brand-dk-hover: #f39d81;
 }
 
 html.pal-violet {
@@ -40,6 +46,8 @@ html.pal-violet {
   --aria-accent: #5132d6;
   --badge: #1f1456;
   --badge-satellite: #b5a6f2;
+  --brand-dk: #a594ff;
+  --brand-dk-hover: #b5a7ff;
 }
 html.pal-hibiscus {
   --brand: #9d2363;
@@ -48,6 +56,8 @@ html.pal-hibiscus {
   --aria-accent: #d4447f;
   --badge: #2a0f22;
   --badge-satellite: #f0a6c7;
+  --brand-dk: #f28ab8;
+  --brand-dk-hover: #f59ec6;
 }
 html.pal-harmattan {
   --brand: #8a5a12;
@@ -56,6 +66,8 @@ html.pal-harmattan {
   --aria-accent: #c47f17;
   --badge: #2a1c08;
   --badge-satellite: #f1c26b;
+  --brand-dk: #e8b65a;
+  --brand-dk-hover: #eec173;
 }
 html.pal-atlantic {
   --brand: #0f5f6b;
@@ -64,6 +76,8 @@ html.pal-atlantic {
   --aria-accent: #e9a23b;
   --badge: #0b2a30;
   --badge-satellite: #e9a23b;
+  --brand-dk: #5cc3cd;
+  --brand-dk-hover: #74cdd6;
 }
 
 /* ── Main buttons and dark fills ── */
@@ -182,4 +196,89 @@ html.pal-brand:not(.dark) .ar-initials-soft {
   background-color: var(--brand-soft) !important;
   border-color: color-mix(in srgb, var(--brand) 25%, #fff) !important;
   color: var(--brand) !important;
+}
+
+/* ── Dark mode ──────────────────────────────────────────────────────────────────
+   The page is navy (index.css), so the brand's own deep colour would vanish. Each
+   palette brings --brand-dk, a lighter tone of itself; Starfield's is the gold of the
+   boot screen's loading bar. Every tone is at least 6:1 against the page and the
+   cards, and the navy text on a filled button is at least 6:1 too.
+   Classic stays as it was: white main buttons. */
+html.pal-brand.dark
+  :is(.btn-primary, .bg-slate-900.dark\:bg-white, .bg-slate-900.dark\:bg-slate-100):not(
+    .cv-template-container *,
+    .ar-fixed-colours,
+    .ar-fixed-colours *
+  ) {
+  background-color: var(--brand-dk) !important;
+  color: #0d1728 !important;
+}
+html.pal-brand.dark
+  :is(
+    .btn-primary:hover,
+    .bg-slate-900.dark\:bg-white:hover,
+    .bg-slate-900.dark\:bg-slate-100:hover
+  ):not(.cv-template-container *, .ar-fixed-colours, .ar-fixed-colours *) {
+  background-color: var(--brand-dk-hover) !important;
+}
+html.pal-brand.dark
+  :is(.dark\:focus\:border-white:focus, .dark\:focus\:border-slate-100:focus, .dark\:focus\:border-slate-300:focus):not(
+    .cv-template-container *,
+    .ar-fixed-colours,
+    .ar-fixed-colours *
+  ) {
+  border-color: var(--brand-dk) !important;
+}
+html.pal-brand.dark .accent-slate-900 {
+  accent-color: var(--brand-dk);
+}
+
+/* ARIA: white mark, the moving satellite in the palette's tone */
+html.pal-brand.dark .aria-orbit.dark\:bg-white {
+  background-color: var(--brand-dk) !important;
+}
+html.pal-brand.dark .aria-mark {
+  box-sizing: content-box !important;
+  padding: 8px;
+  border-radius: 999px;
+  background:
+    radial-gradient(1.2px 1.2px at 22% 28%, #fff 60%, transparent 61%),
+    radial-gradient(1px 1px at 74% 20%, rgba(255, 255, 255, 0.7) 60%, transparent 61%),
+    radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.6) 60%, transparent 61%),
+    radial-gradient(1.3px 1.3px at 30% 78%, rgba(255, 255, 255, 0.8) 60%, transparent 61%),
+    radial-gradient(circle at 50% 40%, #22314f, #16223b);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Phone bar: the open tab on a soft tint of the tone; Edit and Studio icons in it */
+html.pal-brand.dark nav button[aria-current='page'].dark\:bg-slate-800 {
+  background-color: color-mix(in srgb, var(--brand-dk) 16%, #16223b) !important;
+  color: var(--brand-dk) !important;
+}
+html.pal-brand.dark nav .dark\:text-\[\#DFA83C\],
+html.pal-brand.dark nav .lucide-layout-template {
+  color: var(--brand-dk) !important;
+}
+
+/* CV health heart, job briefcase, Edit page bullet dots */
+html.pal-brand.dark .lucide-heart.dark\:text-rose-400 {
+  color: var(--brand-dk) !important;
+  fill: var(--brand-dk);
+}
+html.pal-brand.dark .lucide-briefcase:is(.text-emerald-600, .dark\:text-emerald-400) {
+  color: var(--brand-dk) !important;
+}
+html.pal-brand.dark .before\:bg-emerald-400::before {
+  background-color: var(--brand-dk) !important;
+}
+
+/* Initials: solid tone in ARIA Studio's menu, a soft tint in the top bar */
+html.pal-brand.dark .ar-initials {
+  background-color: var(--brand-dk) !important;
+  color: #0d1728 !important;
+}
+html.pal-brand.dark .ar-initials-soft {
+  background-color: color-mix(in srgb, var(--brand-dk) 16%, #16223b) !important;
+  border-color: color-mix(in srgb, var(--brand-dk) 30%, #16223b) !important;
+  color: var(--brand-dk) !important;
 }
