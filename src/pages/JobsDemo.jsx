@@ -35,7 +35,7 @@ jobFeedService.getJob = async (id) => ({
     url: 'https://example.com/2',
     source: 'Company site',
     description:
-      'Brightpath moves goods for shops across Lagos. You will keep stock records up to date, match supplier invoices to deliveries, and look after the front desk.\n\nYou will need a degree in any discipline, some customer service experience, and to be comfortable with Excel.',
+      'About the role\nBrightpath moves goods for shops across Lagos. You will keep stock records up to date, match supplier invoices to deliveries, and look after the front desk.\n\n• Keep stock records in Excel\n• Match supplier invoices to deliveries\n• Look after the front desk\n\nYou will need a degree in any discipline, some customer service experience, and to be comfortable with Excel.',
   },
   cv: { id: 'd' },
   requirements: [
