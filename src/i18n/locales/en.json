@@ -5451,7 +5451,7 @@
       "end": "End call",
       "couldntStart": "Couldn't start the call. You can keep typing.",
       "couldntFinish": "I couldn't turn that call into bullet points — everything you said is still in the chat, so we can carry on from there.",
-      "outOfMinutes": "A call with Aria uses 8 credits a minute, or call minutes you've bought, and you don't have enough right now. Top up to start a call, or keep typing and Aria will build this with you here.",
+      "outOfMinutes": "A call with Aria uses 10 credits a minute, or call minutes you've bought, and you don't have enough right now. Top up to start a call, or keep typing and Aria will build this with you here.",
       "getMinutes": "Get credits",
       "keepTyping": "Keep typing",
       "intro": {

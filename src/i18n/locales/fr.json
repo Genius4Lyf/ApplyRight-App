@@ -5447,7 +5447,7 @@
       "end": "Terminer l'appel",
       "couldntStart": "Impossible de démarrer l'appel. Vous pouvez continuer à écrire.",
       "couldntFinish": "Je n'ai pas pu transformer cet appel en puces — tout ce que vous avez dit est toujours dans la conversation, nous pouvons continuer à partir de là.",
-      "outOfMinutes": "Un appel avec Aria coûte 8 crédits par minute, ou utilise les minutes d'appel que vous avez achetées, et vous n'en avez pas assez pour le moment. Rechargez pour lancer un appel, ou continuez à écrire et Aria construira cela avec vous ici.",
+      "outOfMinutes": "Un appel avec Aria coûte 10 crédits par minute, ou utilise les minutes d'appel que vous avez achetées, et vous n'en avez pas assez pour le moment. Rechargez pour lancer un appel, ou continuez à écrire et Aria construira cela avec vous ici.",
       "getMinutes": "Obtenir des crédits",
       "keepTyping": "Continuer à écrire",
       "intro": {
