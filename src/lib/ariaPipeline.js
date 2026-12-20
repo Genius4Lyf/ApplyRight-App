@@ -205,7 +205,14 @@ export function createPipelineSession(
       speaking = true;
       state('speaking');
       const p = audioEl.play?.();
-      if (p && typeof p.catch === 'function') p.catch(() => resolve(false));
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          // The browser wouldn't play her voice (an autoplay rule). Say so rather than
+          // carry on in silence; her words are still on screen.
+          safely(onError, { code: 'AUDIO_BLOCKED', message: err?.message });
+          resolve(false);
+        });
+      }
     });
 
   const interrupt = () => {
@@ -311,6 +318,7 @@ export function createPipelineSession(
     }
 
     if (data?.audio) await play(data.audio, data.audioType);
+    else if (data?.voiceFailed) safely(onError, { code: 'VOICE_FAILED' });
     speaking = false;
     if (stopped) return;
     state('listening');
@@ -433,7 +441,13 @@ export function createPipelineSession(
       const AC = deps.AudioContextCtor;
       if (AC) {
         ctx = new AC();
-        ctx.resume?.();
+        // A context made outside a tap can start suspended (Safari, and Chrome on a page
+        // that hasn't been tapped). Wait for it to wake before relying on it.
+        try {
+          await ctx.resume?.();
+        } catch {
+          /* checked below */
+        }
         const src = ctx.createMediaStreamSource(localStream);
         analyser = ctx.createAnalyser();
         analyser.fftSize = 1024;
@@ -446,7 +460,11 @@ export function createPipelineSession(
 
     audioEl = deps.createAudio();
     try {
-      if (ctx) {
+      // Her voice only goes through the audio context when the context is running. Once an
+      // element is wired into a context, a suspended context silences it completely, which
+      // is how a call could open with ARIA's words on screen and no sound (GENIUS, Dec 20
+      // 2026). Played straight, the voice still works; only the circle's pulse is lost.
+      if (ctx && (ctx.state === undefined || ctx.state === 'running')) {
         // Her voice goes to the speaker AND to a stream the call screen's circle can read.
         const out = ctx.createMediaElementSource(audioEl);
         dest = ctx.createMediaStreamDestination();

@@ -36,6 +36,13 @@ const REC = { experience: 6, project: 4 };
 // The interview's turn cap, sent so the wrap-up writes the description now.
 const TURN_CAP = 10;
 
+// What the call screen says when the call carries on through a problem.
+const CALL_WARNINGS = {
+  VOICE_FAILED: 'voiceFailed',
+  AUDIO_BLOCKED: 'audioBlocked',
+  TURN_FAILED: 'turnFailed',
+};
+
 const BuildCall = ({
   draftId,
   careerStage = null,
@@ -89,6 +96,7 @@ const BuildCall = ({
   const segmentRef = useRef([]);
   const openedRef = useRef(false);
   const startedRef = useRef(false);
+  const warned = useRef(new Set());
 
   const setFocus = (next) => {
     focusRef.current = next;
@@ -301,7 +309,16 @@ const BuildCall = ({
         if (reason === END_REASONS.DROPPED) toast.error(t('ariaStudio.ariaLive.buildCall.dropped'));
         latest.current.onClose?.({ reason, opened: openedRef.current || null });
       },
-      onError: (err) => console.error('[BuildCall]', err),
+      onError: (err) => {
+        console.error('[BuildCall]', err);
+        // Problems the call carries on through, said once each per call so a silent ARIA
+        // never looks like a working one.
+        const key = CALL_WARNINGS[err?.code];
+        if (key && !warned.current.has(err.code)) {
+          warned.current.add(err.code);
+          toast.error(t(`ariaStudio.ariaLive.buildCall.${key}`));
+        }
+      },
     });
     callRef.current = controller;
     try {

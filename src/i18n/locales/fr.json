@@ -5660,7 +5660,10 @@
         "label": "Votre CV",
         "dropped": "L'appel a été coupé. Tout ce qui a été enregistré est sur votre CV.",
         "noMinutes": "Vous n'avez pas assez de crédits pour un appel. Rechargez pour construire votre CV en appel.",
-        "price": "{{n}} crédits par minute. L'attente est gratuite."
+        "price": "{{n}} crédits par minute. L'attente est gratuite.",
+        "voiceFailed": "La voix d'ARIA n'est pas passée. Ses mots s'affichent à l'écran, et un administrateur peut tester sa voix dans les Paramètres.",
+        "audioBlocked": "Votre navigateur a bloqué la voix d'ARIA. Activez le son, ou autorisez le son pour ce site, puis réessayez.",
+        "turnFailed": "ARIA n'a pas compris. Répétez, s'il vous plaît."
       }
     },
     "sectionCoach": {
