@@ -4428,14 +4428,19 @@
       "heresThePlan": "Voici le plan",
       "sixSections": "Six sections. On les fera une à la fois, et je vous poserai des questions — vous ne serez jamais face à une page blanche.",
       "settingUp": "Préparation…",
-      "startBuilding": "Commencer",
+      "startBuilding": "Partir de zéro",
       "or": "ou",
-      "uploadTitle": "Vous avez déjà un CV ?",
-      "uploadBody": "Importez-le et je le lirai, mot pour mot.",
-      "uploadCost": "{{n}} cr"
+      "uploadTitle": "Importer mon CV",
+      "uploadBody": "Je le reprends mot pour mot.",
+      "uploadCost": "{{n}} crédits",
+      "title": "Comment voulez-vous commencer ?",
+      "body": "Écrivez votre CV avec moi depuis le début, ou apportez celui que vous avez déjà.",
+      "startHint": "Une question à la fois, jamais de page blanche",
+      "free": "Gratuit"
     },
     "projectType": {
-      "whatKind": "De quel type de projet s'agit-il ?"
+      "whatKind": "De quel type de projet s'agit-il ?",
+      "body": "Les projets sont facultatifs, mais ils font ressortir un CV de débutant."
     },
     "contactSave": {
       "eyebrow": "Les garder pour la prochaine fois ?",
@@ -4501,7 +4506,8 @@
       "summary": {
         "whatItIs": "Les deux ou trois lignes du haut qui décident si l'on lit la suite.",
         "withAria": "Vous n'êtes pas obligé de l'écrire vous-même. Dites-moi qui vous êtes et ce que vous cherchez, et je la rédige à partir de tout ce que vous m'avez déjà donné — ensuite, changez le moindre mot qui vous déplaît."
-      }
+      },
+      "stepOf": "{{n}} sur {{total}}"
     },
     "pinnedEntry": {
       "liveStatus": "Aria travaille activement sur cette entrée",
@@ -4946,8 +4952,12 @@
       "oneThingFirst": "Une chose avant tout",
       "areYouAiming": "Visez-vous un poste précis ? Si vous le collez ici, je façonnerai chaque section autour de ce que cet employeur demande vraiment.",
       "yesIHaveOne": "Oui, j'en ai un",
-      "notYet": "Pas encore — construire un CV solide et polyvalent",
-      "addLater": "Vous pourrez ajouter un poste plus tard, et adapter ce CV à autant de postes que vous voulez."
+      "notYet": "Pas encore",
+      "addLater": "Vous pourrez ajouter un poste plus tard, et adapter ce CV à autant de postes que vous voulez.",
+      "title": "Visez-vous un poste précis ?",
+      "body": "Collez l'offre et j'adapterai chaque section à ce que cet employeur recherche.",
+      "yesHint": "Collez l'offre d'emploi",
+      "notYetHint": "Construire un CV polyvalent solide"
     },
     "skillsFix": {
       "heading": "Compétences que ce poste demande",
@@ -5159,7 +5169,7 @@
       "upload": {
         "eyebrow": "Votre CV",
         "prompt": "Envoyez-moi le CV que vous avez déjà et je l’intégrerai à cette session.",
-        "verbatimNote": "Je le reprends exactement tel que vous l’avez écrit — rien n’est réécrit. Nous l’améliorerons ensuite ensemble.",
+        "verbatimNote": "Je le reprends tel que vous l'avez écrit. Nous l'améliorerons ensemble ensuite.",
         "submit": "Lire mon CV",
         "busy": "Lecture de votre CV…",
         "typeInstead": "Je préfère le saisir moi-même",
@@ -5175,7 +5185,8 @@
         "nEducation_one": "{{count}} diplôme",
         "nEducation_other": "{{count}} diplômes",
         "nSkills_one": "{{count}} compétence",
-        "nSkills_other": "{{count}} compétences"
+        "nSkills_other": "{{count}} compétences",
+        "title": "Envoyez-moi votre CV"
       },
       "careerStage": {
         "heading": "Où en êtes-vous dans votre carrière ?",
@@ -5185,6 +5196,11 @@
           "grad": "Étudiant·e / jeune diplômé·e",
           "experienced": "Expérimenté·e",
           "changer": "En reconversion"
+        },
+        "hints": {
+          "grad": "NYSC, SIWES et premiers emplois comptent",
+          "experienced": "Quelques années d'expérience derrière vous",
+          "changer": "Vers un nouveau domaine"
         }
       },
       "cvForJob": "CV pour {{jobTitle}}",
@@ -5268,7 +5284,8 @@
         "internship": "Stage",
         "partTime": "Temps partiel / informel",
         "volunteer": "Bénévolat / leadership associatif",
-        "coursework": "Travaux de cours"
+        "coursework": "Travaux de cours",
+        "internshipHint": "Y compris NYSC et SIWES"
       },
       "educationNoBullets": "Enregistré — le diplôme est complet. La formation ne prend pas de puces comme un poste.",
       "nextEntry": {

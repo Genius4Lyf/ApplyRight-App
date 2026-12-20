@@ -5190,6 +5190,7 @@ const StudioChat = ({
                     busy={roleBusy}
                     skip={nextSection.skip}
                     skipLabel={nextSection.skipLabel}
+                    status={progress.status}
                   />
                 </AriaCard>
               )}

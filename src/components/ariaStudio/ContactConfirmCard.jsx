@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AriaCard from './AriaCard';
+import { CardHeading } from './CardTop';
 import { loadPhoto, PHOTO_ACCEPT_ATTR } from '../../utils/cvPhoto';
 import PhotoFramer from './PhotoFramer';
-import CardEyebrow from './CardEyebrow';
-import SectionIcon from './SectionIcon';
 import HintedLabel from '../HintedLabel';
 
 const FIELDS = [
@@ -119,15 +118,14 @@ const ContactConfirmCard = ({ personalInfo = {}, onConfirm, onChange, saving }) 
     return (
       <AriaCard cardKey="contactedit">
         <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <CardEyebrow
-            icon={
-              <SectionIcon section="contact" className="w-3.5 h-3.5 inline-block align-middle" />
+          <CardHeading
+            section="contact"
+            title={
+              isEmpty
+                ? t('ariaStudio.contactConfirm.howReachYou')
+                : t('ariaStudio.contactConfirm.yourDetails')
             }
-          >
-            {isEmpty
-              ? t('ariaStudio.contactConfirm.howReachYou')
-              : t('ariaStudio.contactConfirm.yourDetails')}
-          </CardEyebrow>
+          />
 
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {FIELDS.map((field) => (
@@ -290,11 +288,7 @@ const ContactConfirmCard = ({ personalInfo = {}, onConfirm, onChange, saving }) 
   return (
     <AriaCard cardKey="contactconfirm">
       <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <CardEyebrow
-          icon={<SectionIcon section="contact" className="w-3.5 h-3.5 inline-block align-middle" />}
-        >
-          {t('ariaStudio.contactConfirm.reviewDetails')}
-        </CardEyebrow>
+        <CardHeading section="contact" title={t('ariaStudio.contactConfirm.reviewDetails')} />
 
         {/* Every control in this grid is font-mono, and that is structural. index.css
             forces non-mono text inside an Aria card to 17px !important below 640px, and

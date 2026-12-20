@@ -16,7 +16,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import i18n from '../../i18n';
 import { EXPERIENCE_TYPES, SECTION_INTRO } from '../../lib/sectionIntro';
 import { SECTION_RESEARCH } from '../../lib/sectionResearch';
-import { PROJECT_TYPES } from '../../lib/studioFlow';
+import { BUILD_SECTIONS, PROJECT_TYPES } from '../../lib/studioFlow';
 import SectionIntroCard from './SectionIntroCard';
 
 afterEach(cleanup);
@@ -196,35 +196,26 @@ describe('SectionIntroCard — sections with no brief', () => {
   });
 });
 
-describe('SectionIntroCard — the illustration', () => {
-  it('shows the section art, hidden from assistive tech', () => {
-    mount({ section: 'experience' });
+describe('SectionIntroCard — Duet style', () => {
+  // No drawings on ARIA's cards and no call mid-chat (GENIUS, Dec 19 2026). The six
+  // sections show as a stepper instead, every one of them.
+  it('shows all six sections in the stepper, with no drawing', () => {
+    const { container } = mount({ section: 'experience' });
 
-    const art = screen.getByTestId('section-art-experience');
-    expect(art.getAttribute('aria-hidden')).toBe('true');
-    // Everything the drawing depicts, the brief says in words — so it never needs alt text.
-    expect(art.textContent).toBe('');
+    expect(container.querySelectorAll('.ar-stepper li')).toHaveLength(BUILD_SECTIONS.length);
+    expect(container.querySelector('.section-art')).toBeNull();
+    expect(screen.getByText(t('ariaStudio.sectionIntro.stepOf', { n: 2, total: 6 }))).toBeTruthy();
   });
 
-  it('has a distinct illustration for every section it covers', () => {
-    const arts = Object.values(SECTION_INTRO).map((s) => s.art);
-    expect(new Set(arts).size).toBe(arts.length);
-  });
-});
+  it('ticks the sections already done', () => {
+    const { container } = mount({ section: 'experience', status: { contact: true } });
 
-// Voice mode: the whole-CV call is a quiet second way in, with its price shown before
-// anything is charged (8 credits a minute, owner's decision 2026-12-19).
-describe('the call option', () => {
-  it('is absent unless the call is on', () => {
+    expect(container.querySelectorAll('.ar-stepper-done')).toHaveLength(1);
+    expect(container.querySelectorAll('.ar-stepper-here')).toHaveLength(1);
+  });
+
+  it('offers no call', () => {
     mount();
     expect(screen.queryByText(t('ariaStudio.ariaLive.buildCall.cta'))).toBeNull();
-  });
-
-  it('shows the button and its price, and opens the call', () => {
-    const onCall = vi.fn();
-    mount({ onCall });
-    fireEvent.click(screen.getByText(t('ariaStudio.ariaLive.buildCall.cta')));
-    expect(onCall).toHaveBeenCalled();
-    expect(screen.getByText('8 credits a minute. Time on hold is free.')).toBeTruthy();
   });
 });

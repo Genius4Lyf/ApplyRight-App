@@ -3,13 +3,22 @@ import React, { useRef, useState, useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import AriaCard from './AriaCard';
+import { CardHeading } from './CardTop';
 import AriaThinking from '../cv/AriaThinking';
 import AriaOrbit from '../cv/AriaOrbit';
 import useOrbitSize from '../../hooks/useOrbitSize';
 import CVService from '../../services/cv.service';
 import { costForActionTier } from '../../lib/models';
 import { SPRING_CARD } from '../../lib/ariaMotion';
-import { Link2, ExternalLink, MapPin, Banknote, Briefcase, CalendarDays } from 'lucide-react';
+import {
+  Link2,
+  ExternalLink,
+  MapPin,
+  Banknote,
+  Briefcase,
+  CalendarDays,
+  Target,
+} from 'lucide-react';
 
 // The job comes from an inline role+description FORM Aria conjures — not the chat
 // textarea. Mirrors the CV Builder's TargetChat form (ATSCoachPanel's TargetChat):
@@ -439,9 +448,7 @@ const JobCaptureCard = ({
   // ── Form ──
   return shell(
     <>
-      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-        {t('ariaStudio.jobCapture.theJob')}
-      </p>
+      <CardHeading icon={Target} title={t('ariaStudio.jobCapture.theJob')} />
 
       {allowLink && (
         <div className="mt-3">

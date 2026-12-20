@@ -76,13 +76,16 @@ describe('CareerStageAskCard — the choice still works', () => {
 
     openBrief();
     CAREER_STAGES.forEach((s) => {
-      const btn = screen.getByRole('button', { name: t(s.labelKey) });
+      // The row's name carries its note after the label.
+      const btn = screen.getByRole('button', { name: new RegExp(`^${t(s.labelKey)}`) });
       expect(btn).toBeTruthy();
       // The brief explains the stages; the buttons are what actually sets one.
       expect(brief().contains(btn)).toBe(false);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: t(CAREER_STAGES[0].labelKey) }));
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^${t(CAREER_STAGES[0].labelKey)}`) })
+    );
     expect(onPick).toHaveBeenCalledWith(CAREER_STAGES[0].k);
   });
 
@@ -94,10 +97,10 @@ describe('CareerStageAskCard — the choice still works', () => {
     expect(onSkip).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the illustration, hidden from assistive tech', () => {
-    mount();
+  it('draws one icon and no illustration', () => {
+    const { container } = mount();
 
-    const art = screen.getByTestId('section-art-career-stage');
-    expect(art.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelectorAll('.ar-card-icon')).toHaveLength(1);
+    expect(container.querySelector('.section-art')).toBeNull();
   });
 });

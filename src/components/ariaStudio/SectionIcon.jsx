@@ -38,10 +38,10 @@ const ICONS = {
 
 // `aria-hidden` by default: every place this renders, the section's name is already in the
 // text beside it, so announcing the icon would just read the label twice.
-const SectionIcon = ({ section, className = 'w-4 h-4' }) => {
+const SectionIcon = ({ section, className = 'w-4 h-4', strokeWidth }) => {
   const Glyph = ICONS[section];
   if (!Glyph) return null;
-  return <Glyph className={className} aria-hidden="true" />;
+  return <Glyph className={className} strokeWidth={strokeWidth} aria-hidden="true" />;
 };
 
 export default SectionIcon;
