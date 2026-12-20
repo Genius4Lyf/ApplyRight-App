@@ -27,6 +27,8 @@ const MIN_CLIP_MS = 450;
 const MAX_CLIP_MS = 60000;
 // The mic keeps recording this long after the button is let go, so the last word lands.
 const RELEASE_TAIL_MS = 220;
+// How long the call waits for the browser to start its audio before going on without it.
+const RESUME_WAIT_MS = 400;
 const VAD_TICK_MS = 50;
 
 const pickMimeType = (MR) => {
@@ -443,8 +445,13 @@ export function createPipelineSession(
         ctx = new AC();
         // A context made outside a tap can start suspended (Safari, and Chrome on a page
         // that hasn't been tapped). Wait for it to wake before relying on it.
+        // Not for long, though: a context the browser won't start yet leaves resume()
+        // pending until the next tap, and the call must not wait on it.
         try {
-          await ctx.resume?.();
+          await Promise.race([
+            Promise.resolve(ctx.resume?.()),
+            new Promise((resolve) => setTimeout(resolve, RESUME_WAIT_MS)),
+          ]);
         } catch {
           /* checked below */
         }

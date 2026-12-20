@@ -331,13 +331,26 @@ const BuildCall = ({
         toast.error(t('ariaStudio.ariaLive.buildCall.noMinutes'));
         onGetMinutes?.();
       } else {
+        console.error('[BuildCall] could not start', err);
         const failure =
           err?.code === 'MIC_DENIED'
             ? 'micDenied'
-            : err?.response?.status === 503 || code === 'BUILD_CALL_UNAVAILABLE'
-              ? 'unavailable'
-              : 'couldntStart';
-        toast.error(t(`ariaStudio.ariaLive.start.${failure}`));
+            : code === 'CALL_IN_PROGRESS'
+              ? 'callInProgress'
+              : err?.response?.status === 503 || code === 'BUILD_CALL_UNAVAILABLE'
+                ? 'unavailable'
+                : 'couldntStart';
+        // With the reason underneath, so a failure can be traced from a screenshot.
+        const reason =
+          failure === 'couldntStart'
+            ? [err?.response?.status, code || err?.response?.data?.message || err?.message]
+                .filter(Boolean)
+                .join(' · ')
+            : '';
+        toast.error(
+          t(`ariaStudio.ariaLive.start.${failure}`),
+          reason ? { description: reason } : undefined
+        );
       }
       callRef.current = null;
       controller.stop();

@@ -366,3 +366,39 @@ describe('ARIA is never silently silent', () => {
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'AUDIO_BLOCKED' }));
   });
 });
+
+describe('a browser that will not start its audio yet', () => {
+  it('opens the call anyway instead of waiting on the audio context', async () => {
+    class StuckCtx extends FakeCtx {
+      constructor() {
+        super();
+        this.state = 'suspended';
+      }
+      resume() {
+        return new Promise(() => {}); // pending until a tap that never comes
+      }
+    }
+    const onAriaText = vi.fn();
+    const session = createPipelineSession(
+      { reservationId: 'r1', preferTalkMode: 'hold', onAriaText },
+      {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getAudioTracks: () => [{ enabled: true, stop() {} }],
+          getTracks: () => [{ stop() {} }],
+        }),
+        AudioContextCtor: StuckCtx,
+        MediaRecorderCtor: FakeRecorder,
+        createAudio: () => audio,
+        post,
+        createObjectURL: () => 'blob:x',
+        revokeObjectURL: () => {},
+        now: () => clock,
+      }
+    );
+    const p = session.start();
+    await vi.advanceTimersByTimeAsync(500);
+    await p;
+    expect(onAriaText).toHaveBeenCalledWith('Hi, I am ARIA.');
+    expect(audio.play).toHaveBeenCalled();
+  });
+});

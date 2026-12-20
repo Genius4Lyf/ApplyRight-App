@@ -5529,6 +5529,7 @@
       },
       "start": {
         "couldntStart": "Aria couldn't get the call going. Give it another go in a moment — nothing has been charged.",
+        "callInProgress": "Your last call is still closing. Give it a minute, then tap the call again. Nothing has been charged.",
         "micDenied": "Your browser is blocking the microphone. Allow it for this site, then tap the call again.",
         "unavailable": "Calls are unavailable right now. Nothing has been charged — carry on typing and Aria will build this with you here."
       },

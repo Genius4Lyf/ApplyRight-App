@@ -5525,6 +5525,7 @@
       },
       "start": {
         "couldntStart": "Aria n'a pas réussi à démarrer l'appel. Réessayez dans un instant — rien n'a été facturé.",
+        "callInProgress": "Votre dernier appel se termine encore. Attendez une minute, puis relancez l'appel. Rien n'a été facturé.",
         "micDenied": "Votre navigateur bloque le microphone. Autorisez-le pour ce site, puis relancez l'appel.",
         "unavailable": "Les appels sont indisponibles pour le moment. Rien n'a été facturé — continuez à écrire et Aria construira ceci avec vous ici."
       },
