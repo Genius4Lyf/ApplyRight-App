@@ -44,13 +44,19 @@ export const isAriaLiveSupported = () => isRealtimeSupported();
 export const CALL_CREDITS_PER_MINUTE = 10;
 
 // Whether the whole-CV call (voice mode, stage 3) is on: it needs the three-part engine,
-// which admin switches on. Asked once per page load; a failure reads as off.
+// which admin switches on. A yes is kept for the page load. A no, or a failure, is asked
+// again next time: it used to be kept too, so switching the engine on in Admin left the
+// Call option hidden until the page was reloaded (GENIUS, Dec 20 2026).
 let buildCallCheck = null;
 export const isBuildCallAvailable = () => {
   if (!buildCallCheck) {
     buildCallCheck = api
       .get('/aria-live/engine')
-      .then((res) => !!res?.data?.buildCall)
+      .then((res) => {
+        const on = !!res?.data?.buildCall;
+        if (!on) buildCallCheck = null;
+        return on;
+      })
       .catch(() => {
         buildCallCheck = null;
         return false;
