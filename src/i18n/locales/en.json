@@ -5854,6 +5854,11 @@
       "settingUp": "Setting up…",
       "callAria": "Build my CV on a call with ARIA",
       "chatAria": "Build my CV by chatting with ARIA"
+    },
+    "newCvPill": {
+      "title": "New CV",
+      "progress": "{{done}} of {{total}} done",
+      "aria": "New CV, {{done}} of {{total}} sections done. Open CV health"
     }
   },
   "seo": {

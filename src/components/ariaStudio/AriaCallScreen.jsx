@@ -46,7 +46,7 @@ const ControlButton = ({ label, pressed, disabled, onClick, children, strong = f
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
-      className={`grid h-[68px] w-[68px] place-items-center rounded-full border transition-colors disabled:opacity-40 ${
+      className={`ar-call-ctl grid h-[68px] w-[68px] place-items-center rounded-full border transition-colors disabled:opacity-40 ${
         pressed
           ? 'border-slate-900 text-slate-900 dark:border-white dark:text-white'
           : 'border-slate-200 text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:text-slate-200'
@@ -55,7 +55,7 @@ const ControlButton = ({ label, pressed, disabled, onClick, children, strong = f
       {children}
     </button>
     <span
-      className={`text-[14px] ${
+      className={`ar-call-label text-[14px] ${
         strong
           ? 'font-semibold text-slate-900 dark:text-white'
           : 'text-slate-500 dark:text-slate-400'
@@ -204,17 +204,17 @@ const AriaCallScreen = ({
               type="button"
               onClick={onCollapse}
               aria-label={t('ariaStudio.ariaLive.screen.collapse')}
-              className="grid h-10 w-10 place-items-center rounded-full text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-900"
+              className="ar-call-icon grid h-10 w-10 place-items-center rounded-full text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-900"
             >
               <ChevronDown className="h-6 w-6" strokeWidth={1.75} />
             </button>
           )}
         </div>
         <div className="text-center">
-          <p className="text-[17px] font-semibold tracking-[0.02em] text-slate-900 dark:text-white">
+          <p className="ar-call-title text-[17px] font-semibold tracking-[0.02em] text-slate-900 dark:text-white">
             ARIA
           </p>
-          <p className="mt-0.5 text-[14px] tabular-nums text-slate-500 dark:text-slate-400">
+          <p className="ar-call-sub mt-0.5 text-[14px] tabular-nums text-slate-500 dark:text-slate-400">
             {holding
               ? t('ariaStudio.ariaLive.screen.onHold')
               : [entryLabel, mmss(elapsedSec)].filter(Boolean).join(' · ')}
@@ -225,7 +225,7 @@ const AriaCallScreen = ({
             <button
               type="button"
               onClick={onCloseHold}
-              className="text-[15px] text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
+              className="ar-call-sub text-[15px] text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
             >
               {t('ariaStudio.ariaLive.screen.close')}
             </button>
@@ -233,7 +233,9 @@ const AriaCallScreen = ({
           {secondsLeft != null && !holding && (
             <span
               className={`text-[14px] tabular-nums ${
-                low ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'
+                low
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'ar-call-sub text-slate-500 dark:text-slate-400'
               }`}
             >
               {secondsLeft >= 60
@@ -256,7 +258,7 @@ const AriaCallScreen = ({
         <div className="flex flex-[0.9] items-center justify-center">
           <div
             ref={circleRef}
-            className="grid h-[148px] w-[148px] place-items-center rounded-full bg-slate-900 transition-transform duration-100 sm:h-[168px] sm:w-[168px] dark:bg-slate-800"
+            className="ar-call-orb grid h-[148px] w-[148px] place-items-center rounded-full bg-slate-900 transition-transform duration-100 sm:h-[168px] sm:w-[168px] dark:bg-slate-800"
           >
             <span className="aria-call-mark" data-speaking={state === 'speaking'}>
               <span className="aria-call-mark-ring" />
@@ -268,13 +270,13 @@ const AriaCallScreen = ({
         <div className="w-full max-w-[520px] flex-1">
           <p
             aria-live="polite"
-            className={`font-sans tracking-[-0.01em] text-slate-900 dark:text-white ${
+            className={`ar-call-line font-sans tracking-[-0.01em] text-slate-900 dark:text-white ${
               long ? 'text-[22px] leading-[1.35]' : 'text-[27px] leading-[1.3] sm:text-[30px]'
             }`}
           >
             {ariaLine}
           </p>
-          <div className="mt-5 flex min-h-[22px] items-center gap-2.5 text-[16px] text-slate-500 dark:text-slate-400">
+          <div className="ar-call-sub mt-5 flex min-h-[22px] items-center gap-2.5 text-[16px] text-slate-500 dark:text-slate-400">
             {status}
           </div>
         </div>
@@ -286,7 +288,7 @@ const AriaCallScreen = ({
           className="pointer-events-none absolute inset-x-0 top-[124px] flex justify-center"
           aria-hidden="true"
         >
-          <div className="grid h-[72px] w-[72px] place-items-center rounded-full bg-slate-900 dark:bg-slate-800">
+          <div className="ar-call-orb grid h-[72px] w-[72px] place-items-center rounded-full bg-slate-900 dark:bg-slate-800">
             <span className="aria-call-mark scale-[0.62]">
               <span className="aria-call-mark-ring" />
               <span className="aria-call-mark-dot" />
@@ -329,7 +331,7 @@ const AriaCallScreen = ({
                   if (e.key === ' ' || e.key === 'Enter') release();
                 }}
                 style={{ touchAction: 'none', WebkitTouchCallout: 'none' }}
-                className={`grid h-[104px] w-[104px] place-items-center rounded-full bg-slate-900 text-white transition-transform duration-150 disabled:opacity-40 dark:bg-white dark:text-slate-900 ${
+                className={`ar-call-primary grid h-[104px] w-[104px] place-items-center rounded-full bg-slate-900 text-white transition-transform duration-150 disabled:opacity-40 dark:bg-white dark:text-slate-900 ${
                   pressing ? 'scale-[0.94]' : ''
                 }`}
               >
@@ -346,7 +348,7 @@ const AriaCallScreen = ({
                 aria-pressed={muted}
                 disabled={connecting}
                 onClick={onToggleMute}
-                className="grid h-[104px] w-[104px] place-items-center rounded-full bg-slate-900 text-white transition-colors disabled:opacity-40 dark:bg-white dark:text-slate-900"
+                className="ar-call-primary grid h-[104px] w-[104px] place-items-center rounded-full bg-slate-900 text-white transition-colors disabled:opacity-40 dark:bg-white dark:text-slate-900"
               >
                 {muted ? (
                   <MicOff className="h-8 w-8" strokeWidth={1.75} />
@@ -355,7 +357,7 @@ const AriaCallScreen = ({
                 )}
               </button>
             )}
-            <span className="text-[15px] font-semibold text-slate-900 dark:text-white">
+            <span className="ar-call-title text-[15px] font-semibold text-slate-900 dark:text-white">
               {holdMode
                 ? t('ariaStudio.ariaLive.screen.holdToTalk')
                 : muted
@@ -378,7 +380,7 @@ const AriaCallScreen = ({
             animate={reduce ? { opacity: 1 } : { y: 0 }}
             exit={reduce ? { opacity: 0 } : { y: '100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 34 }}
-            className="absolute inset-x-0 bottom-0 flex max-h-[calc(100%-96px)] flex-col overflow-hidden rounded-t-[28px] border-t border-slate-100 bg-white shadow-[0_-18px_40px_-24px_rgba(15,23,42,0.35)] dark:border-slate-800 dark:bg-slate-900"
+            className="ar-call-sheet absolute inset-x-0 bottom-0 flex max-h-[calc(100%-96px)] flex-col overflow-hidden rounded-t-[28px] border-t border-slate-100 bg-white shadow-[0_-18px_40px_-24px_rgba(15,23,42,0.35)] dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex justify-center pb-1 pt-3" aria-hidden="true">
               <span className="h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700" />

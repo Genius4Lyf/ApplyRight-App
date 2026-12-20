@@ -10,7 +10,12 @@ import { Briefcase, Heart } from 'lucide-react';
 import DrawerMenuIcon from '../../components/workspace/DrawerMenuIcon';
 import { AriaStudioProvider, useAriaStudio } from '../../context/AriaStudioContext';
 import { useStudioLayout, studioMainAttrs } from '../../hooks/useStudioLayout';
-import { editorUnlocked, editorJustUnlocked, finishableNow } from '../../lib/studioFlow';
+import {
+  buildProgress,
+  editorUnlocked,
+  editorJustUnlocked,
+  finishableNow,
+} from '../../lib/studioFlow';
 import { useAriaModel } from '../../hooks/useAriaModel';
 import { useJobCoverage } from '../../hooks/useJobCoverage';
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
@@ -21,6 +26,7 @@ import { STUDIO_TAILORING_ENABLED } from '../../lib/studioFeatures';
 import CVService from '../../services/cv.service';
 import StudioChat from '../../components/ariaStudio/StudioChat';
 import EditPillFace from '../../components/ariaStudio/EditPillFace';
+import NewCvPill from '../../components/ariaStudio/NewCvPill';
 import ResumeSessionModal from '../../components/ariaStudio/ResumeSessionModal';
 import StudioArtifactPanel from '../../components/ariaStudio/StudioArtifactPanel';
 import JobTargetPanel from '../../components/ariaStudio/JobTargetPanel';
@@ -85,6 +91,7 @@ const StudioDesk = () => {
     resumable,
     resumeSession,
     dismissResumable,
+    pendingKind,
   } = useAriaStudio();
 
   // The resume offer is a fetch, so the modal's button has to be able to say so.
@@ -548,6 +555,12 @@ const StudioDesk = () => {
 
   // Tapping the score chip goes straight to the section verdicts (insights view).
   const openPanel = () => selectView('insights');
+
+  // The New CV pill: shown through a build session until every section is done, from the
+  // very first card (before the draft exists, it reads 0 of 6). Same count as CV health.
+  const isBuildSession = cvData?.studioKind === 'build' || (!cvData && pendingKind === 'build');
+  const newCvProgress = buildProgress(cvData || {}, cvData?.coachChats?.studio || []);
+  const showNewCvPill = isBuildSession && !newCvProgress.isComplete;
   // The job tracker opens its OWN view — what the job asks for, ticked off — rather than
   // the section verdicts. The two answer different questions: insights is organised by the
   // user's CV, this is organised by the employer's list.
@@ -768,8 +781,21 @@ const StudioDesk = () => {
                 being built, its pill (portalled in by StudioChat) takes the centre and the
                 job steps back to its icon beside it. The slot hides itself while empty. */}
             <div className="min-w-0 flex-1 flex items-center gap-2 sm:justify-center">
-              <TargetJobStrip variant="pill" compact={buildPillUp} model={modelId} />
-              <div ref={setBuildSlot} className="flex min-w-0 flex-1 empty:hidden sm:flex-none" />
+              {/* While a CV is being built, the New CV pill leads: its progress, and a tap
+                  to CV health. The role being built splits off it (see NewCvPill). */}
+              <NewCvPill
+                show={showNewCvPill}
+                done={newCvProgress.done}
+                total={newCvProgress.total}
+                onOpen={openPanel}
+                slotRef={setBuildSlot}
+                pillClass={FLOATING_PILL}
+              />
+              <TargetJobStrip
+                variant="pill"
+                compact={buildPillUp || showNewCvPill}
+                model={modelId}
+              />
             </div>
 
             {/* Every action on the right shares ONE floating pill, so score, JD, Edit and

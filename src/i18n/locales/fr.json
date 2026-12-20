@@ -5850,6 +5850,11 @@
       "settingUp": "Préparation…",
       "callAria": "Créer mon CV en appel avec ARIA",
       "chatAria": "Créer mon CV en discutant avec ARIA"
+    },
+    "newCvPill": {
+      "title": "Nouveau CV",
+      "progress": "{{done}} sur {{total}} terminées",
+      "aria": "Nouveau CV, {{done}} sections sur {{total}} terminées. Ouvrir la santé du CV"
     }
   },
   "seo": {

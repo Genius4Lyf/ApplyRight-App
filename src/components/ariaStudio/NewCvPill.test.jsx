@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+//
+// The New CV pill: progress at a glance, a tap to CV health, and a round bubble while a
+// role's pill sits beside it in the slot.
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+
+import i18n from '../../i18n';
+import NewCvPill from './NewCvPill';
+
+afterEach(cleanup);
+
+const t = (key, opts) => i18n.t(key, opts);
+
+// The page's arrangement: it holds the slot node and something else portals into it.
+const Host = ({ building, onOpen }) => {
+  const [slot, setSlot] = useState(null);
+  return (
+    <>
+      <NewCvPill show done={2} total={6} onOpen={onOpen} slotRef={setSlot} />
+      {building && slot && createPortal(<span>Maintenance Intern</span>, slot)}
+    </>
+  );
+};
+
+describe('NewCvPill', () => {
+  it('shows progress and opens CV health', () => {
+    const onOpen = vi.fn();
+    render(<Host building={false} onOpen={onOpen} />);
+
+    expect(screen.getByText(t('ariaStudio.newCvPill.title'))).toBeTruthy();
+    expect(
+      screen.getByText(t('ariaStudio.newCvPill.progress', { done: 2, total: 6 }))
+    ).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 })));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('pulls in to a round bubble while a role is being built, and grows back after', async () => {
+    const { rerender } = render(<Host building={false} onOpen={vi.fn()} />);
+    rerender(<Host building onOpen={vi.fn()} />);
+    await act(async () => {});
+
+    expect(screen.getByText('Maintenance Intern')).toBeTruthy();
+    expect(screen.queryByText(t('ariaStudio.newCvPill.title'))).toBeNull();
+    // Still the way to CV health, as the bubble.
+    expect(
+      screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }))
+    ).toBeTruthy();
+
+    rerender(<Host building={false} onOpen={vi.fn()} />);
+    await act(async () => {});
+    expect(screen.getByText(t('ariaStudio.newCvPill.title'))).toBeTruthy();
+  });
+
+  it('keeps the slot when the pill is hidden', async () => {
+    const Hidden = () => {
+      const [slot, setSlot] = useState(null);
+      return (
+        <>
+          <NewCvPill show={false} slotRef={setSlot} />
+          {slot && createPortal(<span>Role</span>, slot)}
+        </>
+      );
+    };
+    render(<Hidden />);
+    await act(async () => {});
+    expect(screen.getByText('Role')).toBeTruthy();
+    expect(screen.queryByText(t('ariaStudio.newCvPill.title'))).toBeNull();
+  });
+});

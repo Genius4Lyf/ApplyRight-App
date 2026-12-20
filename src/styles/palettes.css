@@ -326,6 +326,79 @@ html.pal-applyright:not(.dark) .studio-top-fade {
     radial-gradient(1px 1px at 22% 80%, rgba(255, 255, 255, 0.55), transparent 60%) !important;
 }
 
+/* The call, in the ApplyRight theme: the landing page's night sky rather than the light
+   theme's white page in another colour (GENIUS, Dec 19: "the same, just colour change").
+   Navy sky with stars and the hero's flat shapes, ARIA on a cream moon, her words in the
+   heading serif, and the talk button in the landing page's gold. */
+html.pal-applyright:not(.dark) [data-aria-call-screen] {
+  background-color: #0d1728 !important;
+  background-image:
+    radial-gradient(circle at -4% 80%, #f08a6c 0 64px, transparent 65px),
+    radial-gradient(circle at 84% 18%, #ffde3c 0 4px, transparent 5px),
+    radial-gradient(circle at 17% 33.5%, transparent 0 7px, #2f9c8f 8px 10px, transparent 11px),
+    radial-gradient(1.5px 1.5px at 9% 17%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 26% 22%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(2px 2px at 54% 13%, rgba(252, 211, 138, 0.9), transparent 60%),
+    radial-gradient(1.5px 1.5px at 74% 20%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 92% 21%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 33%, rgba(252, 211, 138, 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 4% 37%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 93% 52%, rgba(255, 255, 255, 0.6), transparent 60%),
+    radial-gradient(2px 2px at 89% 60%, rgba(252, 211, 138, 0.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 35% 69%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 58% 68%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 82% 71%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(2px 2px at 79% 72%, rgba(252, 211, 138, 0.7), transparent 60%),
+    linear-gradient(180deg, #0d1728 0%, #16224a 55%, #1c2a5e 100%) !important;
+  color: #ffffff;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-title,
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-line {
+  color: #ffffff !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-line {
+  font-family: var(--font-heading) !important;
+  letter-spacing: 0 !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-sub,
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-label {
+  color: rgb(255 255 255 / 0.7) !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-icon {
+  color: #ffffff !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-icon:hover {
+  background-color: rgb(255 255 255 / 0.08) !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .aria-call-bars {
+  color: #e9a23b !important;
+}
+/* ARIA on a cream moon: the mark is drawn in navy on it, its satellite in gold. */
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-orb {
+  background-color: #fbf5e7 !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-orb .aria-call-mark-ring {
+  border-color: #0d1728 !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-orb .aria-call-mark-dot {
+  background: #0d1728 !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-orb .aria-call-mark-sat {
+  background: #e9a23b !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-primary {
+  background-color: #e9a23b !important;
+  color: #0d1728 !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-ctl {
+  border-color: rgb(255 255 255 / 0.3) !important;
+  color: #ffffff !important;
+}
+html.pal-applyright:not(.dark) [data-aria-call-screen] .ar-call-ctl[aria-pressed='true'] {
+  border-color: #e9a23b !important;
+  color: #e9a23b !important;
+}
+
 /* ARIA's cards in the chat: one clear surface, white on the cream, with a border a shade
    darker than the page, so the text always reads (GENIUS, 2026-12-19: one colour that
    keeps the text very clear, not a different tint per card). */
