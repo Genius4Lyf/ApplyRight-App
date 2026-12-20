@@ -136,6 +136,9 @@ export function createAriaCall({
   onTalkMode,
   // ARIA's current line as she says it, for the call screen's caption.
   onAriaText,
+  // (kind) => void. Whether ARIA heard the caller (the ElevenLabs engine only), for the
+  // call screen's cue. See lib/ariaPipeline.
+  onHeard,
   // When true, ARIA finishing the interview puts the call ON HOLD instead of ending it: the
   // mic goes off, the minute meter stops, and the line stays open so she can read the bullets
   // aloud. onHold({ durationSec }) fires once, with the talking time so far.
@@ -267,6 +270,7 @@ export function createAriaCall({
         }
       },
       onAriaText: (text) => safely(onAriaText, text),
+      onHeard: (kind) => safely(onHeard, kind),
       clientSecret: data.clientSecret,
       model: data.model,
       onState: (s) => safely(onState, s),

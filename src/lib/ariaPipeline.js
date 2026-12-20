@@ -103,6 +103,11 @@ export function createPipelineSession(
     autoGreet = true,
     onAction,
     onBullets,
+    // (kind) => void. Whether ARIA heard the caller, for the call screen's cue:
+    // 'sending' (their answer is on its way), 'heard' (it came back as words), 'missed'
+    // (it came back empty), 'short' (released before there was anything to send),
+    // 'failed' (her hearing failed on the server).
+    onHeard,
   },
   deps = defaultDeps()
 ) {
@@ -151,6 +156,7 @@ export function createPipelineSession(
     }
   };
   const state = (s) => safely(onState, s);
+  const heard = (kind) => safely(onHeard, kind);
 
   const applyMic = () => {
     if (micTrack) micTrack.enabled = !userMuted && !holdMuted;
@@ -173,7 +179,10 @@ export function createPipelineSession(
   const endClip = (send) => {
     if (!recording) return;
     recording = false;
-    sendClip = !!send && deps.now() - clipStartedAt >= MIN_CLIP_MS;
+    const longEnough = deps.now() - clipStartedAt >= MIN_CLIP_MS;
+    sendClip = !!send && longEnough;
+    // A press too short to hold an answer: say so, or the caller is left wondering.
+    if (send && !longEnough && talkMode === 'hold') heard('short');
     try {
       recorder.stop();
     } catch {
@@ -186,6 +195,7 @@ export function createPipelineSession(
     const blob = new Blob(chunks, { type });
     chunks = [];
     if (sendClip && blob.size > 0 && !stopped && !holdMuted) {
+      heard('sending');
       turn({ clip: blob, type });
     } else if (!speaking && !busy && !stopped) {
       state('listening');
@@ -303,8 +313,14 @@ export function createPipelineSession(
         safely(onError, { code: 'CONNECTION_LOST', message: 'call ended on the server' });
         return;
       }
-      // Recoverable: the call carries on and the user can simply say it again.
-      safely(onError, { code: 'TURN_FAILED', message: err?.message });
+      // Recoverable: the call carries on and the user can simply say it again. When it was
+      // speech to text that failed, the call screen says she couldn't hear them.
+      const hearingFailed = !!clip && err?.response?.data?.code === 'HEARING_FAILED';
+      if (clip) heard(hearingFailed ? 'failed' : 'missed');
+      safely(onError, {
+        code: hearingFailed ? 'HEARING_FAILED' : 'TURN_FAILED',
+        message: [status, err?.response?.data?.sttStatus, err?.message].filter(Boolean).join(' · '),
+      });
       safely(onAriaText, null);
       state('listening');
       return;
@@ -319,6 +335,10 @@ export function createPipelineSession(
       const t = { role: 'candidate', text: userText };
       transcript.push(t);
       safely(onCaption, t);
+      heard('heard');
+    } else if (clip) {
+      // Their clip came back with no words in it: say so, so they try again.
+      heard('missed');
     }
     if (!ariaText) {
       state('listening');
@@ -359,9 +379,29 @@ export function createPipelineSession(
     return Math.sqrt(sum / levelData.length);
   };
 
+  // Hands-free hears the caller through the audio context. A context the browser hasn't
+  // started reads silence forever, so the call would never send a word. Say so once, and
+  // wake it on the next tap.
+  let listenBlockedSaid = false;
+  const wakeOnTap = () => {
+    if (stopped || !ctx || ctx.state !== 'suspended') return;
+    try {
+      ctx.resume?.();
+    } catch {
+      /* the next tap tries again */
+    }
+  };
+
   const vadTick = () => {
     if (stopped || talkMode !== 'hands-free' || holdMuted || userMuted || speaking || busy) {
       voiceSince = 0;
+      return;
+    }
+    if (ctx && ctx.state === 'suspended') {
+      if (!listenBlockedSaid) {
+        listenBlockedSaid = true;
+        safely(onError, { code: 'LISTEN_BLOCKED' });
+      }
       return;
     }
     const now = deps.now();
@@ -532,6 +572,9 @@ export function createPipelineSession(
     recorder.onstop = onRecorded;
 
     vadTimer = setInterval(vadTick, VAD_TICK_MS);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('pointerdown', wakeOnTap, { capture: true });
+    }
     safely(onTalkMode, talkMode, { rejected: false });
     if (autoGreet) await turn({ greet: true });
     else state('listening');
@@ -540,6 +583,9 @@ export function createPipelineSession(
   const stop = () => {
     stopped = true;
     if (vadTimer) clearInterval(vadTimer);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('pointerdown', wakeOnTap, { capture: true });
+    }
     if (releaseTimer) clearTimeout(releaseTimer);
     if (inFlight) inFlight.abort();
     try {

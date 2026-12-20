@@ -1020,7 +1020,8 @@ const AdminSettings = () => {
 };
 
 // TRY ARIA'S CALL VOICE. Runs a call's first turn once on the server: her words from the
-// text model, then her voice from ElevenLabs. Plays the voice here, and says which step
+// text model, then her voice from ElevenLabs, then her hearing (her own line sent back
+// through speech to text, the step a caller's answer goes through). Plays the voice here, and says which step
 // failed and what the provider answered, because a live call carries on in silence and
 // only the server log knows why (GENIUS, Dec 20 2026).
 function AriaVoiceTest() {
@@ -1074,6 +1075,13 @@ function AriaVoiceTest() {
               ? 'Her voice: working. You should hear her now.'
               : `Her voice: failed. ${result.voice?.error || ''}`}
           </p>
+          {result.hearing && (
+            <p className={result.hearing.ok ? 'text-emerald-700' : 'text-red-600'}>
+              {result.hearing.ok
+                ? `Her hearing: working. She heard "${result.hearing.text}"`
+                : `Her hearing: failed. ${result.hearing.error || ''} If this says 401 or missing permissions, turn on Speech to Text for this key in ElevenLabs.`}
+            </p>
+          )}
         </div>
       )}
     </div>

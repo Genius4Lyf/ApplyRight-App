@@ -11,6 +11,7 @@ import { bankFailureReason } from '../../lib/callRecovery';
 import { createAriaCall, END_REASONS } from '../../lib/ariaLive';
 import { choosePicks, readAloudInstruction } from '../../lib/ariaPicks';
 import { readTalkMode, writeTalkMode } from '../../lib/ariaTalkMode';
+import useHeardCue from './useHeardCue';
 import { STEP_FOR_FOCUS } from '../../lib/studioFlow';
 import AriaCallScreen from './AriaCallScreen';
 import CallBulletsSheet from './CallBulletsSheet';
@@ -42,6 +43,8 @@ const CALL_WARNINGS = {
   AUDIO_BLOCKED: 'audioBlocked',
   TURN_FAILED: 'turnFailed',
   VOICE_PLAYBACK_FAILED: 'playbackFailed',
+  HEARING_FAILED: 'hearingFailed',
+  LISTEN_BLOCKED: 'listenBlocked',
 };
 
 const BuildCall = ({
@@ -78,6 +81,7 @@ const BuildCall = ({
   const [modePending, setModePending] = useState(false);
   const [pressing, setPressing] = useState(false);
   const [muted, setMuted] = useState(false);
+  const heard = useHeardCue();
   // The entry the call is about right now: { section, sortId, title } or null at the door.
   const [focus, setFocusState] = useState(null);
   // The hold: 'wrapping' | 'picking' | 'generating' | 'results', or null when not on hold.
@@ -286,6 +290,7 @@ const BuildCall = ({
         setModePending(false);
       },
       onAriaText: setAriaLine,
+      onHeard: heard.onHeard,
       onAction: (action) => latest.current.handleAction(action),
       onHold: () => {
         setPressing(false);
@@ -320,7 +325,7 @@ const BuildCall = ({
           // A playback failure carries what the browser said, so it can be traced.
           toast.error(
             t(`ariaStudio.ariaLive.buildCall.${key}`),
-            err.code === 'VOICE_PLAYBACK_FAILED' && err.message
+            (err.code === 'VOICE_PLAYBACK_FAILED' || err.code === 'HEARING_FAILED') && err.message
               ? { description: err.message }
               : undefined
           );
@@ -415,10 +420,12 @@ const BuildCall = ({
       talkMode={modePending ? preferredTalkMode : talkMode}
       modePending={modePending}
       pressing={pressing}
+      heard={heard.cue}
       muted={muted}
       holding={!!hold}
       onTalkModeChange={changeTalkMode}
       onPressTalk={() => {
+        heard.clear();
         if (call?.pressTalk?.()) setPressing(true);
       }}
       onReleaseTalk={() => {
