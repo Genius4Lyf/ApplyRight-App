@@ -5819,6 +5819,24 @@
       "hint": "Tap a colour to see the app change.",
       "close": "Close",
       "done": "Done"
+    },
+    "startChoice": {
+      "call": "Call",
+      "recommended": "Recommended",
+      "callBody": "Talk it through. Your CV fills in as you speak.",
+      "callMinutes": "{{n}} min of call time",
+      "noCallTime": "No call time yet",
+      "chat": "Chat",
+      "chatBody": "Type your answers, one at a time.",
+      "usesCredits": "Uses credits",
+      "getCallTime": "Get call time · from {{price}}",
+      "continueOnChat": "Continue on chat",
+      "continueOnChatWith": "Continue on chat with {{n}} credits",
+      "youreSet": "You're set. Your call time is ready.",
+      "startCall": "Start call",
+      "settingUp": "Setting up…",
+      "callAria": "Build my CV on a call with ARIA",
+      "chatAria": "Build my CV by chatting with ARIA"
     }
   },
   "seo": {

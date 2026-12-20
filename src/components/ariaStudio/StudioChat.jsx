@@ -78,7 +78,11 @@ import SummaryFixCard from './SummaryFixCard';
 import SectionGuidanceCard from './SectionGuidanceCard';
 import SectionIntroCard from './SectionIntroCard';
 import BuildCall from './BuildCall';
-import { isAriaLiveSupported, isBuildCallAvailable } from '../../lib/ariaLive';
+import {
+  CALL_CREDITS_PER_MINUTE,
+  isAriaLiveSupported,
+  isBuildCallAvailable,
+} from '../../lib/ariaLive';
 import SectionIcon from './SectionIcon';
 import ContactSaveCard from './ContactSaveCard';
 import UserService from '../../services/user.service';
@@ -88,6 +92,8 @@ import {
   unsavedContactDetails,
 } from '../../lib/contactSave';
 import BuildRoadmapCard from './BuildRoadmapCard';
+import StartChoiceCard from './StartChoiceCard';
+import { useAccountWallet } from '../../hooks/useAccountWallet';
 import StudioUploadCard from './StudioUploadCard';
 import TargetJobAskCard from './TargetJobAskCard';
 import CareerStageAskCard from './CareerStageAskCard';
@@ -474,6 +480,28 @@ const StudioChat = ({
   // record.
   const [buildCallOn, setBuildCallOn] = useState(false);
   const [buildCallOpen, setBuildCallOpen] = useState(false);
+  // Whether the answer above is in yet. The New CV's first card waits for it, so the plan
+  // card doesn't flash up and then swap for the call-or-chat opener.
+  const [buildCallKnown, setBuildCallKnown] = useState(false);
+
+  // The call-or-chat opener on a New CV (call-first New CV, Dec 2026). 'chat' once they pick
+  // chat, which brings up the plan card; a call goes straight from the opener to the call.
+  const [startChoice, setStartChoice] = useState(null);
+  // Set when they left to buy call time from the opener, so the opener they come back to
+  // can say they're set and offer Start call. Cleared the moment they pick either way.
+  const [callIntent, setCallIntent] = useState(() => {
+    try {
+      return localStorage.getItem('arCallIntent');
+    } catch {
+      return null;
+    }
+  });
+  const [cameBackPaid] = useState(
+    () => new URLSearchParams(window.location.search).get('paid') === '1'
+  );
+  const { entitlement: walletEntitlement, displayCredits } = useAccountWallet(
+    !!localStorage.getItem('token')
+  );
   const [pinMessage, setPinMessage] = useState({ sortId: null, nonce: 0 });
   const [appliedReceipt, setAppliedReceipt] = useState(null);
   const [buildRoundNonce, setBuildRoundNonce] = useState(0);
@@ -2301,7 +2329,7 @@ const StudioChat = ({
   // is handed over. `uploadintent` records the fork in the transcript, so a refresh
   // mid-flow still knows a file is being waited on (see derivePhase).
   const beginBuild = async (intent = 'scratch') => {
-    if (working) return;
+    if (working) return false;
     setWorking(true);
     try {
       // A build launched from a finished analysis already knows the job. build-start takes
@@ -2316,9 +2344,9 @@ const StudioChat = ({
       });
       if (res?.paywall) {
         onPaywall?.();
-        return;
+        return false;
       }
-      if (!res) return; // startBuild already surfaced the failure
+      if (!res) return false; // startBuild already surfaced the failure
       preJobRef.current = null;
       push(
         { who: 'buildintro' },
@@ -2347,6 +2375,7 @@ const StudioChat = ({
             ? t('ariaStudio.chat.beginBuildUpload')
             : t('ariaStudio.chat.beginBuild')
       );
+      return true;
     } finally {
       setWorking(false);
     }
@@ -2652,12 +2681,21 @@ const StudioChat = ({
   };
 
   // ─── The whole-CV call (voice mode, stage 3) ───
-  const isBuildSession = cvData?.studioKind === 'build';
+  // A New CV has no draft yet on its first card (the roadmap creates it), so the session's
+  // declared kind counts too: the call-or-chat opener needs this answer before the draft.
+  const isBuildSession =
+    cvData?.studioKind === 'build' || pendingKind === 'build' || phase === 'build:roadmap';
   useEffect(() => {
-    if (!isBuildSession || !isAriaLiveSupported()) return undefined;
+    if (!isBuildSession) return undefined;
+    if (!isAriaLiveSupported()) {
+      setBuildCallKnown(true);
+      return undefined;
+    }
     let live = true;
     isBuildCallAvailable().then((on) => {
-      if (live) setBuildCallOn(!!on);
+      if (!live) return;
+      setBuildCallOn(!!on);
+      setBuildCallKnown(true);
     });
     return () => {
       live = false;
@@ -2707,6 +2745,61 @@ const StudioChat = ({
       );
       setPhase('build:sections');
     }
+  };
+
+  // ─── The call-or-chat opener ───
+  //
+  // Call time is bought minutes first, then credits at CALL_CREDITS_PER_MINUTE (stage 4).
+  // Under MIN_CALL_MINUTES is too little to build a CV on a call, so the opener offers to
+  // get call time instead. An unknown wallet reads as ready: the call's own 402 is the gate.
+  const MIN_CALL_MINUTES = 5;
+  const callMinutes = walletEntitlement
+    ? Math.floor((walletEntitlement?.ariaCall?.secondsRemaining || 0) / 60) +
+      Math.floor((displayCredits || 0) / CALL_CREDITS_PER_MINUTE)
+    : null;
+  const startChoiceState =
+    callIntent === 'newcv' && cameBackPaid
+      ? 'paid'
+      : callMinutes != null && callMinutes < MIN_CALL_MINUTES
+        ? 'noTime'
+        : 'ready';
+  const showStartChoice = buildCallOn && startChoice !== 'chat' && !buildCallOpen;
+
+  const clearCallIntent = () => {
+    try {
+      localStorage.removeItem('arCallIntent');
+    } catch {
+      /* storage unavailable: nothing to clear */
+    }
+    setCallIntent(null);
+  };
+
+  // Call: create the draft the way Start building does, then open the whole-CV call over
+  // the chat. The chat carries on underneath, so hanging up leaves them where it stopped.
+  const startWithCall = async () => {
+    clearCallIntent();
+    const ok = await beginBuild('scratch');
+    if (ok) setBuildCallOpen(true);
+  };
+
+  // Chat: the plan card, exactly as before the opener existed.
+  const startWithChat = () => {
+    clearCallIntent();
+    setStartChoice('chat');
+  };
+
+  // Get call time: the credits page, coming back here afterwards (BillingReturn adds
+  // ?paid=1) to a fresh New CV whose opener offers Start call.
+  const getCallTime = () => {
+    const returnTo = `${window.location.pathname}${window.location.search}`;
+    try {
+      localStorage.setItem('arCallIntent', 'newcv');
+      localStorage.setItem('arPostCheckout', returnTo);
+      localStorage.setItem('arCheckoutIntent', 'credits');
+    } catch {
+      /* the credits page still works; they just come back to the dashboard */
+    }
+    onNavigate?.('/credits', { state: { returnTo } });
   };
 
   const SECTION_OPENER = {
@@ -4965,7 +5058,20 @@ const StudioChat = ({
 
               {/* ── Build track ── */}
 
-              {ready && phase === 'build:roadmap' && (
+              {ready && phase === 'build:roadmap' && showStartChoice && (
+                <StartChoiceCard
+                  key="start-choice"
+                  state={startChoiceState}
+                  callMinutes={callMinutes}
+                  credits={displayCredits}
+                  onCall={startWithCall}
+                  onChat={startWithChat}
+                  onGetCallTime={getCallTime}
+                  busy={working}
+                />
+              )}
+
+              {ready && phase === 'build:roadmap' && buildCallKnown && !showStartChoice && (
                 <BuildRoadmapCard
                   key="roadmap"
                   status={progress.status}
@@ -5084,7 +5190,6 @@ const StudioChat = ({
                     busy={roleBusy}
                     skip={nextSection.skip}
                     skipLabel={nextSection.skipLabel}
-                    onCall={buildCallOn ? () => setBuildCallOpen(true) : null}
                   />
                 </AriaCard>
               )}
@@ -5582,10 +5687,9 @@ const StudioChat = ({
               onBarOpen={closePinnedCard}
               onBarOpenChange={setBarOpen}
               barCollapseSignal={barCollapse}
-              // Announce the voice feature here, and only here: this coach opens the instant
-              // the entry form is submitted, with the first interview question about to be
-              // asked. Once per account, enforced on the account — see SectionCoach.
-              announceCall
+              // No call from inside a section: the call is chosen once, on the New CV's
+              // first card, or not at all (owner, Dec 2026).
+              offerCall={false}
               entry={{
                 // 'project' routes coachChatTurn to its project framing (type-aware,
                 // problem → role → tech → outcome → link) instead of the job one.
@@ -5712,6 +5816,7 @@ const StudioChat = ({
               key={`coach-${activeFix.entry.sortId}`}
               draftId={draftId}
               dockNode={coachDock}
+              offerCall={false}
               entry={activeFix.entry}
               missingKeywords={activeFix.missingKeywords || []}
               messages={messages}
