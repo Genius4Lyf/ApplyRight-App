@@ -98,6 +98,7 @@ export const MODEL_LABELS = {
   'gpt-5': 'GPT-5.6',
   'gemini-3.5-flash': 'Gemini 3.5 Flash',
   'claude-sonnet-5': 'Claude Sonnet 5',
+  'claude-sonnet-5-5': 'Claude Sonnet 5.5',
   'gpt-6.1-terra': 'GPT-6.1 Terra',
 };
 export const PROVIDER_GLYPH = {
@@ -138,6 +139,25 @@ const TIER_COST_MAPS = {
   advanced: () => AI_MODELS.advancedCreditCosts,
   flagship: () => AI_MODELS.flagshipCreditCosts,
 };
+
+// What one action costs with one MODEL. A model can price an action below its tier (the
+// server sends `creditCosts` on its row: GPT-6.1 Terra writes a bullet for 1 credit where
+// the flagship tier charges 2), so the bullets drawer quotes by model, not by tier.
+export function costForModel(action, modelId) {
+  const own = modelById(modelId)?.creditCosts?.[action];
+  if (Number.isInteger(own) && own >= 0) return own;
+  return costForActionTier(action, tierOf(modelId));
+}
+
+// The bullet writers the drawer offers (owner's decision, Dec 2026): ChatGPT and Claude,
+// one model each, ChatGPT first. Read from the live exposed list, so an admin who hides
+// one takes it out of the drawer too.
+const WRITER_PROVIDERS = ['openai', 'anthropic'];
+export function bulletWriters() {
+  return WRITER_PROVIDERS.map((provider) =>
+    AI_MODELS.models.find((m) => m.provider === provider && m.tier === 'flagship')
+  ).filter(Boolean);
+}
 
 export function costForActionTier(action, tier) {
   const light = CREDIT_COSTS[action];

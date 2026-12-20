@@ -4374,6 +4374,28 @@
     },
     "backToChat": "Retour au chat"
   },
+  "bulletDrawer": {
+    "title": "Rédiger vos puces",
+    "titleSettings": "Comment ARIA rédige vos puces",
+    "balance": "{{n}} crédits",
+    "whoWrites": "Qui les rédige",
+    "basic": "Basique",
+    "perBulletOne": "{{n}} crédit par puce",
+    "perBullet": "{{n}} crédits par puce",
+    "howMany": "Combien",
+    "perJob": "Pour chaque emploi",
+    "perProject": "Pour chaque projet",
+    "fewer": "Moins de puces {{what}}",
+    "more": "Plus de puces {{what}}",
+    "always": "Toujours utiliser ce choix",
+    "alwaysHint": "ARIA ne vous demandera plus. Vous pouvez le modifier depuis n'importe quelle carte de puces.",
+    "write": "Rédiger {{n}} puces · {{cr}} crédits",
+    "save": "Enregistrer",
+    "notNow": "Pas maintenant",
+    "wrote": "{{n}} rédigées avec {{name}} · {{cr}} crédits",
+    "wroteFree": "{{n}} rédigées avec {{name}} · nouvel essai gratuit",
+    "change": "Modifier"
+  },
   "ariaStudio": {
     "studioFlow": {
       "sections": {

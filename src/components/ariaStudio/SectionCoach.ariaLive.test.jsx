@@ -665,9 +665,7 @@ describe('Aria Live — before spending credits on an unfinished call', () => {
     fireEvent.click(await screen.findByText(t('ariaStudio.ariaLive.wrapUp.ask')));
 
     // The default mock answers readyToDraft: true.
-    await waitFor(() =>
-      expect(screen.getByText(t('cvBuilder.askAria.howManyBullets'))).toBeTruthy()
-    );
+    await waitFor(() => expect(screen.getByText(t('bulletDrawer.title'))).toBeTruthy());
     expect(onPush).not.toHaveBeenCalledWith(expect.objectContaining({ who: 'aria', text: 'ok' }));
   });
 });
@@ -791,7 +789,7 @@ describe('Aria Live — when writing the bullets is refused', () => {
     await pressCall();
     talk();
     endCall('aria_finished');
-    await screen.findByText(t('cvBuilder.askAria.howManyBullets'));
+    await screen.findByText(t('bulletDrawer.title'));
   };
 
   const failGenerate = (status, code) => {
@@ -804,19 +802,19 @@ describe('Aria Live — when writing the bullets is refused', () => {
     failGenerate(403, 'INSUFFICIENT_CREDITS');
     await reachPicker();
 
-    fireEvent.click(screen.getByText(t('ariaStudio.sectionCoach.draftCount', { n: 6, cr: 6 })));
+    fireEvent.click(screen.getByText(t('bulletDrawer.write', { n: 6, cr: 6 })));
 
     expect(await screen.findByText(t('ariaStudio.ariaLive.recovery.credits.title'))).toBeTruthy();
     expect(screen.getByText(t('ariaStudio.ariaLive.recovery.getCredits'))).toBeTruthy();
-    // The count controls stay usable — a smaller number may well be affordable.
-    expect(screen.getByText(t('cvBuilder.askAria.howManyBullets'))).toBeTruthy();
+    // The drawer stays open with its counts — a smaller number may well be affordable.
+    expect(screen.getByText(t('bulletDrawer.title'))).toBeTruthy();
   });
 
   it('does not try to sell anything when it is the daily limit', async () => {
     failGenerate(402, 'BUILD_LIMIT_REACHED');
     await reachPicker();
 
-    fireEvent.click(screen.getByText(t('ariaStudio.sectionCoach.draftCount', { n: 6, cr: 6 })));
+    fireEvent.click(screen.getByText(t('bulletDrawer.write', { n: 6, cr: 6 })));
 
     expect(await screen.findByText(t('ariaStudio.ariaLive.recovery.limit.title'))).toBeTruthy();
     expect(screen.queryByText(t('ariaStudio.ariaLive.recovery.getCredits'))).toBeNull();
@@ -826,7 +824,7 @@ describe('Aria Live — when writing the bullets is refused', () => {
     failGenerate(500);
     await reachPicker();
 
-    fireEvent.click(screen.getByText(t('ariaStudio.sectionCoach.draftCount', { n: 6, cr: 6 })));
+    fireEvent.click(screen.getByText(t('bulletDrawer.write', { n: 6, cr: 6 })));
     fireEvent.click(await screen.findByText(t('ariaStudio.ariaLive.recovery.continueChat')));
 
     // Back in the interview, able to type — nothing that was said is lost.
@@ -836,7 +834,7 @@ describe('Aria Live — when writing the bullets is refused', () => {
   it('clears the card on a second, successful attempt', async () => {
     failGenerate(500);
     await reachPicker();
-    fireEvent.click(screen.getByText(t('ariaStudio.sectionCoach.draftCount', { n: 6, cr: 6 })));
+    fireEvent.click(screen.getByText(t('bulletDrawer.write', { n: 6, cr: 6 })));
     await screen.findByText(t('ariaStudio.ariaLive.recovery.network.title'));
 
     CVService.coachGenerateBullets.mockResolvedValue({ bullets: ['Ran the till.'] });

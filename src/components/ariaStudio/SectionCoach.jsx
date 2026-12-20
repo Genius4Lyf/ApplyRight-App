@@ -9,7 +9,9 @@ import { toast } from 'sonner';
 import { Phone } from 'lucide-react';
 import AnswerExamples from './AnswerExamples';
 import CVService from '../../services/cv.service';
-import { tierOf, costForActionTier } from '../../lib/models';
+import { costForModel, modelById, modelLabel, PROVIDER_NAME } from '../../lib/models';
+import { readBulletPrefs, saveBulletPrefs } from '../../lib/bulletPrefs';
+import BulletDrawer from './BulletDrawer';
 import { failureReason } from '../../lib/ariaFailure';
 import { CAREER_STAGES } from '../../lib/careerStages';
 import { useAriaModel } from '../../hooks/useAriaModel';
@@ -34,7 +36,6 @@ import { callEnterAnim, dockCardAnim, pressable } from '../../lib/ariaMotion';
 import CallEndedCard from './CallEndedCard';
 import UserService from '../../services/user.service';
 import BillingService from '../../services/billing.service';
-import GenerationModelRow from '../cv/GenerationModelRow';
 import { createAriaCall, isAriaLiveSupported, END_REASONS } from '../../lib/ariaLive';
 import AriaCallScreen from './AriaCallScreen';
 import CallBulletsSheet from './CallBulletsSheet';
@@ -189,10 +190,17 @@ const SectionCoach = ({
   // localStorage preference, defaulting to whatever the chat model is.
   const { genModelId, setGenModelId } = useGenerationModel(modelId);
 
-  const REC = isProject ? 4 : 6;
-  // Priced at the GENERATION model's tier, not the chat model's — Pro must be
-  // quoted (and charged) the flagship rate.
-  const per = costForActionTier('GENERATE_BULLET', tierOf(genModelId)) ?? 1;
+  // How many bullets, and whether ARIA still asks first: the bullets drawer's "Use this
+  // every time" (GENIUS, Dec 2026). Read once; the drawer writes it back.
+  const [bulletPrefs, setBulletPrefs] = useState(readBulletPrefs);
+  const REC = isProject ? bulletPrefs.project : bulletPrefs.job;
+  // Priced by the GENERATION model itself, not the chat model's tier: Claude and ChatGPT
+  // are both Pro, but ChatGPT writes a bullet for 1 credit and Claude for 2.
+  const per = costForModel('GENERATE_BULLET', genModelId) ?? 1;
+  // 'settings' while the drawer is open from "Change" on a bullets card (saves, writes nothing).
+  const [drawerMode, setDrawerMode] = useState(null);
+  // What the last generation used, for the "Wrote 6 with Claude · 12 credits" line.
+  const [lastRun, setLastRun] = useState(null);
 
   const [phase, setPhase] = useState(restored ? 'results' : 'chat'); // chat | picking | generating | results
   const [input, setInput] = useState('');
@@ -538,7 +546,11 @@ const SectionCoach = ({
     return () => onRegisterSend?.(null);
   });
 
-  const generate = async (reroll = false) => {
+  // `opts` lets the drawer write with what was just picked, before React has applied the
+  // state it set in the same press.
+  const generate = async (reroll = false, opts = {}) => {
+    const n = opts.count ?? count;
+    const model = opts.model ?? genModelId;
     setGenerateFailed(null);
     setPhase('generating');
     try {
@@ -547,9 +559,15 @@ const SectionCoach = ({
         section: entry.section,
         sortId: entry.sortId,
         description: description.trim(),
-        count,
+        count: n,
         reroll,
-        model: genModelId,
+        model,
+      });
+      setLastRun({
+        n: (res.bullets || []).length,
+        modelId: model,
+        cost: res.cost ?? 0,
+        wasFree: !!res.wasFree,
       });
       setBullets(res.bullets || []);
       setBulletDetails(res.bulletDetails || []);
@@ -568,7 +586,7 @@ const SectionCoach = ({
         section: entry.section,
         sortId: entry.sortId,
         description: description.trim(),
-        count,
+        count: n,
         bullets: res.bullets || [],
         bulletDetails: res.bulletDetails || [],
         wasFree: !!res.wasFree,
@@ -593,6 +611,24 @@ const SectionCoach = ({
       setPhase(reroll ? 'results' : 'picking');
       if (reroll) toast.error(t(`ariaStudio.ariaLive.recovery.${reason}.title`));
     }
+  };
+
+  // "Use this every time": once ARIA has enough, she writes with the saved writer and
+  // count instead of opening the drawer. Not on a call's hold sheet, which has its own
+  // count, and not after a refusal, where the drawer opens with the reason in it.
+  useEffect(() => {
+    if (phase !== 'picking' || holdSheet || !bulletPrefs.always || generateFailed) return;
+    const n = isProject ? bulletPrefs.project : bulletPrefs.job;
+    setCount(n);
+    generate(false, { count: n });
+    // Only the move INTO picking should trigger this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  // "Claude" / "ChatGPT" for the Pro writers, the model's own name otherwise.
+  const writerName = (id) => {
+    const m = modelById(id);
+    return m?.tier === 'flagship' ? PROVIDER_NAME[m.provider] || modelLabel(id) : modelLabel(id);
   };
 
   const toggle = (i) =>
@@ -1485,103 +1521,8 @@ const SectionCoach = ({
       )}
 
       <AnimatePresence>
-        {/* Count picker — the first point anything costs, priced before the click. */}
-        {phase === 'picking' && !holdSheet && (
-          <AriaCard cardKey="picking" key="picking">
-            {/* Duet-style (GENIUS, Dec 2026): one white card, the question and its note up
-                top, the count as one row of equal tiles, the model as its own row, and the
-                two actions along the bottom edge. */}
-            <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-              {/* A refused generation, named, above the picker it came from. The count controls
-                  stay usable underneath — a smaller number may well be affordable. */}
-              {generateFailed && (
-                <div className="px-4 pt-4">
-                  <CallRecoveryCard
-                    reason={generateFailed}
-                    busy={thinking}
-                    onGetCredits={() => onGetMinutes?.()}
-                    onRetry={() => generate(false)}
-                    onContinueChat={() => {
-                      setGenerateFailed(null);
-                      setPhase('chat');
-                    }}
-                  />
-                </div>
-              )}
-              <div className="px-4 pb-4 pt-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                  {t('cvBuilder.askAria.howManyBullets')}
-                </p>
-                <p className="aria-keep-size mt-1.5 text-[15px] leading-snug text-slate-600 dark:text-slate-300 sm:text-[14px]">
-                  {isProject
-                    ? t('cvBuilder.askAria.pickerNoteProject')
-                    : t('cvBuilder.askAria.pickerNoteRole')}
-                </p>
-                <div className="mt-5 grid grid-cols-5 gap-2">
-                  {[3, 4, 5, 6, 8].map((n) => {
-                    const active = count === n;
-                    return (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setCount(n)}
-                        className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl border py-2.5 transition-colors ${
-                          active
-                            ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900'
-                            : 'border-slate-200 text-slate-900 hover:border-slate-400 dark:border-slate-700 dark:text-slate-100'
-                        }`}
-                      >
-                        <span className="aria-keep-size text-[18px] font-bold leading-none tabular-nums">
-                          {n}
-                        </span>
-                        <span
-                          className={`font-mono text-[10px] ${
-                            active
-                              ? 'text-white/70 dark:text-slate-900/60'
-                              : 'text-slate-400 dark:text-slate-500'
-                          }`}
-                        >
-                          {n * per} cr
-                        </span>
-                        {n === REC && (
-                          <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-slate-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300">
-                            {t('cvBuilder.askAria.bestFit')}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="border-t border-slate-100 px-4 py-3 dark:border-slate-800">
-                <GenerationModelRow
-                  action={isProject ? 'project' : 'experience'}
-                  value={genModelId}
-                  onSelect={setGenModelId}
-                  chatTier={tierOf(modelId)}
-                  unit="each"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-3 py-3 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setPhase('chat')}
-                  className="aria-keep-size rounded-lg px-2 py-1.5 text-[14px] font-semibold text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
-                >
-                  {t('common.back')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => generate(false)}
-                  className="btn-primary aria-keep-size h-10 rounded-full px-5 py-0 text-[15px] sm:text-[14px]"
-                >
-                  {t('ariaStudio.sectionCoach.draftCount', { n: count, cr: count * per })}
-                </button>
-              </div>
-            </div>
-          </AriaCard>
-        )}
+        {/* The count and the writer are chosen in the bullets drawer (BulletDrawer, below),
+            not in a card in the chat. */}
 
         {phase === 'generating' && !holdSheet && (
           <AriaThinking variant="draft" label={t('ariaStudio.sectionCoach.generatingBullets')} />
@@ -1598,6 +1539,27 @@ const SectionCoach = ({
               data-bullet-results=""
               className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
             >
+              {/* Who wrote these and what it cost, with the way back to the drawer's
+                  settings (mockup 06). Shown after a generation in this visit only: a
+                  restored card does not know which writer produced it. */}
+              {lastRun && (
+                <div className="flex items-baseline justify-between gap-3 px-4 pt-3">
+                  <p className="aria-keep-size min-w-0 text-[13px] text-slate-500 dark:text-slate-400">
+                    {t(lastRun.wasFree ? 'bulletDrawer.wroteFree' : 'bulletDrawer.wrote', {
+                      n: lastRun.n,
+                      name: writerName(lastRun.modelId),
+                      cr: lastRun.cost,
+                    })}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setDrawerMode('settings')}
+                    className="aria-keep-size shrink-0 text-[13px] font-semibold text-slate-900 underline-offset-2 hover:underline dark:text-white"
+                  >
+                    {t('bulletDrawer.change')}
+                  </button>
+                </div>
+              )}
               <div className="flex items-baseline justify-between gap-3 px-4 pb-3 pt-4">
                 <p className="aria-keep-size text-[16px] font-semibold text-slate-900 dark:text-white sm:text-[15px]">
                   {t('ariaStudio.sectionCoach.pickWhatsTrue')}
@@ -1799,6 +1761,49 @@ const SectionCoach = ({
           The announcement can never coincide with the tips: it closes before the call button
           it talks about is reachable. */}
       {/* Write them now, or let Aria say whether the call covered enough first. */}
+      <BulletDrawer
+        open={
+          drawerMode === 'settings' ||
+          (phase === 'picking' && !holdSheet && (!bulletPrefs.always || !!generateFailed))
+        }
+        mode={drawerMode === 'settings' ? 'settings' : 'write'}
+        kind={isProject ? 'project' : 'job'}
+        modelId={genModelId}
+        prefs={bulletPrefs}
+        busy={thinking}
+        notice={
+          drawerMode !== 'settings' && generateFailed ? (
+            <CallRecoveryCard
+              reason={generateFailed}
+              busy={thinking}
+              onGetCredits={() => onGetMinutes?.()}
+              onRetry={() => generate(false)}
+              onContinueChat={() => {
+                setGenerateFailed(null);
+                setPhase('chat');
+              }}
+            />
+          ) : null
+        }
+        onClose={() => {
+          if (drawerMode === 'settings') {
+            setDrawerMode(null);
+            return;
+          }
+          setGenerateFailed(null);
+          setPhase('chat');
+        }}
+        onConfirm={({ modelId: writer, count: n, prefs }) => {
+          setBulletPrefs(saveBulletPrefs(prefs));
+          setGenModelId(writer);
+          if (drawerMode === 'settings') {
+            setDrawerMode(null);
+            return;
+          }
+          setCount(n);
+          generate(false, { count: n, model: writer });
+        }}
+      />
       <CallWrapUpConfirm
         open={!!wrapUpTurns}
         busy={thinking}
