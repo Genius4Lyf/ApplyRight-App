@@ -5822,7 +5822,7 @@
       "callBody": "Parlez-en. Votre CV se remplit pendant que vous parlez.",
       "callMinutes": "{{n}} min d'appel",
       "noCallTime": "Pas encore de temps d'appel",
-      "chat": "Chat",
+      "chat": "Discussion",
       "chatBody": "Tapez vos réponses, une à la fois.",
       "usesCredits": "Utilise des crédits",
       "getCallTime": "Obtenir du temps d'appel · dès {{price}}",
