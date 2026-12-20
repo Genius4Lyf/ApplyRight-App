@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { primeCallAudio } from '../../lib/callAudio';
 import { createPortal } from 'react-dom';
 // `motion` is used only via <motion.div> in JSX; this eslint config lacks
 // jsx-uses-vars so it reads as unused — suppress the false positive.
@@ -41,6 +42,7 @@ import AriaCallScreen from './AriaCallScreen';
 import CallBulletsSheet from './CallBulletsSheet';
 import { choosePicks, readAloudInstruction } from '../../lib/ariaPicks';
 import { readTalkMode, writeTalkMode } from '../../lib/ariaTalkMode';
+import useHeardCue from './useHeardCue';
 
 // The focused build-with, ported to the Studio. This is a COPY OF THE PROTOCOL from
 // the CV builder's AskAriaGenerate — not of the file, which is bound to CVContext and
@@ -234,6 +236,7 @@ const SectionCoach = ({
   const [talkMode, setTalkMode] = useState('hands-free');
   const [modePending, setModePending] = useState(false);
   const [pressing, setPressing] = useState(false);
+  const heard = useHeardCue();
   const [callMuted, setCallMuted] = useState(false);
   const [holdSheet, setHoldSheet] = useState(false);
   const [reading, setReading] = useState(null); // 'picks' | 'all' | null
@@ -726,6 +729,7 @@ const SectionCoach = ({
     call.setTalkMode(mode);
   };
   const pressTalk = () => {
+    heard.clear();
     if (call?.pressTalk?.()) setPressing(true);
   };
   const releaseTalk = () => {
@@ -913,6 +917,8 @@ const SectionCoach = ({
 
   const startCall = async () => {
     if (callStarting || call) return;
+    // While the tap that started this still counts: unlock ARIA's voice (lib/callAudio).
+    primeCallAudio();
     setCallEnded(null);
     setCallStarting(true);
     setCallOutOfMinutes(false);
@@ -932,6 +938,7 @@ const SectionCoach = ({
         setModePending(false);
       },
       onAriaText: setAriaLine,
+      onHeard: heard.onHeard,
       // ARIA finishing puts the call on hold, and the bullets sheet opens over it.
       holdOnFinish: true,
       onHold: () => {
@@ -1681,6 +1688,7 @@ const SectionCoach = ({
           talkMode={modePending ? preferredTalkMode : talkMode}
           modePending={modePending}
           pressing={pressing}
+          heard={heard.cue}
           muted={callMuted}
           holding={holdSheet}
           onCollapse={() => setCallExpanded(false)}

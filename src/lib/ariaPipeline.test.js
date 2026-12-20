@@ -359,10 +359,239 @@ describe('ARIA is never silently silent', () => {
     expect(onError).toHaveBeenCalledWith({ code: 'VOICE_FAILED' });
   });
 
-  it('says so when the browser blocks her voice', async () => {
-    audio.play = vi.fn(() => Promise.reject(new Error('NotAllowedError')));
+  it('says so when the browser blocks her voice, and plays her on the next tap', async () => {
+    const refusal = Object.assign(new Error('play() needs a gesture'), { name: 'NotAllowedError' });
+    let calls = 0;
+    audio.play = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) return Promise.reject(refusal);
+      setTimeout(() => audio.onended?.(), 10);
+      return Promise.resolve();
+    });
+    const { session, onError } = make({ preferTalkMode: 'hold' });
+    const p = session.start();
+    await vi.advanceTimersByTimeAsync(30);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'AUDIO_BLOCKED' }));
+
+    document.dispatchEvent(new Event('pointerdown'));
+    await vi.advanceTimersByTimeAsync(30);
+    await p;
+    expect(audio.play).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports any other playback failure as itself, not as the browser blocking her', async () => {
+    const decode = Object.assign(new Error('no supported source'), { name: 'NotSupportedError' });
+    audio.play = vi.fn(() => Promise.reject(decode));
     const { session, onError } = make({ preferTalkMode: 'hold' });
     await boot(session);
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'AUDIO_BLOCKED' }));
+    expect(onError).toHaveBeenCalledWith({
+      code: 'VOICE_PLAYBACK_FAILED',
+      message: 'NotSupportedError: no supported source',
+    });
+    expect(onError).not.toHaveBeenCalledWith(expect.objectContaining({ code: 'AUDIO_BLOCKED' }));
+  });
+
+  it('plays her through the audio the Call tap unlocked', async () => {
+    const unlocked = {
+      play: vi.fn(() => {
+        setTimeout(() => unlocked.onended?.(), 10);
+        return Promise.resolve();
+      }),
+      pause: vi.fn(),
+    };
+    const session = createPipelineSession(
+      { reservationId: 'r1', preferTalkMode: 'hold' },
+      {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getAudioTracks: () => [{ enabled: true, stop() {} }],
+          getTracks: () => [{ stop() {} }],
+        }),
+        AudioContextCtor: FakeCtx,
+        MediaRecorderCtor: FakeRecorder,
+        createAudio: () => audio,
+        takePrimed: () => ({ audio: unlocked, ctx: new FakeCtx() }),
+        post,
+        createObjectURL: () => 'blob:x',
+        revokeObjectURL: () => {},
+        now: () => clock,
+      }
+    );
+    await boot(session);
+    expect(unlocked.play).toHaveBeenCalled();
+    expect(audio.play).not.toHaveBeenCalled();
+  });
+});
+
+describe('a browser that will not start its audio yet', () => {
+  it('opens the call anyway instead of waiting on the audio context', async () => {
+    class StuckCtx extends FakeCtx {
+      constructor() {
+        super();
+        this.state = 'suspended';
+      }
+      resume() {
+        return new Promise(() => {}); // pending until a tap that never comes
+      }
+    }
+    const onAriaText = vi.fn();
+    const session = createPipelineSession(
+      { reservationId: 'r1', preferTalkMode: 'hold', onAriaText },
+      {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getAudioTracks: () => [{ enabled: true, stop() {} }],
+          getTracks: () => [{ stop() {} }],
+        }),
+        AudioContextCtor: StuckCtx,
+        MediaRecorderCtor: FakeRecorder,
+        createAudio: () => audio,
+        post,
+        createObjectURL: () => 'blob:x',
+        revokeObjectURL: () => {},
+        now: () => clock,
+      }
+    );
+    const p = session.start();
+    await vi.advanceTimersByTimeAsync(500);
+    await p;
+    expect(onAriaText).toHaveBeenCalledWith('Hi, I am ARIA.');
+    expect(audio.play).toHaveBeenCalled();
+  });
+});
+
+describe('on an iPhone or iPad', () => {
+  it('plays her voice straight, never through the audio context', async () => {
+    const routed = vi.fn(() => ({ connect() {} }));
+    class RunningCtx extends FakeCtx {
+      constructor() {
+        super();
+        this.state = 'running';
+      }
+      createMediaElementSource(...args) {
+        return routed(...args);
+      }
+    }
+    const session = createPipelineSession(
+      { reservationId: 'r1', preferTalkMode: 'hold' },
+      {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getAudioTracks: () => [{ enabled: true, stop() {} }],
+          getTracks: () => [{ stop() {} }],
+        }),
+        AudioContextCtor: RunningCtx,
+        MediaRecorderCtor: FakeRecorder,
+        createAudio: () => audio,
+        isAppleMobile: () => true,
+        post,
+        createObjectURL: () => 'blob:x',
+        revokeObjectURL: () => {},
+        now: () => clock,
+      }
+    );
+    await boot(session);
+    expect(routed).not.toHaveBeenCalled();
+    expect(audio.play).toHaveBeenCalled();
+    expect(audio.playsInline).toBe(true);
+  });
+});
+
+// GENIUS, Dec 20 2026: "I'm talking back on the browser to aria but I don't think my
+// response is going through". The call now says whether she heard each answer.
+describe('whether ARIA heard the caller', () => {
+  const ready = async (talk = 'hold') => {
+    const onHeard = vi.fn();
+    const m = make({ preferTalkMode: talk, onHeard });
+    await boot(m.session);
+    post.mockClear();
+    return { ...m, onHeard };
+  };
+  const answer = async (session) => {
+    session.pressTalk();
+    clock += 1500;
+    session.releaseTalk();
+    await vi.advanceTimersByTimeAsync(300);
+  };
+
+  it('says the answer is on its way, then that she heard it', async () => {
+    const { session, onHeard } = await ready();
+    post.mockImplementation(() => reply({ userText: 'I ran the till.', ariaText: 'Ok.' }));
+    await answer(session);
+    expect(onHeard.mock.calls.map((c) => c[0])).toEqual(['sending', 'heard']);
+  });
+
+  it('says she missed it when the answer comes back with no words', async () => {
+    const { session, onHeard } = await ready();
+    post.mockImplementation(() => reply({ userText: '', ariaText: '', heard: false }));
+    await answer(session);
+    expect(onHeard).toHaveBeenLastCalledWith('missed');
+  });
+
+  it('says she could not hear when speech to text fails on the server', async () => {
+    const { session, onHeard, onError } = await ready();
+    post.mockImplementation(() =>
+      Promise.reject({
+        response: { status: 502, data: { code: 'HEARING_FAILED', sttStatus: 401 } },
+        message: 'Request failed',
+      })
+    );
+    await answer(session);
+    expect(onHeard).toHaveBeenLastCalledWith('failed');
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ code: 'HEARING_FAILED', message: '502 · 401 · Request failed' })
+    );
+  });
+
+  it('asks them to keep holding after a press too short to send', async () => {
+    const { session, onHeard } = await ready();
+    session.pressTalk();
+    clock += 100;
+    session.releaseTalk();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(post).not.toHaveBeenCalled();
+    expect(onHeard).toHaveBeenCalledWith('short');
+  });
+
+  it('hands-free says once when the browser has not started listening, and wakes on a tap', async () => {
+    let ctxMade;
+    class AsleepCtx extends FakeCtx {
+      constructor() {
+        super();
+        this.state = 'suspended';
+        ctxMade = this;
+      }
+      resume() {
+        return new Promise(() => {});
+      }
+    }
+    const onError = vi.fn();
+    const session = createPipelineSession(
+      { reservationId: 'r1', preferTalkMode: 'hands-free', onError },
+      {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getAudioTracks: () => [{ enabled: true, stop() {} }],
+          getTracks: () => [{ stop() {} }],
+        }),
+        AudioContextCtor: AsleepCtx,
+        MediaRecorderCtor: FakeRecorder,
+        createAudio: () => audio,
+        post,
+        createObjectURL: () => 'blob:x',
+        revokeObjectURL: () => {},
+        now: () => clock,
+      }
+    );
+    const p = session.start();
+    await vi.advanceTimersByTimeAsync(500);
+    await p;
+    await vi.advanceTimersByTimeAsync(300);
+    const blocked = onError.mock.calls.filter((c) => c[0]?.code === 'LISTEN_BLOCKED');
+    expect(blocked).toHaveLength(1);
+
+    const resume = vi.spyOn(ctxMade, 'resume').mockImplementation(() => {
+      ctxMade.state = 'running';
+      return Promise.resolve();
+    });
+    document.dispatchEvent(new Event('pointerdown'));
+    expect(resume).toHaveBeenCalled();
+    session.stop();
   });
 });

@@ -11,6 +11,7 @@ import { bankFailureReason } from '../../lib/callRecovery';
 import { createAriaCall, END_REASONS } from '../../lib/ariaLive';
 import { choosePicks, readAloudInstruction } from '../../lib/ariaPicks';
 import { readTalkMode, writeTalkMode } from '../../lib/ariaTalkMode';
+import useHeardCue from './useHeardCue';
 import { STEP_FOR_FOCUS } from '../../lib/studioFlow';
 import AriaCallScreen from './AriaCallScreen';
 import CallBulletsSheet from './CallBulletsSheet';
@@ -41,6 +42,9 @@ const CALL_WARNINGS = {
   VOICE_FAILED: 'voiceFailed',
   AUDIO_BLOCKED: 'audioBlocked',
   TURN_FAILED: 'turnFailed',
+  VOICE_PLAYBACK_FAILED: 'playbackFailed',
+  HEARING_FAILED: 'hearingFailed',
+  LISTEN_BLOCKED: 'listenBlocked',
 };
 
 const BuildCall = ({
@@ -77,6 +81,7 @@ const BuildCall = ({
   const [modePending, setModePending] = useState(false);
   const [pressing, setPressing] = useState(false);
   const [muted, setMuted] = useState(false);
+  const heard = useHeardCue();
   // The entry the call is about right now: { section, sortId, title } or null at the door.
   const [focus, setFocusState] = useState(null);
   // The hold: 'wrapping' | 'picking' | 'generating' | 'results', or null when not on hold.
@@ -285,6 +290,7 @@ const BuildCall = ({
         setModePending(false);
       },
       onAriaText: setAriaLine,
+      onHeard: heard.onHeard,
       onAction: (action) => latest.current.handleAction(action),
       onHold: () => {
         setPressing(false);
@@ -316,7 +322,13 @@ const BuildCall = ({
         const key = CALL_WARNINGS[err?.code];
         if (key && !warned.current.has(err.code)) {
           warned.current.add(err.code);
-          toast.error(t(`ariaStudio.ariaLive.buildCall.${key}`));
+          // A playback failure carries what the browser said, so it can be traced.
+          toast.error(
+            t(`ariaStudio.ariaLive.buildCall.${key}`),
+            (err.code === 'VOICE_PLAYBACK_FAILED' || err.code === 'HEARING_FAILED') && err.message
+              ? { description: err.message }
+              : undefined
+          );
         }
       },
     });
@@ -331,13 +343,26 @@ const BuildCall = ({
         toast.error(t('ariaStudio.ariaLive.buildCall.noMinutes'));
         onGetMinutes?.();
       } else {
+        console.error('[BuildCall] could not start', err);
         const failure =
           err?.code === 'MIC_DENIED'
             ? 'micDenied'
-            : err?.response?.status === 503 || code === 'BUILD_CALL_UNAVAILABLE'
-              ? 'unavailable'
-              : 'couldntStart';
-        toast.error(t(`ariaStudio.ariaLive.start.${failure}`));
+            : code === 'CALL_IN_PROGRESS'
+              ? 'callInProgress'
+              : err?.response?.status === 503 || code === 'BUILD_CALL_UNAVAILABLE'
+                ? 'unavailable'
+                : 'couldntStart';
+        // With the reason underneath, so a failure can be traced from a screenshot.
+        const reason =
+          failure === 'couldntStart'
+            ? [err?.response?.status, code || err?.response?.data?.message || err?.message]
+                .filter(Boolean)
+                .join(' · ')
+            : '';
+        toast.error(
+          t(`ariaStudio.ariaLive.start.${failure}`),
+          reason ? { description: reason } : undefined
+        );
       }
       callRef.current = null;
       controller.stop();
@@ -395,10 +420,12 @@ const BuildCall = ({
       talkMode={modePending ? preferredTalkMode : talkMode}
       modePending={modePending}
       pressing={pressing}
+      heard={heard.cue}
       muted={muted}
       holding={!!hold}
       onTalkModeChange={changeTalkMode}
       onPressTalk={() => {
+        heard.clear();
         if (call?.pressTalk?.()) setPressing(true);
       }}
       onReleaseTalk={() => {

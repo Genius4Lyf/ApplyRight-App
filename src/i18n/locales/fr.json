@@ -5525,6 +5525,7 @@
       },
       "start": {
         "couldntStart": "Aria n'a pas réussi à démarrer l'appel. Réessayez dans un instant — rien n'a été facturé.",
+        "callInProgress": "Votre dernier appel se termine encore. Attendez une minute, puis relancez l'appel. Rien n'a été facturé.",
         "micDenied": "Votre navigateur bloque le microphone. Autorisez-le pour ce site, puis relancez l'appel.",
         "unavailable": "Les appels sont indisponibles pour le moment. Rien n'a été facturé — continuez à écrire et Aria construira ceci avec vous ici."
       },
@@ -5634,7 +5635,12 @@
         "close": "Fermer",
         "onHold": "En attente · l’attente est gratuite",
         "minLeft": "{{n}} min restantes",
-        "secLeft": "{{n}} s restantes"
+        "secLeft": "{{n}} s restantes",
+        "sending": "Envoi de votre réponse à ARIA…",
+        "heardYou": "ARIA vous a entendu",
+        "missedYou": "ARIA n'a pas saisi. Réessayez.",
+        "couldntHear": "ARIA n'a pas pu vous entendre. Réessayez.",
+        "keepHolding": "Gardez le bouton enfoncé pendant que vous parlez."
       },
       "hold": {
         "title": "Vos puces",
@@ -5662,8 +5668,11 @@
         "noMinutes": "Vous n'avez pas assez de crédits pour un appel. Rechargez pour construire votre CV en appel.",
         "price": "{{n}} crédits par minute. L'attente est gratuite.",
         "voiceFailed": "La voix d'ARIA n'est pas passée. Ses mots s'affichent à l'écran, et un administrateur peut tester sa voix dans les Paramètres.",
-        "audioBlocked": "Votre navigateur a bloqué la voix d'ARIA. Activez le son, ou autorisez le son pour ce site, puis réessayez.",
-        "turnFailed": "ARIA n'a pas compris. Répétez, s'il vous plaît."
+        "audioBlocked": "Touchez l'écran de l'appel pour entendre ARIA. Votre navigateur attend un geste avant de jouer du son.",
+        "turnFailed": "ARIA n'a pas compris. Répétez, s'il vous plaît.",
+        "playbackFailed": "La voix d'ARIA n'a pas pu être lue sur cet appareil.",
+        "hearingFailed": "ARIA n'a pas pu entendre votre réponse. Redites-la.",
+        "listenBlocked": "Touchez l'écran d'appel une fois pour qu'ARIA vous entende."
       }
     },
     "sectionCoach": {

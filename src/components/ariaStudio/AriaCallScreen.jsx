@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { AudioLines, ChevronDown, Mic, MicOff, X } from 'lucide-react';
+import { AudioLines, Check, ChevronDown, Mic, MicOff, X } from 'lucide-react';
 
 // THE CALL, full screen.
 //
@@ -76,6 +76,10 @@ const AriaCallScreen = ({
   talkMode = 'hands-free',
   modePending = false,
   pressing = false,
+  // Whether ARIA heard the caller's last answer (lib/ariaPipeline onHeard): 'sending',
+  // 'heard', 'missed', 'failed', 'short', or null. Only ever a cue, never their words: the
+  // call screen shows ARIA's words alone.
+  heard = null,
   muted = false,
   holding = false,
   holdContent = null,
@@ -166,8 +170,32 @@ const AriaCallScreen = ({
     status = null;
   } else if (connecting) {
     status = <span>{t('ariaStudio.ariaLive.screen.connecting')}</span>;
+  } else if (holdMode && pressing) {
+    status = (
+      <>
+        <ListeningBars />
+        <span>{t('ariaStudio.ariaLive.screen.listening')}</span>
+      </>
+    );
+  } else if (heard === 'sending' && state === 'thinking') {
+    // Their answer is on its way to ARIA, so they know it went.
+    status = <span data-heard="sending">{t('ariaStudio.ariaLive.screen.sending')}</span>;
+  } else if (heard === 'heard') {
+    status = (
+      <span data-heard="heard" className="inline-flex items-center gap-1.5">
+        <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+        {t('ariaStudio.ariaLive.screen.heardYou')}
+      </span>
+    );
+  } else if (heard === 'missed' || heard === 'failed' || heard === 'short') {
+    const key = { missed: 'missedYou', failed: 'couldntHear', short: 'keepHolding' }[heard];
+    status = (
+      <span data-heard={heard} className="text-amber-600 dark:text-amber-400">
+        {t(`ariaStudio.ariaLive.screen.${key}`)}
+      </span>
+    );
   } else if (state === 'thinking' && !pressing) {
-    // The cheaper engine: the answer is on its way to ARIA and back. Nothing to do yet.
+    // The cheaper engine: ARIA is working out her answer. Nothing to do yet.
     status = null;
   } else if (holdMode ? pressing : state === 'listening' && !muted) {
     status = (

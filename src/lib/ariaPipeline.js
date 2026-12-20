@@ -1,4 +1,5 @@
 import api from '../services/api';
+import { takePrimedAudio } from './callAudio';
 
 // ARIA's cheaper voice engine, the browser half (voice plan stage 2, Dec 2026).
 //
@@ -27,6 +28,8 @@ const MIN_CLIP_MS = 450;
 const MAX_CLIP_MS = 60000;
 // The mic keeps recording this long after the button is let go, so the last word lands.
 const RELEASE_TAIL_MS = 220;
+// How long the call waits for the browser to start its audio before going on without it.
+const RESUME_WAIT_MS = 400;
 const VAD_TICK_MS = 50;
 
 const pickMimeType = (MR) => {
@@ -44,12 +47,20 @@ const base64ToBlob = (b64, type) => {
   return new Blob([bytes], { type });
 };
 
+// iPhone, iPod, or an iPad (which reports itself as a Mac with a touch screen).
+const isAppleMobile = () =>
+  typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1));
+
 const defaultDeps = () => ({
   getUserMedia: (c) => navigator.mediaDevices.getUserMedia(c),
   AudioContextCtor:
     typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : undefined,
   MediaRecorderCtor: typeof window !== 'undefined' ? window.MediaRecorder : undefined,
   createAudio: () => new Audio(),
+  takePrimed: () => takePrimedAudio(),
+  isAppleMobile: () => isAppleMobile(),
   post: (url, body, config) => api.post(url, body, config),
   createObjectURL: (b) => URL.createObjectURL(b),
   revokeObjectURL: (u) => URL.revokeObjectURL(u),
@@ -92,6 +103,11 @@ export function createPipelineSession(
     autoGreet = true,
     onAction,
     onBullets,
+    // (kind) => void. Whether ARIA heard the caller, for the call screen's cue:
+    // 'sending' (their answer is on its way), 'heard' (it came back as words), 'missed'
+    // (it came back empty), 'short' (released before there was anything to send),
+    // 'failed' (her hearing failed on the server).
+    onHeard,
   },
   deps = defaultDeps()
 ) {
@@ -140,6 +156,7 @@ export function createPipelineSession(
     }
   };
   const state = (s) => safely(onState, s);
+  const heard = (kind) => safely(onHeard, kind);
 
   const applyMic = () => {
     if (micTrack) micTrack.enabled = !userMuted && !holdMuted;
@@ -162,7 +179,10 @@ export function createPipelineSession(
   const endClip = (send) => {
     if (!recording) return;
     recording = false;
-    sendClip = !!send && deps.now() - clipStartedAt >= MIN_CLIP_MS;
+    const longEnough = deps.now() - clipStartedAt >= MIN_CLIP_MS;
+    sendClip = !!send && longEnough;
+    // A press too short to hold an answer: say so, or the caller is left wondering.
+    if (send && !longEnough && talkMode === 'hold') heard('short');
     try {
       recorder.stop();
     } catch {
@@ -175,6 +195,7 @@ export function createPipelineSession(
     const blob = new Blob(chunks, { type });
     chunks = [];
     if (sendClip && blob.size > 0 && !stopped && !holdMuted) {
+      heard('sending');
       turn({ clip: blob, type });
     } else if (!speaking && !busy && !stopped) {
       state('listening');
@@ -207,9 +228,23 @@ export function createPipelineSession(
       const p = audioEl.play?.();
       if (p && typeof p.catch === 'function') {
         p.catch((err) => {
-          // The browser wouldn't play her voice (an autoplay rule). Say so rather than
-          // carry on in silence; her words are still on screen.
-          safely(onError, { code: 'AUDIO_BLOCKED', message: err?.message });
+          // Only an autoplay refusal is the browser holding her back; anything else (a clip
+          // it couldn't decode, a play cut short) is reported as itself. On a refusal, the
+          // next tap anywhere plays her line, since a tap is all the browser is waiting for.
+          const blocked = err?.name === 'NotAllowedError';
+          safely(onError, {
+            code: blocked ? 'AUDIO_BLOCKED' : 'VOICE_PLAYBACK_FAILED',
+            message: [err?.name, err?.message].filter(Boolean).join(': '),
+          });
+          if (blocked && typeof document !== 'undefined') {
+            const replay = () => {
+              if (stopped || !audioEl) return;
+              const again = audioEl.play?.();
+              if (again && typeof again.catch === 'function') again.catch(() => resolve(false));
+            };
+            document.addEventListener('pointerdown', replay, { once: true, capture: true });
+            return;
+          }
           resolve(false);
         });
       }
@@ -278,8 +313,14 @@ export function createPipelineSession(
         safely(onError, { code: 'CONNECTION_LOST', message: 'call ended on the server' });
         return;
       }
-      // Recoverable: the call carries on and the user can simply say it again.
-      safely(onError, { code: 'TURN_FAILED', message: err?.message });
+      // Recoverable: the call carries on and the user can simply say it again. When it was
+      // speech to text that failed, the call screen says she couldn't hear them.
+      const hearingFailed = !!clip && err?.response?.data?.code === 'HEARING_FAILED';
+      if (clip) heard(hearingFailed ? 'failed' : 'missed');
+      safely(onError, {
+        code: hearingFailed ? 'HEARING_FAILED' : 'TURN_FAILED',
+        message: [status, err?.response?.data?.sttStatus, err?.message].filter(Boolean).join(' · '),
+      });
       safely(onAriaText, null);
       state('listening');
       return;
@@ -294,6 +335,10 @@ export function createPipelineSession(
       const t = { role: 'candidate', text: userText };
       transcript.push(t);
       safely(onCaption, t);
+      heard('heard');
+    } else if (clip) {
+      // Their clip came back with no words in it: say so, so they try again.
+      heard('missed');
     }
     if (!ariaText) {
       state('listening');
@@ -334,9 +379,29 @@ export function createPipelineSession(
     return Math.sqrt(sum / levelData.length);
   };
 
+  // Hands-free hears the caller through the audio context. A context the browser hasn't
+  // started reads silence forever, so the call would never send a word. Say so once, and
+  // wake it on the next tap.
+  let listenBlockedSaid = false;
+  const wakeOnTap = () => {
+    if (stopped || !ctx || ctx.state !== 'suspended') return;
+    try {
+      ctx.resume?.();
+    } catch {
+      /* the next tap tries again */
+    }
+  };
+
   const vadTick = () => {
     if (stopped || talkMode !== 'hands-free' || holdMuted || userMuted || speaking || busy) {
       voiceSince = 0;
+      return;
+    }
+    if (ctx && ctx.state === 'suspended') {
+      if (!listenBlockedSaid) {
+        listenBlockedSaid = true;
+        safely(onError, { code: 'LISTEN_BLOCKED' });
+      }
       return;
     }
     const now = deps.now();
@@ -425,6 +490,8 @@ export function createPipelineSession(
 
   const start = async () => {
     state('connecting');
+    // The audio element and context the Call tap unlocked (lib/callAudio), if any.
+    const primedAudio = deps.takePrimed?.() || null;
     try {
       localStream = await deps.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -439,12 +506,17 @@ export function createPipelineSession(
 
     try {
       const AC = deps.AudioContextCtor;
-      if (AC) {
-        ctx = new AC();
+      if (primedAudio?.ctx || AC) {
+        ctx = primedAudio?.ctx || new AC();
         // A context made outside a tap can start suspended (Safari, and Chrome on a page
         // that hasn't been tapped). Wait for it to wake before relying on it.
+        // Not for long, though: a context the browser won't start yet leaves resume()
+        // pending until the next tap, and the call must not wait on it.
         try {
-          await ctx.resume?.();
+          await Promise.race([
+            Promise.resolve(ctx.resume?.()),
+            new Promise((resolve) => setTimeout(resolve, RESUME_WAIT_MS)),
+          ]);
         } catch {
           /* checked below */
         }
@@ -458,13 +530,25 @@ export function createPipelineSession(
       analyser = null;
     }
 
-    audioEl = deps.createAudio();
+    audioEl = primedAudio?.audio || deps.createAudio();
+    // iPhone: play in the page, not full screen.
+    try {
+      audioEl.playsInline = true;
+      audioEl.setAttribute?.('playsinline', '');
+    } catch {
+      /* not a real element (tests) */
+    }
     try {
       // Her voice only goes through the audio context when the context is running. Once an
       // element is wired into a context, a suspended context silences it completely, which
       // is how a call could open with ARIA's words on screen and no sound (GENIUS, Dec 20
       // 2026). Played straight, the voice still works; only the circle's pulse is lost.
-      if (ctx && (ctx.state === undefined || ctx.state === 'running')) {
+      //
+      // On an iPhone or iPad it never does. Every browser there (Chrome too) is Safari
+      // underneath, where sound through an audio context obeys the silent switch and a
+      // plain audio element does not, so her voice there plays straight (GENIUS, Dec 20
+      // 2026: "it works on web chrome but not on my chrome browser on mobile").
+      if (ctx && !deps.isAppleMobile?.() && (ctx.state === undefined || ctx.state === 'running')) {
         // Her voice goes to the speaker AND to a stream the call screen's circle can read.
         const out = ctx.createMediaElementSource(audioEl);
         dest = ctx.createMediaStreamDestination();
@@ -488,6 +572,9 @@ export function createPipelineSession(
     recorder.onstop = onRecorded;
 
     vadTimer = setInterval(vadTick, VAD_TICK_MS);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('pointerdown', wakeOnTap, { capture: true });
+    }
     safely(onTalkMode, talkMode, { rejected: false });
     if (autoGreet) await turn({ greet: true });
     else state('listening');
@@ -496,6 +583,9 @@ export function createPipelineSession(
   const stop = () => {
     stopped = true;
     if (vadTimer) clearInterval(vadTimer);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('pointerdown', wakeOnTap, { capture: true });
+    }
     if (releaseTimer) clearTimeout(releaseTimer);
     if (inFlight) inFlight.abort();
     try {
