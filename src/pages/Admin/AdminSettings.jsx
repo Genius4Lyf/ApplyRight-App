@@ -930,6 +930,7 @@ const AdminSettings = () => {
                             : 'In use now: Realtime. Choose ElevenLabs and save to turn on the New CV call.'}
                       </p>
                     )}
+                    <AriaVoiceTest />
                   </div>
                 </div>
 
@@ -1017,5 +1018,66 @@ const AdminSettings = () => {
     </AdminLayout>
   );
 };
+
+// TRY ARIA'S CALL VOICE. Runs a call's first turn once on the server: her words from the
+// text model, then her voice from ElevenLabs. Plays the voice here, and says which step
+// failed and what the provider answered, because a live call carries on in silence and
+// only the server log knows why (GENIUS, Dec 20 2026).
+function AriaVoiceTest() {
+  const [state, setState] = useState({ running: false, result: null, error: null });
+  const run = async () => {
+    setState({ running: true, result: null, error: null });
+    try {
+      const token = localStorage.getItem('token');
+      const res = await api.post(
+        '/admin/aria-voice-test',
+        {},
+        { headers: { Authorization: `Bearer ${token}` }, timeout: 45000 }
+      );
+      const result = res?.data?.data || null;
+      setState({ running: false, result, error: null });
+      if (result?.voice?.ok && result.voice.audio) {
+        const audio = new Audio(
+          `data:${result.voice.audioType || 'audio/mpeg'};base64,${result.voice.audio}`
+        );
+        audio.play().catch(() => {});
+      }
+    } catch (err) {
+      setState({
+        running: false,
+        result: null,
+        error: err?.response?.data?.message || err?.message || 'The test could not run.',
+      });
+    }
+  };
+  const { running, result, error } = state;
+  return (
+    <div className="mt-4 space-y-2">
+      <button
+        type="button"
+        onClick={run}
+        disabled={running}
+        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 disabled:opacity-60"
+      >
+        {running ? "Testing ARIA's voice…" : "Test ARIA's voice"}
+      </button>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {result && (
+        <div className="space-y-1 text-sm">
+          <p className={result.words?.ok ? 'text-emerald-700' : 'text-red-600'}>
+            {result.words?.ok
+              ? `Her words: working. "${result.words.text}"`
+              : `Her words: failed. ${result.words?.error || ''}`}
+          </p>
+          <p className={result.voice?.ok ? 'text-emerald-700' : 'text-red-600'}>
+            {result.voice?.ok
+              ? 'Her voice: working. You should hear her now.'
+              : `Her voice: failed. ${result.voice?.error || ''}`}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default AdminSettings;

@@ -312,3 +312,57 @@ describe('the whole-CV call', () => {
     expect(sentForm(0).get('focus')).toBeNull();
   });
 });
+
+// A call that opened with ARIA's words on screen and no sound (GENIUS, Dec 20 2026).
+describe('ARIA is never silently silent', () => {
+  it('plays her voice straight when the audio context stays suspended', async () => {
+    const routed = vi.fn(() => ({ connect() {} }));
+    class SuspendedCtx extends FakeCtx {
+      constructor() {
+        super();
+        this.state = 'suspended';
+      }
+      createMediaElementSource(...args) {
+        return routed(...args);
+      }
+    }
+    const callbacks = { onError: vi.fn(), onAriaText: vi.fn() };
+    const session = createPipelineSession(
+      { reservationId: 'r1', preferTalkMode: 'hold', ...callbacks },
+      {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getAudioTracks: () => [{ enabled: true, stop() {} }],
+          getTracks: () => [{ stop() {} }],
+        }),
+        AudioContextCtor: SuspendedCtx,
+        MediaRecorderCtor: FakeRecorder,
+        createAudio: () => audio,
+        post,
+        createObjectURL: () => 'blob:x',
+        revokeObjectURL: () => {},
+        now: () => clock,
+      }
+    );
+    await boot(session);
+    // Wired into a suspended context, the element would make no sound at all.
+    expect(routed).not.toHaveBeenCalled();
+    expect(audio.play).toHaveBeenCalled();
+  });
+
+  it('says so when her words come back without her voice', async () => {
+    post = vi.fn(() =>
+      reply({ userText: '', ariaText: 'Hi, I am ARIA.', audio: null, voiceFailed: true })
+    );
+    const { session, onError, onAriaText } = make({ preferTalkMode: 'hold' });
+    await boot(session);
+    expect(onAriaText).toHaveBeenCalledWith('Hi, I am ARIA.');
+    expect(onError).toHaveBeenCalledWith({ code: 'VOICE_FAILED' });
+  });
+
+  it('says so when the browser blocks her voice', async () => {
+    audio.play = vi.fn(() => Promise.reject(new Error('NotAllowedError')));
+    const { session, onError } = make({ preferTalkMode: 'hold' });
+    await boot(session);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'AUDIO_BLOCKED' }));
+  });
+});
