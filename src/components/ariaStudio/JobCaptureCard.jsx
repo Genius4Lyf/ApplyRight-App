@@ -348,7 +348,7 @@ const JobCaptureCard = ({
       <motion.div
         layout={reduce ? false : 'position'}
         transition={SPRING_CARD}
-        className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+        className="ar-form w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

@@ -108,7 +108,7 @@ const SkillsBuildCard = ({
 
   return (
     <AriaCard cardKey="skillsconsent">
-      <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div className="ar-form w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         {/* Duet's card: one icon, the section, its price, and what ARIA does. */}
         <CardTop
           icon={Wrench}
