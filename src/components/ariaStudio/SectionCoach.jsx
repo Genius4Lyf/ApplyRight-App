@@ -113,6 +113,11 @@ const SectionCoach = ({
   // unmade, so it is the one moment worth announcing calls at. Nothing happens on a second
   // showing — the account flag closes it for good — so this is about WHERE, not how often.
   announceCall = false,
+  // false takes the call out of this coach altogether: no Talk instead chip, no call
+  // settings under the composer, no announcement. The Studio passes false since the
+  // call-first New CV (owner, Dec 2026): you are either on a call with ARIA from the start
+  // or chatting, so a call is never offered halfway through a section.
+  offerCall = true,
   // ─── A turn that didn't get through ───
   //
   // The interview writes into StudioChat's stream, so StudioChat owns the failure too: it
@@ -351,7 +356,7 @@ const SectionCoach = ({
   // Unreadable storage means NO announcement. For an advert that is the right way to fail —
   // showing it twice is worse than never showing it.
   const [introOpen, setIntroOpen] = useState(() => {
-    if (!announceCall) return false;
+    if (!announceCall || !offerCall) return false;
     if (entry?.section !== 'experience' && entry?.section !== 'project') return false;
     if (!isAriaLiveSupported()) return false;
     try {
@@ -652,6 +657,7 @@ const SectionCoach = ({
   // user slower. isAriaLiveSupported is false in the Android WebView (no RECORD_AUDIO),
   // which is why the button simply does not render there rather than failing when pressed.
   const canCall =
+    offerCall &&
     !call &&
     !callOutOfMinutes &&
     (entry?.section === 'experience' || entry?.section === 'project') &&

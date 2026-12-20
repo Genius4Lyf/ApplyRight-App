@@ -283,6 +283,25 @@ const StudioDesk = () => {
     else newSession('tailor', seed);
   }, [location.state, newSession, openApplication, loadSession]);
 
+  // Back from buying call time on a brand-new CV (the opener's Get call time). The CV had
+  // no draft yet, so there is nothing to resume: open a fresh New CV, and the opener there
+  // reads the same marker and offers Start call. The marker is cleared by the chat once
+  // they pick call or chat.
+  const callReturnRef = useRef(false);
+  useEffect(() => {
+    if (callReturnRef.current) return;
+    let intent = null;
+    try {
+      intent = localStorage.getItem('arCallIntent');
+    } catch {
+      /* storage unavailable: nothing to resume */
+    }
+    if (intent !== 'newcv') return;
+    if (new URLSearchParams(location.search).get('paid') !== '1') return;
+    callReturnRef.current = true;
+    newSession('build');
+  }, [location.search, newSession]);
+
   // The unsaved tail of a conversation is the easiest thing in this design to lose —
   // the autosave is debounced, so a tab close mid-sentence would drop it.
   useEffect(() => {
