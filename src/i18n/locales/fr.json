@@ -5815,6 +5815,11 @@
       "hint": "Touchez une couleur pour voir l'appli changer.",
       "close": "Fermer",
       "done": "Terminé"
+    },
+    "newCvPill": {
+      "title": "Nouveau CV",
+      "progress": "{{done}} sur {{total}} terminées",
+      "aria": "Nouveau CV, {{done}} sections sur {{total}} terminées. Ouvrir la santé du CV"
     }
   },
   "seo": {

@@ -5819,6 +5819,11 @@
       "hint": "Tap a colour to see the app change.",
       "close": "Close",
       "done": "Done"
+    },
+    "newCvPill": {
+      "title": "New CV",
+      "progress": "{{done}} of {{total}} done",
+      "aria": "New CV, {{done}} of {{total}} sections done. Open CV health"
     }
   },
   "seo": {
