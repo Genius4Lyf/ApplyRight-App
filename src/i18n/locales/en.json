@@ -4812,6 +4812,9 @@
       "editedRelative": "edited {{relative}}"
     },
     "deleteSession": {
+      "buildBodyShort": "Removing it from the Studio keeps <b>{{name}}</b> in My CVs. Deleting it removes it everywhere, and that can’t be undone.",
+      "removeFromStudio": "Remove from Studio",
+      "deleteEverywhere": "Delete everywhere",
       "untitledSession": "Untitled session",
       "removeThisCv": "Remove this CV?",
       "deleteThisTailoring": "Delete this tailoring?",
@@ -4897,6 +4900,8 @@
       "compareEyebrow": "Side by side"
     },
     "modeChooser": {
+      "openerTitle": "What would you like to do?",
+      "openerBody": "Pick one and we’ll start.",
       "whatAreWeDoing": "What are we doing?",
       "tailorTitle": "Tailor my CV to a job",
       "tailorBody": "I'll rework a copy against the job description. Your original stays as it is.",

@@ -4283,7 +4283,12 @@ const StudioChat = ({
           {studioTransition && (
             <motion.div
               key={`studio-${studioTransition}`}
-              className="absolute inset-0 z-30 flex items-center justify-center px-6 bg-white dark:bg-slate-900"
+              // z-[9], one under the header's top band (z-10 in AriaStudio). At z-30 this
+              // cover sat ON the band, so the ApplyRight theme's starfield showed as a cream
+              // strip for the second or two the chat took to load, then popped in as the
+              // cover faded (GENIUS, Dec 20). Nothing it has to hide sits higher: the pinned
+              // card, the composer and the sheets all stand down while it is up.
+              className="studio-load-cover absolute inset-0 z-[9] flex items-center justify-center px-6 bg-white dark:bg-slate-900"
               initial={reduce ? { opacity: 1 } : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
