@@ -19,9 +19,22 @@ export default function ChatLookPreview() {
   const role = params.get('role') === '1';
   const [slot, setSlot] = useState(null);
 
+  // The app shell sets the theme from the signed-in user on every route change, so the
+  // preview puts its own back whenever the shell changes it.
   useEffect(() => {
-    applyPaletteClass(theme, true);
-    document.documentElement.classList.toggle('dark', dark);
+    const root = document.documentElement;
+    const apply = () => {
+      applyPaletteClass(theme, true);
+      root.classList.toggle('dark', dark);
+    };
+    apply();
+    const mo = new MutationObserver(() => {
+      if (!root.classList.contains(`pal-${theme}`) || root.classList.contains('dark') !== dark) {
+        apply();
+      }
+    });
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
   }, [theme, dark]);
 
   return (
