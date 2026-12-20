@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import AriaCard from './AriaCard';
+import { CardHeading } from './CardTop';
 
 // What now, after a qualification is saved.
 //
@@ -26,14 +27,15 @@ const EducationSavedCard = ({ heading, onAddAnother, onDone, busy }) => {
   return (
     <AriaCard cardKey="educationsaved">
       <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-          {t('ariaStudio.educationSaved.eyebrow')}
-        </p>
-        <p className="mt-2 text-[16px] leading-relaxed text-slate-600 dark:text-slate-300">
-          {heading
-            ? t('ariaStudio.educationSaved.onYourCv', { heading })
-            : t('ariaStudio.educationSaved.onYourCvNoName')}
-        </p>
+        <CardHeading
+          section="education"
+          title={t('ariaStudio.educationSaved.eyebrow')}
+          body={
+            heading
+              ? t('ariaStudio.educationSaved.onYourCv', { heading })
+              : t('ariaStudio.educationSaved.onYourCvNoName')
+          }
+        />
 
         {/* Stacked and full-width on a phone, inline from `sm` up — "Add another
             qualification" is long enough to push "Done with education" onto its own line

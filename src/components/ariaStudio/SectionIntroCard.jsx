@@ -1,14 +1,14 @@
 import React, { useId, useRef, useState } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, Phone } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import CardEyebrow from './CardEyebrow';
 import { CAREER_STAGES } from '../../lib/careerStages';
 import { EXPERIENCE_TYPES, introFor } from '../../lib/sectionIntro';
 import { SECTION_RESEARCH } from '../../lib/sectionResearch';
-import { PROJECT_TYPES } from '../../lib/studioFlow';
-import { CALL_CREDITS_PER_MINUTE } from '../../lib/ariaLive';
+import { BUILD_SECTIONS, PROJECT_TYPES } from '../../lib/studioFlow';
+import { SectionStepper } from './CardTop';
 
 // THE BRIEF THAT TEACHES A SECTION BEFORE YOU WALK INTO IT.
 //
@@ -17,7 +17,7 @@ import { CALL_CREDITS_PER_MINUTE } from '../../lib/ariaLive';
 // built for — "Add a project" arriving with no answer to what counts as a project, why
 // anyone reads the section, or what a good one looks like.
 //
-// So the same hand-off now carries an illustration and a brief you can scroll: what the
+// So the same hand-off now carries a brief you can scroll: what the
 // section IS, why it carries weight, the rules that make it good, the kinds of entry that
 // belong in it, and how to get the best out of Aria while you are in there. The action
 // stays pinned underneath, so a returning user who needs none of this just taps it and goes.
@@ -227,24 +227,10 @@ export const SectionIntroBrief = ({ section }) => {
   );
 };
 
-// The decorative illustration band. Everything it depicts, the brief says in words, so it
-// is hidden from assistive tech and carries no alt text. Delivered as a CSS background
-// (see index.css) so only the active theme's variant is ever fetched.
-export const SectionIntroArt = ({ art }) =>
-  art ? (
-    <div
-      aria-hidden="true"
-      data-testid={`section-art-${art}`}
-      className={`section-art section-art-${art}`}
-    />
-  ) : null;
-
-// A section with no SECTION_INTRO entry — `certs`, and anything added to the hub later —
-// falls back to exactly the card that was here before, art band and brief both omitted. It
-// degrades to the old behaviour rather than to a blank.
+// A section with no SECTION_INTRO entry (`certs`, and anything added later) shows the card
+// without the brief: it degrades to the plain card rather than to a blank.
 const SectionIntroCard = ({
   section,
-  icon,
   eyebrow,
   blurb,
   cta,
@@ -252,52 +238,52 @@ const SectionIntroCard = ({
   busy = false,
   skip = null,
   skipLabel = '',
-  // Voice mode: build the CV on a call with ARIA instead. Shown only when it is on.
-  onCall = null,
+  // The six sections' done state, for the stepper. Optional: without it every section
+  // before this one simply shows as not yet done.
+  status = {},
+  // Where this section sits in the stepper; defaults to the section itself. `certs` sits
+  // with education, which it follows.
+  stepAt,
 }) => {
   const { t } = useTranslation();
-  const intro = introFor(section);
+  const at = stepAt || (section === 'certs' ? 'education' : section);
+  const index = BUILD_SECTIONS.findIndex(
+    (s) => s.key === at || (at === 'project' && s.key === 'projects')
+  );
 
+  // Duet's card with the six sections along the top instead of an icon: the stepper IS
+  // this card's picture (GENIUS, Dec 19 2026). The illustrated band that used to sit here
+  // is gone ("remove the svg card designs on aria cards"), and so is the call button: a
+  // call is chosen at the start of a CV or not at all ("either you are on a call with aria
+  // from the start or chatting").
   return (
     <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-      <SectionIntroArt art={intro?.art} />
-
       <div className="px-4 pb-4 pt-4">
-        <CardEyebrow icon={icon}>{eyebrow}</CardEyebrow>
-        <p className="aria-keep-size mt-1.5 text-[16px] leading-snug text-slate-700 dark:text-slate-200 sm:text-[15px]">
+        <SectionStepper current={at} status={status} />
+
+        <div className="mt-4 flex items-baseline justify-between gap-3">
+          <p className="ar-card-title aria-keep-size min-w-0 text-[17px] font-semibold leading-snug text-slate-900 dark:text-white sm:text-[16px]">
+            {eyebrow}
+          </p>
+          {index >= 0 && (
+            <span className="aria-keep-size shrink-0 text-[14px] tabular-nums text-slate-400 dark:text-slate-500 sm:text-[13px]">
+              {t('ariaStudio.sectionIntro.stepOf', { n: index + 1, total: BUILD_SECTIONS.length })}
+            </span>
+          )}
+        </div>
+        <p className="aria-keep-size mt-1 text-[15px] leading-snug text-slate-600 dark:text-slate-300 sm:text-[14px]">
           {blurb}
         </p>
 
-        <SectionIntroBrief section={section} />
-
-        {/* Pinned under the brief, never inside it — the way on is always in reach. */}
+        {/* Pinned above the brief: the way on is always the first thing in reach. */}
         <button
           type="button"
           onClick={onStart}
           disabled={!!busy}
-          className="btn-primary aria-keep-size mt-3.5 h-11 w-full rounded-xl py-0 text-[16px] disabled:opacity-50 sm:h-10 sm:text-[15px]"
+          className="btn-primary aria-keep-size mt-4 h-11 w-full rounded-xl py-0 text-[16px] disabled:opacity-50 sm:h-10 sm:text-[15px]"
         >
           {busy ? t('ariaStudio.buildRoadmap.settingUp') : cta}
         </button>
-
-        {/* The other way in: talk it through. Quiet, so typing stays the default. */}
-        {onCall && (
-          <button
-            type="button"
-            onClick={onCall}
-            disabled={!!busy}
-            className="aria-keep-size mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-0 text-[16px] font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 sm:h-10 sm:text-[15px]"
-          >
-            <Phone aria-hidden="true" className="h-[17px] w-[17px]" />
-            {t('ariaStudio.ariaLive.buildCall.cta')}
-          </button>
-        )}
-        {/* What it costs, before anything is charged. */}
-        {onCall && (
-          <p className="aria-keep-size mt-1.5 text-center text-[13px] text-slate-500 dark:text-slate-400">
-            {t('ariaStudio.ariaLive.buildCall.price', { n: CALL_CREDITS_PER_MINUTE })}
-          </p>
-        )}
 
         {/* Optional sections get a guilt-free out, stated plainly. */}
         {skip && (
@@ -310,6 +296,8 @@ const SectionIntroCard = ({
             {skipLabel}
           </button>
         )}
+
+        <SectionIntroBrief section={section} />
       </div>
     </div>
   );

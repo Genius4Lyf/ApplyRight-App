@@ -175,7 +175,7 @@ describe('reaching the upload card by answering the job question', () => {
 
     fireEvent.click(await screen.findByText(i18n.t('ariaStudio.targetJobAsk.notYet')));
 
-    expect(await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'))).toBeTruthy();
+    expect(await screen.findByText(i18n.t('ariaStudio.chat.upload.title'))).toBeTruthy();
   });
 
   it('does not flash the question back while the answer is saving', async () => {
@@ -199,7 +199,7 @@ describe('reaching the upload card by answering the job question', () => {
     expect(screen.queryByText(i18n.t('ariaStudio.targetJobAsk.notYet'))).toBeNull();
 
     releaseSave({ noJd: null });
-    expect(await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'))).toBeTruthy();
+    expect(await screen.findByText(i18n.t('ariaStudio.chat.upload.title'))).toBeTruthy();
   });
 
   it('still goes to contact when the session never asked to upload', async () => {
@@ -210,7 +210,7 @@ describe('reaching the upload card by answering the job question', () => {
     fireEvent.click(await screen.findByText(i18n.t('ariaStudio.targetJobAsk.notYet')));
 
     await waitFor(() => expect(markersOf('buildjobdone').length).toBe(1));
-    expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.prompt'))).toBeNull();
+    expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.title'))).toBeNull();
   });
 
   it('does not re-ask for a file once one has been dealt with', async () => {
@@ -223,7 +223,7 @@ describe('reaching the upload card by answering the job question', () => {
     fireEvent.click(await screen.findByText(i18n.t('ariaStudio.targetJobAsk.notYet')));
 
     await waitFor(() => expect(markersOf('buildjobdone').length).toBe(1));
-    expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.prompt'))).toBeNull();
+    expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.title'))).toBeNull();
   });
 });
 
@@ -231,7 +231,7 @@ describe('the Studio upload step', () => {
   it('asks for the file where the contact step would otherwise be', async () => {
     await mountStudio(awaitingUpload());
 
-    expect(await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'))).toBeTruthy();
+    expect(await screen.findByText(i18n.t('ariaStudio.chat.upload.title'))).toBeTruthy();
     // The contact form must NOT be up — that step comes after the file, not instead of it.
     expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.typeInstead'))).toBeTruthy();
   });
@@ -239,7 +239,7 @@ describe('the Studio upload step', () => {
   it('states the price before the file picker, not after it', async () => {
     await mountStudio(awaitingUpload());
 
-    await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'));
+    await screen.findByText(i18n.t('ariaStudio.chat.upload.title'));
     expect(
       screen.getAllByText(i18n.t('ariaStudio.buildRoadmap.uploadCost', { n: 15 })).length
     ).toBeGreaterThan(0);
@@ -248,7 +248,7 @@ describe('the Studio upload step', () => {
   it('opens the editor when the imported CV covers enough', async () => {
     window.__IMPORT_RESULT__ = completeImport();
     await mountStudio(awaitingUpload());
-    await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'));
+    await screen.findByText(i18n.t('ariaStudio.chat.upload.title'));
 
     upload();
 
@@ -262,7 +262,7 @@ describe('the Studio upload step', () => {
   it('says what is missing and keeps building when the CV is short', async () => {
     window.__IMPORT_RESULT__ = thinImport();
     await mountStudio(awaitingUpload());
-    await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'));
+    await screen.findByText(i18n.t('ariaStudio.chat.upload.title'));
 
     upload();
 
@@ -281,7 +281,7 @@ describe('the Studio upload step', () => {
   it('records what an import actually brought in', async () => {
     window.__IMPORT_RESULT__ = completeImport();
     await mountStudio(awaitingUpload());
-    await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'));
+    await screen.findByText(i18n.t('ariaStudio.chat.upload.title'));
 
     upload();
 
@@ -297,7 +297,7 @@ describe('the Studio upload step', () => {
     window.addEventListener('credit_updated', listener);
 
     await mountStudio(awaitingUpload());
-    await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'));
+    await screen.findByText(i18n.t('ariaStudio.chat.upload.title'));
     upload();
 
     await waitFor(() => expect(seen).toContain(35));
@@ -306,7 +306,7 @@ describe('the Studio upload step', () => {
 
   it('does not strand a user who has no file to give', async () => {
     await mountStudio(awaitingUpload());
-    await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'));
+    await screen.findByText(i18n.t('ariaStudio.chat.upload.title'));
 
     fireEvent.click(screen.getByText(i18n.t('ariaStudio.chat.upload.typeInstead')));
 
@@ -315,7 +315,7 @@ describe('the Studio upload step', () => {
     // Nothing charged, nothing imported — and the upload card is gone for good.
     expect(CVService.studioUploadImport).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.prompt'))).toBeNull()
+      expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.title'))).toBeNull()
     );
   });
 
@@ -330,7 +330,7 @@ describe('the Studio upload step', () => {
     window.__IMPORT_RESULT__ = stale;
 
     await mountStudio(awaitingUpload());
-    await screen.findByText(i18n.t('ariaStudio.chat.upload.prompt'));
+    await screen.findByText(i18n.t('ariaStudio.chat.upload.title'));
 
     upload();
 
@@ -346,6 +346,6 @@ describe('the Studio upload step', () => {
     await mountStudio(scratch);
 
     await waitFor(() => expect(ctx?.cvData?._id).toBe('d1'));
-    expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.prompt'))).toBeNull();
+    expect(screen.queryByText(i18n.t('ariaStudio.chat.upload.title'))).toBeNull();
   });
 });

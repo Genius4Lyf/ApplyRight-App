@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AriaCard from './AriaCard';
-import CardEyebrow from './CardEyebrow';
+import { CardHeading } from './CardTop';
 
 // "SHALL I KEEP THESE?" — offered once the contact block is confirmed, when the CV holds a
 // detail the account does not.
@@ -40,7 +40,7 @@ const ContactSaveCard = ({ rows = [], onSave, onDismiss, onNeverAsk, saving = fa
   return (
     <AriaCard cardKey="contactsave">
       <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-        <CardEyebrow icon="📇">{t('ariaStudio.contactSave.eyebrow')}</CardEyebrow>
+        <CardHeading section="contact" title={t('ariaStudio.contactSave.eyebrow')} />
         <p className="mt-2 text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
           {t('ariaStudio.contactSave.body')}
         </p>

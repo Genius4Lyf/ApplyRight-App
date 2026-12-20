@@ -4432,14 +4432,19 @@
       "heresThePlan": "Here's the plan",
       "sixSections": "Six sections. I'll take them one at a time and ask you questions — you never face a blank page.",
       "settingUp": "Setting up…",
-      "startBuilding": "Start building",
+      "startBuilding": "Start fresh",
       "or": "or",
-      "uploadTitle": "Already have a CV?",
-      "uploadBody": "Upload it and I'll read it in, word for word.",
-      "uploadCost": "{{n}} cr"
+      "uploadTitle": "Upload my CV",
+      "uploadBody": "I read it in, word for word.",
+      "uploadCost": "{{n}} credits",
+      "title": "How do you want to start?",
+      "body": "Type your CV in with me from scratch, or bring the one you already have.",
+      "startHint": "One question at a time, no blank page",
+      "free": "Free"
     },
     "projectType": {
-      "whatKind": "What kind of project is it?"
+      "whatKind": "What kind of project is it?",
+      "body": "Projects are optional, but they help a fresh CV stand out."
     },
     "contactSave": {
       "eyebrow": "Save these for next time?",
@@ -4505,7 +4510,8 @@
       "summary": {
         "whatItIs": "The two or three lines at the top that decide whether the rest gets read.",
         "withAria": "You don't have to write this one. Tell me who you are and what you're after, and I'll draft it from everything you have already given me — then change any word you don't like."
-      }
+      },
+      "stepOf": "{{n}} of {{total}}"
     },
     "pinnedEntry": {
       "liveStatus": "ARIA is actively working on this entry",
@@ -4950,8 +4956,12 @@
       "oneThingFirst": "One thing first",
       "areYouAiming": "Are you aiming at a specific job? If you paste it, I'll shape every section around what that employer actually asks for.",
       "yesIHaveOne": "Yes, I have one",
-      "notYet": "Not yet — build a strong all-rounder",
-      "addLater": "You can add a job later, and tailor this CV to as many as you like."
+      "notYet": "Not yet",
+      "addLater": "You can add a job later, and tailor this CV to as many as you like.",
+      "title": "Are you aiming at a specific job?",
+      "body": "Paste it and I'll shape every section around what that employer wants.",
+      "yesHint": "Paste the job post",
+      "notYetHint": "Build a strong all-rounder"
     },
     "skillsFix": {
       "heading": "Skills this job asks for",
@@ -5163,7 +5173,7 @@
       "upload": {
         "eyebrow": "Your CV",
         "prompt": "Send me the CV you already have and I'll read it into this session.",
-        "verbatimNote": "I'll bring it in exactly as you wrote it — nothing rewritten. We'll improve it together from there.",
+        "verbatimNote": "I bring it in exactly as you wrote it. We improve it together from there.",
         "submit": "Read my CV",
         "busy": "Reading your CV…",
         "typeInstead": "I'll type it out instead",
@@ -5179,7 +5189,8 @@
         "nEducation_one": "{{count}} qualification",
         "nEducation_other": "{{count}} qualifications",
         "nSkills_one": "{{count}} skill",
-        "nSkills_other": "{{count}} skills"
+        "nSkills_other": "{{count}} skills",
+        "title": "Send me your CV"
       },
       "careerStage": {
         "heading": "Where are you in your career?",
@@ -5189,6 +5200,11 @@
           "grad": "Student / recent grad",
           "experienced": "Experienced",
           "changer": "Changing careers"
+        },
+        "hints": {
+          "grad": "NYSC, SIWES and first jobs count",
+          "experienced": "A few years of work behind you",
+          "changer": "Moving into a new field"
         }
       },
       "cvForJob": "CV for {{jobTitle}}",
@@ -5272,7 +5288,8 @@
         "internship": "Internship",
         "partTime": "Part-time / informal",
         "volunteer": "Volunteer / campus leadership",
-        "coursework": "Coursework"
+        "coursework": "Coursework",
+        "internshipHint": "Includes NYSC and SIWES"
       },
       "educationNoBullets": "Saved — that's the whole qualification. Education doesn't take bullet points the way a job does.",
       "nextEntry": {
