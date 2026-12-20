@@ -9,6 +9,7 @@ import { Mic, RotateCw } from 'lucide-react';
 import { bubbleAnim } from '../../lib/ariaMotion';
 import { FAILURE_TEXT, failureReason } from '../../lib/ariaFailure';
 import AriaMessageText from '../cv/AriaMessageText';
+import { ARIA_BUBBLE, USER_BUBBLE } from '../../lib/chatBubbles';
 import CopyMessageButton from '../cv/CopyMessageButton';
 import AriaMessageActions from '../cv/AriaMessageActions';
 import AriaAnswerCard from '../cv/AriaAnswerCard';
@@ -4500,9 +4501,7 @@ const StudioChat = ({
                       ref={(el) => {
                         msgDomRef.current[i] = el;
                       }}
-                      className={`bg-[rgb(242,240,240)] text-[rgb(31,31,31)] dark:bg-slate-800 dark:text-slate-50 rounded-[22px] px-[18px] py-3 text-[17px] leading-6 whitespace-pre-wrap break-words ${
-                        m.failed ? 'opacity-60' : ''
-                      }`}
+                      className={`${USER_BUBBLE} ${m.failed ? 'opacity-60' : ''}`}
                       {...bubbleAnim('user', reduce)}
                     >
                       {m.text}
@@ -4916,11 +4915,11 @@ const StudioChat = ({
             // Aria turn and must never fall through into an empty speech bubble.
             if (!m.text) return null;
 
-            // Aria turn — no bubble at all, just text on the page (the grey pill is
-            // reserved for OUR side, matching the reference chat). Orbit mark trails
-            // BELOW the text, Claude-style, rather than flagging it from the side.
-            // A freshly-arrived reply types itself in like a stream; restored history
-            // (see revealedRef, seeded by the rehydrate effect) renders as plain text.
+            // Aria turn — in a box of its own, like Duet's (GENIUS, Dec 20 2026): light
+            // grey in the light themes, white on ApplyRight's cream, a raised grey in dark
+            // mode (palettes.css, .ar-aria-bubble). The text is near-black and a touch
+            // heavier than before, at the same size. The whole reply arrives at once, the
+            // way a chat message does, rather than typing itself in.
             return (
               <motion.div
                 key={i}
@@ -4930,7 +4929,7 @@ const StudioChat = ({
                 className="aria-row self-start max-w-[92%] flex flex-col items-start gap-1.5"
                 {...bubbleAnim('aria', reduce)}
               >
-                <div className="text-[rgb(31,31,31)] dark:text-slate-100 font-normal px-1 text-[17px] leading-6 break-words">
+                <div className={ARIA_BUBBLE}>
                   <AriaMessageText
                     text={m.text}
                     typed={revealedRef.current.has(i)}

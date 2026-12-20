@@ -2,8 +2,8 @@
 //
 // Aria writes markdown now; this is the renderer that has to survive being HALF TYPED.
 import React from 'react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render } from '@testing-library/react';
 import AriaMessageText from './AriaMessageText';
 import { healTail } from '../../lib/markdownTail';
 
@@ -59,43 +59,26 @@ describe('AriaMessageText — finished replies', () => {
   });
 });
 
-describe('AriaMessageText — while it types', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
-
-  it('never shows raw markdown syntax mid-reveal', () => {
+describe('AriaMessageText — a fresh reply', () => {
+  it('arrives whole, with no raw markdown on screen at any point', () => {
     const text = 'That is **entirely** normal, and here is a `snippet` too.';
     const { container } = render(<AriaMessageText text={text} />);
 
-    // Step through the whole reveal a tick at a time, checking every intermediate frame.
-    for (let i = 0; i < Math.ceil(text.length / 3) + 2; i += 1) {
-      act(() => {
-        vi.advanceTimersByTime(16);
-      });
-      expect(container.textContent).not.toContain('**');
-      expect(container.textContent).not.toContain('`');
-    }
-
+    expect(container.textContent).not.toContain('**');
+    expect(container.textContent).not.toContain('`');
     expect(container.querySelector('strong').textContent).toBe('entirely');
   });
 
   it('fires onDone once, so a restored session never re-types', () => {
     const onDone = vi.fn();
     render(<AriaMessageText text="Short." onDone={onDone} />);
-
-    act(() => {
-      vi.advanceTimersByTime(16 * 40);
-    });
-
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the whole reply immediately under reduced motion', () => {
+  it('does not fire onDone for restored history', () => {
     const onDone = vi.fn();
-    render(<AriaMessageText text="**All** of it." reduce onDone={onDone} />);
-
-    expect(screen.getByText('All')).toBeTruthy();
-    expect(onDone).toHaveBeenCalled();
+    render(<AriaMessageText text="Short." typed onDone={onDone} />);
+    expect(onDone).not.toHaveBeenCalled();
   });
 });
 

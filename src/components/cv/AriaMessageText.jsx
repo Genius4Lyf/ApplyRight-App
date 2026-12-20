@@ -25,9 +25,6 @@ import CopyMessageButton from './CopyMessageButton';
 // No rehype-raw: HTML in model output stays inert text, which is the right default for
 // anything a model writes into a page.
 
-const TYPE_CHARS_PER_TICK = 3;
-const TYPE_TICK_MS = 16;
-
 // Chat prose, not a document. Headings are deliberately flattened to bold text: index.css
 // puts a display serif on every h1–h6 outside the CV templates, so one stray "##" would
 // otherwise blow a bubble apart.
@@ -204,30 +201,16 @@ const AriaMessageText = ({ text, typed = false, reduce = false, onDone, bulletCo
   const { t } = useTranslation();
   const raw = String(text || '');
   const full = looksLikeJsonObject(raw) ? t('ariaStudio.chat.replyUnreadable') : raw;
-  const [count, setCount] = useState(typed || reduce ? full.length : 0);
+  // NO TYPEWRITER (GENIUS, Dec 20 2026): a reply arrives whole, the way a message drops into
+  // any chat, and the row's own entrance animation is the only movement. `typed` and
+  // `reduce` are kept so callers need not change; onDone still fires once for a fresh reply,
+  // which keeps StudioChat's revealedRef bookkeeping as it was.
+  const [count, setCount] = useState(full.length);
 
   useEffect(() => {
-    if (typed) {
-      setCount(full.length);
-      return undefined;
-    }
-    if (reduce) {
-      setCount(full.length);
-      onDone?.();
-      return undefined;
-    }
-    let n = 0;
-    setCount(0);
-    const id = setInterval(() => {
-      n = Math.min(full.length, n + TYPE_CHARS_PER_TICK);
-      setCount(n);
-      if (n >= full.length) {
-        clearInterval(id);
-        onDone?.();
-      }
-    }, TYPE_TICK_MS);
-    return () => clearInterval(id);
-    // onDone is a fresh closure every render; re-running on it would restart the reveal.
+    setCount(full.length);
+    if (!typed) onDone?.();
+    // onDone is a fresh closure every render; re-running on it would fire it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full, typed, reduce]);
 

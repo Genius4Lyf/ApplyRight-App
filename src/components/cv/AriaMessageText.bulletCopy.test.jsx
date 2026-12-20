@@ -12,7 +12,7 @@
 // into a control panel.
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, screen, act, fireEvent } from '@testing-library/react';
+import { render, cleanup, screen, fireEvent } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k) => k }) }));
 
@@ -102,15 +102,9 @@ describe('when it should stay out of the way', () => {
     expect(copyButtons()).toHaveLength(0);
   });
 
-  it('waits until the reply has finished typing', () => {
-    // Mid-reveal a bullet is a FRAGMENT. A control beside it would hand over half a
-    // sentence, and the buttons would pop in one by one as the list grew.
-    vi.useFakeTimers();
+  it('offers the controls as soon as a fresh reply arrives', () => {
+    // A reply arrives whole now (no typing), so there is no half-written bullet to guard.
     render(<AriaMessageText text={REPLY} bulletCopy />);
-    act(() => vi.advanceTimersByTime(100));
-    expect(copyButtons()).toHaveLength(0);
-    act(() => vi.advanceTimersByTime(5000));
-    vi.useRealTimers();
     expect(copyButtons()).toHaveLength(3);
   });
 
