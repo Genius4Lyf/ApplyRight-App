@@ -92,13 +92,13 @@ export const AGENT_TIERS = [
   },
 ];
 
-// Aria CALL minute packs — the spoken CV build (~₦50/min cost basis). Priced
-// ₦100 → ₦83/min, strictly descending so `best` on the last row is literally true.
-// Must match the backend catalog.
+// Aria CALL minute packs — the spoken CV build on the ElevenLabs engine (~₦30/min cost
+// basis). Repriced 2026-12-20: ₦60 → ₦50/min, strictly descending so `best` on the last
+// row is literally true. Must match the backend catalog (aria_10 is retired there).
 export const ARIA_CALL_PACKS = [
-  { id: 'aria_10', priceNgn: 1000, priceUsd: 1.5, minutes: 10 },
-  { id: 'aria_30', priceNgn: 2700, priceUsd: 3.5, minutes: 30 },
-  { id: 'aria_60', priceNgn: 5000, priceUsd: 6, minutes: 60, best: true },
+  { id: 'aria_15', priceNgn: 900, priceUsd: 1.5, minutes: 15 },
+  { id: 'aria_30', priceNgn: 1650, priceUsd: 3.5, minutes: 30 },
+  { id: 'aria_60', priceNgn: 3000, priceUsd: 6, minutes: 60, best: true },
 ];
 
 // Credit packs — buyable any time; added to the persistent wallet (never reset).
