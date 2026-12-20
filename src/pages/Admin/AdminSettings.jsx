@@ -911,6 +911,25 @@ const AdminSettings = () => {
                       The ElevenLabs engine needs ELEVENLABS_API_KEY on the server. Without it,
                       calls stay on Realtime. Calls already in progress are not affected.
                     </p>
+                    {/* What calls REALLY run on, from the server as it stood when this page
+                        loaded. The switch alone isn't enough, so this says which part is
+                        missing (GENIUS, Dec 20 2026: switch on, still no Call option). */}
+                    {settings.ariaLiveStatus && (
+                      <p
+                        className={`text-sm font-semibold mt-3 ${
+                          settings.ariaLiveStatus.effective === 'pipeline'
+                            ? 'text-emerald-700'
+                            : 'text-slate-700'
+                        }`}
+                      >
+                        {settings.ariaLiveStatus.effective === 'pipeline'
+                          ? 'In use now: ElevenLabs. The New CV shows Call or Chat.'
+                          : settings.ariaLiveStatus.requested === 'pipeline' &&
+                              !settings.ariaLiveStatus.voiceKeySet
+                            ? 'In use now: Realtime. The server has no ELEVENLABS_API_KEY, so calls stay on Realtime and the New CV has no Call option.'
+                            : 'In use now: Realtime. Choose ElevenLabs and save to turn on the New CV call.'}
+                      </p>
+                    )}
                   </div>
                 </div>
 
