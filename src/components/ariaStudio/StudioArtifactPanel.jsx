@@ -333,7 +333,8 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
       }`}
     >
       {/* Header: the CV's name, which a tap turns into a text field (GENIUS, Dec 20 2026:
-        no "CV health" tag here; "touch on it and it enters the edit text mode"). In a
+        no "CV health" tag here; "touch on it and it enters the edit text mode"). The field
+        has no border: the name just turns selected, and tapping anywhere else saves it. In a
         tailoring session the role it is aimed at sits under the name; a build has no job
         yet, so it shows nothing there rather than a "Tailored copy" line that isn't true. */}
       <div className="shrink-0 px-5 pt-5 pb-2 flex items-start gap-2">
@@ -357,7 +358,7 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
               aria-label={t('ariaStudio.studioArtifactPanel.cvName')}
               placeholder={UNTITLED_CV}
               enterKeyHint="done"
-              className="-mx-1.5 block w-[calc(100%+0.75rem)] rounded-lg bg-transparent px-1.5 py-0.5 text-[21px] sm:text-[16px] font-semibold tracking-tight text-slate-900 outline-none ring-1 ring-slate-300 placeholder:text-slate-400 dark:text-slate-50 dark:ring-slate-600"
+              className="-mx-1.5 block w-[calc(100%+0.75rem)] rounded-lg bg-transparent px-1.5 py-0.5 text-[21px] sm:text-[16px] font-semibold tracking-tight text-slate-900 caret-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-50 dark:caret-white"
             />
           ) : cvData ? (
             <button
