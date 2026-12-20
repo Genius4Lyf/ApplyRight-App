@@ -485,8 +485,10 @@ const StudioChat = ({
   // card doesn't flash up and then swap for the call-or-chat opener.
   const [buildCallKnown, setBuildCallKnown] = useState(false);
 
-  // The call-or-chat opener on a New CV (call-first New CV, Dec 2026). 'chat' once they pick
-  // chat, which brings up the plan card; a call goes straight from the opener to the call.
+  // The call-or-chat card on a New CV (call-first New CV, Dec 2026). It comes AFTER "How do
+  // you want to start?": tapping Start fresh there sets 'fresh' and brings it up (GENIUS,
+  // Dec 20 2026: "it needs to start after a user clicks start fresh"). Chat then starts the
+  // typed build; Call starts it and opens the call over the chat.
   const [startChoice, setStartChoice] = useState(null);
   // Set when they left to buy call time from the opener, so the opener they come back to
   // can say they're set and offer Start call. Cleared the moment they pick either way.
@@ -2764,7 +2766,12 @@ const StudioChat = ({
       : callMinutes != null && callMinutes < MIN_CALL_MINUTES
         ? 'noTime'
         : 'ready';
-  const showStartChoice = buildCallOn && startChoice !== 'chat' && !buildCallOpen;
+  // Coming back from buying call time, they had already picked Start fresh, so the card is
+  // up straight away.
+  const showStartChoice =
+    buildCallOn &&
+    !buildCallOpen &&
+    (startChoice === 'fresh' || (startChoice === null && startChoiceState === 'paid'));
 
   const clearCallIntent = () => {
     try {
@@ -2783,10 +2790,24 @@ const StudioChat = ({
     if (ok) setBuildCallOpen(true);
   };
 
-  // Chat: the plan card, exactly as before the opener existed.
-  const startWithChat = () => {
+  // Chat: the typed build, exactly what Start fresh did before the call existed.
+  const startWithChat = async () => {
     clearCallIntent();
-    setStartChoice('chat');
+    const ok = await beginBuild('scratch');
+    if (ok) setStartChoice('chat');
+  };
+
+  // Off the first card, the choice is spent: the next New CV in this chat starts again at
+  // "How do you want to start?".
+  useEffect(() => {
+    if (phase !== 'build:roadmap') setStartChoice(null);
+  }, [phase]);
+
+  // Start fresh on "How do you want to start?": with calls on, ask Call or Chat next;
+  // without, start the typed build as it always did.
+  const startFresh = () => {
+    if (buildCallOn) setStartChoice('fresh');
+    else beginBuild('scratch');
   };
 
   // Get call time: the credits page, coming back here afterwards (BillingReturn adds
@@ -5079,7 +5100,7 @@ const StudioChat = ({
                 <BuildRoadmapCard
                   key="roadmap"
                   status={progress.status}
-                  onStart={() => beginBuild('scratch')}
+                  onStart={startFresh}
                   onUploadInstead={() => beginBuild('upload')}
                   starting={working}
                 />
