@@ -1,7 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileUp } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import AriaCard from './AriaCard';
+import { CardQuietLink, CardTop } from './CardTop';
 import CreditGate from '../CreditGate';
 import CVUploader from '../CVUploader';
 import { CREDIT_COSTS } from '../../lib/credits';
@@ -25,33 +26,19 @@ const StudioUploadCard = ({ draftId, onImported, onSkip }) => {
   const { t } = useTranslation();
   const cost = CREDIT_COSTS.CREATE_FROM_UPLOAD;
 
+  // Duet's card: one icon, the ask, the price beside the title, then the file picker and a
+  // quiet way out along the bottom edge.
   return (
     <AriaCard cardKey="upload">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-        <div className="flex items-start gap-3">
-          <span className="shrink-0 mt-0.5 w-8 h-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center">
-            <FileUp className="w-4 h-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-              {t('ariaStudio.chat.upload.eyebrow')}
-            </p>
-            <p className="mt-1 text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
-              {t('ariaStudio.chat.upload.prompt')}
-            </p>
-          </div>
-          {/* The price, stated plainly. A hairline chip in ink — it is a fact about the
-              action, not a warning worth colouring. */}
-          <span className="shrink-0 inline-flex items-center rounded border border-slate-200 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-slate-500 dark:border-slate-700 dark:text-slate-400">
-            {t('ariaStudio.buildRoadmap.uploadCost', { n: cost })}
-          </span>
-        </div>
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <CardTop
+          icon={Upload}
+          title={t('ariaStudio.chat.upload.title')}
+          meta={t('ariaStudio.buildRoadmap.uploadCost', { n: cost })}
+          body={t('ariaStudio.chat.upload.verbatimNote')}
+        />
 
-        <p className="mt-2.5 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
-          {t('ariaStudio.chat.upload.verbatimNote')}
-        </p>
-
-        <div className="mt-4">
+        <div className="px-4 pb-4">
           <CreditGate cost={cost} layout="card">
             <CVUploader
               embedded
@@ -64,13 +51,7 @@ const StudioUploadCard = ({ draftId, onImported, onSkip }) => {
           </CreditGate>
         </div>
 
-        <button
-          type="button"
-          onClick={onSkip}
-          className="mt-3 w-full text-center text-[13px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 underline decoration-slate-300 dark:decoration-slate-600 underline-offset-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-slate-100 rounded"
-        >
-          {t('ariaStudio.chat.upload.typeInstead')}
-        </button>
+        <CardQuietLink onClick={onSkip}>{t('ariaStudio.chat.upload.typeInstead')}</CardQuietLink>
       </div>
     </AriaCard>
   );

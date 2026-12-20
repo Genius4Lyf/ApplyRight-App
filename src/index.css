@@ -382,6 +382,73 @@
     }
   }
 
+  /* FORM CARDS AS ROWS, the way Claude Duet lays out a form (GENIUS, Dec 20 2026:
+     "restyle the fields ... and any other form cards"). Each field is a label above its
+     value with a hairline under it, instead of a bordered box per field: the card reads
+     as one list of details. Applies to every field inside `.ar-form`; checkboxes, file
+     pickers and visually hidden inputs keep their own look. The line colour is a variable
+     so a theme can tint it (palettes.css). */
+  .ar-form
+    :is(
+      input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.sr-only),
+      textarea,
+      select
+    ) {
+    border-width: 0 0 1px 0 !important;
+    border-style: solid !important;
+    border-color: var(--ar-form-line, rgb(226 232 240)) !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.625rem !important;
+    padding-right: 0 !important;
+    font-size: 15px;
+    color: rgb(15 23 42);
+    outline: none !important;
+    transition: border-color 0.15s ease;
+  }
+  .ar-form
+    :is(
+      input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.sr-only),
+      textarea,
+      select
+    ):not([class*='pl-']) {
+    padding-left: 0 !important;
+  }
+  .ar-form :is(input, textarea, select):focus {
+    border-color: var(--ar-form-line-focus, rgb(15 23 42)) !important;
+  }
+  .dark .ar-form :is(input, textarea, select) {
+    color: rgb(255 255 255);
+    border-color: var(--ar-form-line-dark, rgb(51 65 85)) !important;
+  }
+  .dark .ar-form :is(input, textarea, select):focus {
+    border-color: rgb(255 255 255) !important;
+  }
+  /* The label: small and quiet above the value, darkening while its field has focus. */
+  .ar-form label.block {
+    font-size: 12px;
+    font-weight: 400 !important;
+    color: rgb(100 116 139) !important;
+    margin-bottom: 0 !important;
+  }
+  .dark .ar-form label.block {
+    color: rgb(148 163 184) !important;
+  }
+  .ar-form :focus-within > label.block {
+    color: rgb(15 23 42) !important;
+  }
+  .dark .ar-form :focus-within > label.block {
+    color: rgb(255 255 255) !important;
+  }
+  @media (max-width: 639px) {
+    .aria-response-card .ar-form label.block {
+      font-size: 13px !important;
+      line-height: 1.35;
+    }
+  }
+
   /* Aria messages are markdown now, so a reply can contain real paragraphs and list
      items. Those are nested BLOCKS, and the 17px sits on the wrapper — without this they
      fall back to the browser default on mobile, leaving her prose smaller than the

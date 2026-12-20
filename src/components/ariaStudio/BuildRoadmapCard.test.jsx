@@ -13,7 +13,6 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import i18n from '../../i18n';
 import { CREDIT_COSTS } from '../../lib/credits';
-import { BUILD_SECTIONS } from '../../lib/studioFlow';
 import BuildRoadmapCard from './BuildRoadmapCard';
 
 afterEach(cleanup);
@@ -77,55 +76,19 @@ describe('BuildRoadmapCard — the upload fork', () => {
   });
 });
 
-describe('BuildRoadmapCard — the plan', () => {
-  // It used to render the six sections TWICE: a numbered column from `sm` up and a flowing
-  // "Contact · Work history · …" line on phones, because six full-height rows pushed the
-  // card's two actual choices below a phone fold. The flowing version fixed the height and
-  // broke the shape — six items wrapped three, then two, then one, so a fixed list looked
-  // like a ragged paragraph. One two-column grid is three even rows: short enough for the
-  // phone case, uniform at every width, and one rendering to keep honest instead of two.
-  const plan = () => document.querySelector('ol');
+describe('BuildRoadmapCard — one icon, options as rows', () => {
+  // Duet's card: one drawn icon at the top, then the ways in as rows with no icon of their
+  // own (GENIUS, Dec 19 2026). The six sections moved to the section cards' stepper.
+  it('draws one icon for the whole card', () => {
+    const { container } = render(<BuildRoadmapCard onStart={vi.fn()} onUploadInstead={vi.fn()} />);
 
-  it('lays the six sections out two per row, once', () => {
-    render(<BuildRoadmapCard onStart={vi.fn()} onUploadInstead={vi.fn()} />);
-
-    // One list, not two — the old split is what this replaces.
-    expect(document.querySelectorAll('ol')).toHaveLength(1);
-    expect(document.querySelector('ul')).toBeNull();
-    expect(plan().className).toContain('grid-cols-2');
-    expect(plan().querySelectorAll('li')).toHaveLength(BUILD_SECTIONS.length);
+    expect(container.querySelectorAll('.ar-card-icon')).toHaveLength(1);
+    expect(screen.getByText(t('ariaStudio.buildRoadmap.title'))).toBeTruthy();
   });
 
-  it('names every section', () => {
-    render(<BuildRoadmapCard onStart={vi.fn()} onUploadInstead={vi.fn()} />);
+  it('says starting fresh is free', () => {
+    render(<BuildRoadmapCard onStart={vi.fn()} />);
 
-    BUILD_SECTIONS.forEach((s) => {
-      expect(plan().textContent).toContain(t(s.labelKey));
-    });
-  });
-
-  it('marks a section already done with a drawn tick, not a struck emoji', () => {
-    // A resumed session must not lose its ticks.
-    render(
-      <BuildRoadmapCard onStart={vi.fn()} onUploadInstead={vi.fn()} status={{ contact: true }} />
-    );
-
-    const contactItem = [...plan().querySelectorAll('li')].find((li) =>
-      li.textContent.includes(t('ariaStudio.studioFlow.sections.contact'))
-    );
-    expect(contactItem.querySelector('.line-through')).toBeTruthy();
-    // The marker is an icon now, so it carries no text — asserting on a '✓' character
-    // would quietly pass against a section that had lost its badge entirely.
-    expect(contactItem.querySelector('svg')).toBeTruthy();
-  });
-
-  it('gives every section a drawn icon rather than an emoji', () => {
-    render(<BuildRoadmapCard onStart={vi.fn()} onUploadInstead={vi.fn()} />);
-
-    // Emoji draw at their own intrinsic size and differ per platform, so a row of them is a
-    // row of mismatched heights that looks like three different products across OSes.
-    plan()
-      .querySelectorAll('li')
-      .forEach((li) => expect(li.querySelector('svg')).toBeTruthy());
+    expect(screen.getByText(t('ariaStudio.buildRoadmap.free'))).toBeTruthy();
   });
 });

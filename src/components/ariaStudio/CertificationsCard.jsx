@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AriaCard from './AriaCard';
-import CardEyebrow from './CardEyebrow';
-import SectionIcon from './SectionIcon';
+import { CardHeading } from './CardTop';
 
 // Certifications are a sub-list of Education, not a section of their own — that's how the
 // CV builder treats them, and how they render on the page. So they get a compact
@@ -35,28 +34,18 @@ const CertificationsCard = ({ certifications = [], onAdd, onRemove, onDone, busy
 
   return (
     <AriaCard cardKey="certs">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <CardEyebrow
-            icon={<SectionIcon section="certs" className="w-3.5 h-3.5 inline-block align-middle" />}
-          >
-            {t('ariaStudio.certifications.heading')}
-          </CardEyebrow>
-          <span className="shrink-0 rounded-md bg-emerald-50 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-            {t('ariaStudio.certifications.noCharge')}
-          </span>
-        </div>
-        <p className="mt-2 text-[16px] leading-relaxed text-slate-600 dark:text-slate-300">
-          {t('ariaStudio.certifications.body')}
-        </p>
+      <div className="ar-form w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+        <CardHeading
+          section="certs"
+          title={t('ariaStudio.certifications.heading')}
+          meta={t('ariaStudio.certifications.noCharge')}
+          body={t('ariaStudio.certifications.body')}
+        />
 
         {certifications.length > 0 && (
-          <ul className="mt-3 space-y-1.5">
+          <ul className="mt-3 divide-y divide-slate-100 border-y border-slate-100 dark:divide-slate-800 dark:border-slate-800">
             {certifications.map((c, i) => (
-              <li
-                key={`${c.name}-${i}`}
-                className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5"
-              >
+              <li key={`${c.name}-${i}`} className="flex items-center gap-2 py-2.5">
                 <span className="min-w-0 flex-1 truncate text-[16px] text-slate-800 dark:text-slate-100">
                   {c.name}
                   {c.issuer ? ` · ${c.issuer}` : ''}
@@ -75,7 +64,7 @@ const CertificationsCard = ({ certifications = [], onAdd, onRemove, onDone, busy
           </ul>
         )}
 
-        <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-3">
           <div className="min-w-0">
             <label
               htmlFor="studio-cert-name"

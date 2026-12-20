@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AriaCard from './AriaCard';
+import { CardHeading } from './CardTop';
 
 // Form fields in here are `bg-white dark:bg-slate-950`, matching the "Your professional
 // title" input on ContactConfirmCard — that one was always styled this way, and next to it
@@ -78,10 +79,11 @@ const EntryCaptureCard = ({ section = 'experience', entry, onSubmit, busy }) => 
 
   return (
     <AriaCard cardKey={`capture-${entry?._sortId || section}`}>
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-          {t(`ariaStudio.entryCapture.heading.${section}`)}
-        </p>
+      <div className="ar-form w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+        <CardHeading
+          section={section === 'project' ? 'projects' : section}
+          title={t(`ariaStudio.entryCapture.heading.${section}`)}
+        />
 
         <div className="mt-3 space-y-3">
           {section === 'experience' && (

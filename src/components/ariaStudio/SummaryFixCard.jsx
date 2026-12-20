@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import GenerationModelRow from '../cv/GenerationModelRow';
 import AriaCard from './AriaCard';
-import CardEyebrow from './CardEyebrow';
-import SectionIcon from './SectionIcon';
+import { CardHeading } from './CardTop';
 
 // Career stage drives the whole shape of a summary — a student leads with potential,
 // a career-changer leads with transferable evidence. The backend's stage enum is
@@ -53,15 +52,14 @@ const SummaryFixCard = ({
     return (
       <AriaCard cardKey="summarydraft">
         <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <CardEyebrow
-            icon={
-              <SectionIcon section="summary" className="w-3.5 h-3.5 inline-block align-middle" />
+          <CardHeading
+            section="summary"
+            title={
+              wasReroll
+                ? t('ariaStudio.summaryFix.anotherAngle')
+                : t('ariaStudio.summaryFix.yourTailoredSummary')
             }
-          >
-            {wasReroll
-              ? t('ariaStudio.summaryFix.anotherAngle')
-              : t('ariaStudio.summaryFix.yourTailoredSummary')}
-          </CardEyebrow>
+          />
           <p className="mt-2.5 text-[14px] leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap">
             {draft}
           </p>
@@ -94,20 +92,15 @@ const SummaryFixCard = ({
   return (
     <AriaCard cardKey="summarystage">
       <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <CardEyebrow
-            icon={
-              <SectionIcon section="summary" className="w-3.5 h-3.5 inline-block align-middle" />
-            }
-          >
-            {careerStage
+        <CardHeading
+          section="summary"
+          title={
+            careerStage
               ? t('ariaStudio.summaryFix.readyToWrite')
-              : t('ariaStudio.summaryFix.whereAreYou')}
-          </CardEyebrow>
-          <span className="shrink-0 rounded-md border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            −{cost} cr
-          </span>
-        </div>
+              : t('ariaStudio.summaryFix.whereAreYou')
+          }
+          meta={t('ariaStudio.buildRoadmap.uploadCost', { n: cost })}
+        />
 
         <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
           <GenerationModelRow
