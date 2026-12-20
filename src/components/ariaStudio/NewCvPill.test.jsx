@@ -57,12 +57,15 @@ describe('NewCvPill', () => {
     const { rerender } = render(<Host building={false} onOpen={vi.fn()} />);
     const pill = () => screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }));
     expect(pill().className).toContain('order-1');
+    // On a phone it fills the row; only from sm up does it keep a fixed width.
+    expect(pill().className).toContain('flex-1');
 
     rerender(<Host building onOpen={vi.fn()} />);
     await act(async () => {});
     const role = screen.getByText('Maintenance Intern');
     // The role's pill sits between the two spacers; the New CV pill goes last, as a ring.
     expect(role.parentElement.className).toContain('order-2');
+    expect(role.parentElement.className).toContain('flex-1');
     expect(pill().className).toContain('order-4');
     expect(screen.getByText(t('ariaStudio.newCvPill.title')).parentElement.className).toContain(
       'hidden'

@@ -58,7 +58,7 @@ export default function ChatLookPreview() {
         slot &&
         createPortal(
           <span
-            className={`flex h-11 min-w-0 items-center truncate rounded-full px-4 text-[14px] font-semibold text-slate-900 dark:text-white ${FLOATING_PILL}`}
+            className={`flex h-11 w-full min-w-0 items-center truncate sm:w-auto rounded-full px-4 text-[14px] font-semibold text-slate-900 dark:text-white ${FLOATING_PILL}`}
           >
             Wireline Field Engineer · 4/5
           </span>,
