@@ -904,25 +904,29 @@ const StudioDesk = () => {
                     </motion.button>
                   )}
                 </AnimatePresence>
-                <button
-                  type="button"
-                  onClick={() => selectView('insights')}
-                  aria-pressed={panelView === 'insights'}
-                  aria-label={t('ariaStudio.desk.insights')}
-                  title={t('ariaStudio.desk.sectionVerdicts')}
-                  className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
-                    panelView === 'insights'
-                      ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
-                      : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
-                  }`}
-                >
-                  {/* A HEART, in red. This opens CV health, and a checklist glyph said
-                    "another list" — the same thing the requirement bar and the section
-                    verdicts already say. Health has one universal symbol and this is it;
-                    red because that is the colour health is read in, and because it
-                    separates this control from JD's emerald and Edit's gold at a glance. */}
-                  <Heart className="w-5 h-5 text-rose-500 dark:text-rose-400" />
-                </button>
+                {/* Hidden while the New CV pill is up (GENIUS, Dec 20 2026): the pill opens
+                    CV health itself, so a second way in beside it is not needed. */}
+                {!showNewCvPill && (
+                  <button
+                    type="button"
+                    onClick={() => selectView('insights')}
+                    aria-pressed={panelView === 'insights'}
+                    aria-label={t('ariaStudio.desk.insights')}
+                    title={t('ariaStudio.desk.sectionVerdicts')}
+                    className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
+                      panelView === 'insights'
+                        ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                        : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {/* A HEART, in red. This opens CV health, and a checklist glyph said
+                      "another list" — the same thing the requirement bar and the section
+                      verdicts already say. Health has one universal symbol and this is it;
+                      red because that is the colour health is read in, and because it
+                      separates this control from JD's emerald and Edit's gold at a glance. */}
+                    <Heart className="w-5 h-5 text-rose-500 dark:text-rose-400" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
