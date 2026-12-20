@@ -6,7 +6,7 @@ import { trashFlash } from '../../lib/trashFlash';
 import { useTranslation } from 'react-i18next';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Briefcase, Heart } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 import DrawerMenuIcon from '../../components/workspace/DrawerMenuIcon';
 import { AriaStudioProvider, useAriaStudio } from '../../context/AriaStudioContext';
 import { useStudioLayout, studioMainAttrs } from '../../hooks/useStudioLayout';
@@ -560,7 +560,10 @@ const StudioDesk = () => {
   // very first card (before the draft exists, it reads 0 of 6). Same count as CV health.
   const isBuildSession = cvData?.studioKind === 'build' || (!cvData && pendingKind === 'build');
   const newCvProgress = buildProgress(cvData || {}, cvData?.coachChats?.studio || []);
-  const showNewCvPill = isBuildSession && !newCvProgress.isComplete;
+  const buildingNewCv = isBuildSession && !newCvProgress.isComplete;
+  // On every CV (GENIUS, Dec 20 2026): "New CV" while one is being built, "CV health"
+  // on any other open CV. It is the way into CV health, so the header has no heart.
+  const showNewCvPill = buildingNewCv || Boolean(cvData);
   // The job tracker opens its OWN view — what the job asks for, ticked off — rather than
   // the section verdicts. The two answer different questions: insights is organised by the
   // user's CV, this is organised by the employer's list.
@@ -785,6 +788,8 @@ const StudioDesk = () => {
                   to CV health. The role being built splits off it (see NewCvPill). */}
               <NewCvPill
                 show={showNewCvPill}
+                mode={buildingNewCv ? 'build' : 'health'}
+                name={cvData?.title || ''}
                 done={newCvProgress.done}
                 total={newCvProgress.total}
                 onOpen={openPanel}
@@ -904,25 +909,6 @@ const StudioDesk = () => {
                     </motion.button>
                   )}
                 </AnimatePresence>
-                <button
-                  type="button"
-                  onClick={() => selectView('insights')}
-                  aria-pressed={panelView === 'insights'}
-                  aria-label={t('ariaStudio.desk.insights')}
-                  title={t('ariaStudio.desk.sectionVerdicts')}
-                  className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors ${
-                    panelView === 'insights'
-                      ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
-                      : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
-                  }`}
-                >
-                  {/* A HEART, in red. This opens CV health, and a checklist glyph said
-                    "another list" — the same thing the requirement bar and the section
-                    verdicts already say. Health has one universal symbol and this is it;
-                    red because that is the colour health is read in, and because it
-                    separates this control from JD's emerald and Edit's gold at a glance. */}
-                  <Heart className="w-5 h-5 text-rose-500 dark:text-rose-400" />
-                </button>
               </div>
             </div>
           </div>

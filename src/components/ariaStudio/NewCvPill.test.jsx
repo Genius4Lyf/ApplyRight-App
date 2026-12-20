@@ -26,6 +26,21 @@ const Host = ({ building, onOpen }) => {
 };
 
 describe('NewCvPill', () => {
+  it('reads CV health with the CV name on a CV that is not being built', () => {
+    const onOpen = vi.fn();
+    render(
+      <NewCvPill show mode="health" name="Data Analyst CV" done={6} total={6} onOpen={onOpen} />
+    );
+
+    expect(screen.getByText(t('ariaStudio.newCvPill.healthTitle'))).toBeTruthy();
+    expect(screen.getByText('Data Analyst CV')).toBeTruthy();
+    expect(screen.queryByText(t('ariaStudio.newCvPill.title'))).toBeNull();
+    fireEvent.click(
+      screen.getByLabelText(t('ariaStudio.newCvPill.healthAria', { done: 6, total: 6 }))
+    );
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it('shows progress and opens CV health', () => {
     const onOpen = vi.fn();
     render(<Host building={false} onOpen={onOpen} />);
