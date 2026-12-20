@@ -41,6 +41,15 @@ describe('NewCvPill', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
+  it('says the CV name in place of New CV once the user has named it', () => {
+    const { rerender } = render(<NewCvPill show done={1} total={6} />);
+    expect(screen.getByText(t('ariaStudio.newCvPill.title'))).toBeTruthy();
+
+    rerender(<NewCvPill show customName="Wireline CV" done={1} total={6} />);
+    expect(screen.getByText('Wireline CV')).toBeTruthy();
+    expect(screen.queryByText(t('ariaStudio.newCvPill.title'))).toBeNull();
+  });
+
   it('shows progress and opens CV health', () => {
     const onOpen = vi.fn();
     render(<Host building={false} onOpen={onOpen} />);
@@ -57,12 +66,15 @@ describe('NewCvPill', () => {
     const { rerender } = render(<Host building={false} onOpen={vi.fn()} />);
     const pill = () => screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }));
     expect(pill().className).toContain('order-1');
+    // On a phone it fills the row; only from sm up does it keep a fixed width.
+    expect(pill().className).toContain('flex-1');
 
     rerender(<Host building onOpen={vi.fn()} />);
     await act(async () => {});
     const role = screen.getByText('Maintenance Intern');
     // The role's pill sits between the two spacers; the New CV pill goes last, as a ring.
     expect(role.parentElement.className).toContain('order-2');
+    expect(role.parentElement.className).toContain('flex-1');
     expect(pill().className).toContain('order-4');
     expect(screen.getByText(t('ariaStudio.newCvPill.title')).parentElement.className).toContain(
       'hidden'

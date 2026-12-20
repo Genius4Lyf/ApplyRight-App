@@ -27,6 +27,7 @@ import CVService from '../../services/cv.service';
 import StudioChat from '../../components/ariaStudio/StudioChat';
 import EditPillFace from '../../components/ariaStudio/EditPillFace';
 import NewCvPill from '../../components/ariaStudio/NewCvPill';
+import { userCvName } from '../../lib/cvTitle';
 import ResumeSessionModal from '../../components/ariaStudio/ResumeSessionModal';
 import StudioArtifactPanel from '../../components/ariaStudio/StudioArtifactPanel';
 import JobTargetPanel from '../../components/ariaStudio/JobTargetPanel';
@@ -790,6 +791,7 @@ const StudioDesk = () => {
                 show={showNewCvPill}
                 mode={buildingNewCv ? 'build' : 'health'}
                 name={cvData?.title || ''}
+                customName={userCvName(cvData, t)}
                 done={newCvProgress.done}
                 total={newCvProgress.total}
                 onOpen={openPanel}

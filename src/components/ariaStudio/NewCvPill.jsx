@@ -25,6 +25,9 @@ import { ChevronRight } from 'lucide-react';
 // "CV health" with the CV's name under it, and the ring shows how complete the CV is. It is
 // the one way into CV health, so the red heart that used to sit in the header is gone.
 //
+// ITS NAME (GENIUS, Dec 20 2026): once the user names the CV, by tapping its name on the CV
+// health sheet, the pill says that name in place of "New CV".
+//
 // WHY A MUTATION OBSERVER and not the `buildPillUp` flag: the flag is set in an effect
 // after the role's pill has already painted once in its final place. The observer runs as a
 // microtask straight after React's commit, before the browser paints, so the pill can be
@@ -75,6 +78,7 @@ const NewCvPill = ({
   show = false,
   mode = 'build', // 'build': "New CV, 2 of 6 done" | 'health': "CV health" and the CV's name
   name = '',
+  customName = '', // the CV's name once its owner has renamed it; replaces "New CV"
   done = 0,
   total = 6,
   onOpen,
@@ -182,10 +186,11 @@ const NewCvPill = ({
         </defs>
       </svg>
 
-      {/* Flex order does the swap. No role out: spacer, New CV pill, spacer, so the pill is
-          centred. A role out: spacer, role's pill, spacer, then the New CV pill as a ring at
-          the right-hand end. */}
-      <div aria-hidden="true" className="order-0 min-w-0 flex-1" />
+      {/* Flex order does the swap. On a phone the pill fills the whole row, as it did when it
+          first shipped (GENIUS, Dec 20 2026: "the new cv pill should fill the white spaces");
+          with a role out, the role's pill fills it instead and the New CV pill is a ring at the
+          right-hand end. From sm up the spacers keep each one centred at its own width. */}
+      <div aria-hidden="true" className="order-0 hidden min-w-0 flex-1 sm:block" />
       {show && (
         <motion.button
           ref={pillRef}
@@ -201,7 +206,7 @@ const NewCvPill = ({
           className={`ar-newcv-pill pointer-events-auto relative z-[1] flex h-11 shrink-0 items-center rounded-full ${
             compact
               ? 'order-4 w-11 justify-center'
-              : 'order-1 min-w-0 max-w-[260px] flex-[3] gap-2.5 pl-3 pr-2 sm:w-[260px] sm:flex-none'
+              : 'order-1 min-w-0 flex-1 gap-2.5 pl-3 pr-2 sm:w-[260px] sm:flex-none'
           } ${pillClass}`}
         >
           <motion.span layout={!reduce ? 'position' : false} className="flex shrink-0">
@@ -215,7 +220,7 @@ const NewCvPill = ({
             <span className="truncate text-[14px] font-semibold text-slate-900 dark:text-white">
               {mode === 'health'
                 ? t('ariaStudio.newCvPill.healthTitle')
-                : t('ariaStudio.newCvPill.title')}
+                : customName || t('ariaStudio.newCvPill.title')}
             </span>
             <span className="max-w-full truncate text-[12px] tabular-nums text-slate-500 dark:text-slate-400">
               {mode === 'health'
@@ -236,9 +241,9 @@ const NewCvPill = ({
         ref={setSlot}
         animate={slotControls}
         style={{ transformOrigin: 'center' }}
-        className="order-2 flex min-w-0 max-w-[70%] shrink empty:hidden sm:max-w-[360px]"
+        className="order-2 flex min-w-0 flex-1 empty:hidden sm:max-w-[360px] sm:flex-none"
       />
-      <div aria-hidden="true" className="order-3 min-w-0 flex-1" />
+      <div aria-hidden="true" className="order-3 hidden min-w-0 flex-1 sm:block" />
 
       {ghost && (
         <motion.div

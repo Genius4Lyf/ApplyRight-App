@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { isUnnamedCv, firstNameFrom, UNTITLED_CV } from './cvTitle';
+import { beforeAll, describe, it, expect } from 'vitest';
+import i18n from '../i18n';
+import { isUnnamedCv, firstNameFrom, UNTITLED_CV, userCvName } from './cvTitle';
 
 describe('isUnnamedCv', () => {
   it('treats blank and the "Untitled CV" default as unnamed', () => {
@@ -36,5 +37,29 @@ describe('firstNameFrom', () => {
     expect(firstNameFrom({})).toBe('');
     expect(firstNameFrom()).toBe('');
     expect(firstNameFrom({ email: 'x@y.com' })).toBe('');
+  });
+});
+
+describe('userCvName', () => {
+  const tr = (key, opts) => i18n.t(key, opts);
+  // French is loaded on demand in the app; a CV named while the app was in French keeps
+  // its French auto-name, so the check has to know both.
+  beforeAll(() => i18n.loadLanguages('fr'));
+
+  it('is empty while the CV has the default name or an auto-name, in either language', () => {
+    expect(userCvName({ title: 'Untitled CV' }, tr)).toBe('');
+    const job = { targetJob: { title: 'Wireline Engineer' } };
+    expect(userCvName({ ...job, title: 'CV for Wireline Engineer' }, tr)).toBe('');
+    expect(userCvName({ ...job, title: 'CV pour Wireline Engineer' }, tr)).toBe('');
+    const named = { personalInfo: { fullName: 'Daniel Udofia' } };
+    expect(userCvName({ ...named, title: "Daniel's CV" }, tr)).toBe('');
+    expect(userCvName({ ...named, title: 'CV de Daniel' }, tr)).toBe('');
+  });
+
+  it('gives back a name the owner chose', () => {
+    expect(userCvName({ title: '  Offshore CV ' }, tr)).toBe('Offshore CV');
+    expect(userCvName({ title: 'My SLB CV', targetJob: { title: 'Wireline Engineer' } }, tr)).toBe(
+      'My SLB CV'
+    );
   });
 });
