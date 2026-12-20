@@ -79,7 +79,7 @@ const EntryCaptureCard = ({ section = 'experience', entry, onSubmit, busy }) => 
 
   return (
     <AriaCard cardKey={`capture-${entry?._sortId || section}`}>
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <div className="ar-form w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <CardHeading
           section={section === 'project' ? 'projects' : section}
           title={t(`ariaStudio.entryCapture.heading.${section}`)}

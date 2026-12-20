@@ -34,7 +34,7 @@ const CertificationsCard = ({ certifications = [], onAdd, onRemove, onDone, busy
 
   return (
     <AriaCard cardKey="certs">
-      <div className="w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <div className="ar-form w-full min-w-0 rounded-2xl rounded-tl-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
         <CardHeading
           section="certs"
           title={t('ariaStudio.certifications.heading')}
@@ -43,12 +43,9 @@ const CertificationsCard = ({ certifications = [], onAdd, onRemove, onDone, busy
         />
 
         {certifications.length > 0 && (
-          <ul className="mt-3 space-y-1.5">
+          <ul className="mt-3 divide-y divide-slate-100 border-y border-slate-100 dark:divide-slate-800 dark:border-slate-800">
             {certifications.map((c, i) => (
-              <li
-                key={`${c.name}-${i}`}
-                className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5"
-              >
+              <li key={`${c.name}-${i}`} className="flex items-center gap-2 py-2.5">
                 <span className="min-w-0 flex-1 truncate text-[16px] text-slate-800 dark:text-slate-100">
                   {c.name}
                   {c.issuer ? ` · ${c.issuer}` : ''}
@@ -67,7 +64,7 @@ const CertificationsCard = ({ certifications = [], onAdd, onRemove, onDone, busy
           </ul>
         )}
 
-        <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-3">
           <div className="min-w-0">
             <label
               htmlFor="studio-cert-name"

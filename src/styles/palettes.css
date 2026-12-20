@@ -757,3 +757,9 @@ html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar-thumb
 html[class*='pal-'] :not(.chat-scroll, .scrollbar-none)::-webkit-scrollbar-thumb:hover {
   background-color: var(--ar-scroll-thumb-hover);
 }
+
+/* The form cards' row lines, a shade of the page's navy rather than grey on cream. */
+html.pal-applyright:not(.dark) {
+  --ar-form-line: rgb(13 23 40 / 0.14);
+  --ar-form-line-focus: #0d1728;
+}
