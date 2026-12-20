@@ -5881,7 +5881,10 @@
     "newCvPill": {
       "title": "Nouveau CV",
       "progress": "{{done}} sur {{total}} terminées",
-      "aria": "Nouveau CV, {{done}} sections sur {{total}} terminées. Ouvrir la santé du CV"
+      "aria": "Nouveau CV, {{done}} sections sur {{total}} terminées. Ouvrir la santé du CV",
+      "healthTitle": "Santé du CV",
+      "healthAria": "Santé du CV, {{done}} sur {{total}} sections complètes. Ouvrir la santé du CV",
+      "untitled": "CV sans titre"
     }
   },
   "seo": {

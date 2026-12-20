@@ -26,6 +26,21 @@ const Host = ({ building, onOpen }) => {
 };
 
 describe('NewCvPill', () => {
+  it('reads CV health with the CV name on a CV that is not being built', () => {
+    const onOpen = vi.fn();
+    render(
+      <NewCvPill show mode="health" name="Data Analyst CV" done={6} total={6} onOpen={onOpen} />
+    );
+
+    expect(screen.getByText(t('ariaStudio.newCvPill.healthTitle'))).toBeTruthy();
+    expect(screen.getByText('Data Analyst CV')).toBeTruthy();
+    expect(screen.queryByText(t('ariaStudio.newCvPill.title'))).toBeNull();
+    fireEvent.click(
+      screen.getByLabelText(t('ariaStudio.newCvPill.healthAria', { done: 6, total: 6 }))
+    );
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it('shows progress and opens CV health', () => {
     const onOpen = vi.fn();
     render(<Host building={false} onOpen={onOpen} />);
@@ -38,21 +53,27 @@ describe('NewCvPill', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('pulls in to a round bubble while a role is being built, and grows back after', async () => {
+  it('gives the centre to the role being built, and shrinks to its ring at the right', async () => {
     const { rerender } = render(<Host building={false} onOpen={vi.fn()} />);
+    const pill = () => screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }));
+    expect(pill().className).toContain('order-1');
+
     rerender(<Host building onOpen={vi.fn()} />);
     await act(async () => {});
-
-    expect(screen.getByText('Maintenance Intern')).toBeTruthy();
-    expect(screen.queryByText(t('ariaStudio.newCvPill.title'))).toBeNull();
-    // Still the way to CV health, as the bubble.
-    expect(
-      screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }))
-    ).toBeTruthy();
+    const role = screen.getByText('Maintenance Intern');
+    // The role's pill sits between the two spacers; the New CV pill goes last, as a ring.
+    expect(role.parentElement.className).toContain('order-2');
+    expect(pill().className).toContain('order-4');
+    expect(screen.getByText(t('ariaStudio.newCvPill.title')).parentElement.className).toContain(
+      'hidden'
+    );
 
     rerender(<Host building={false} onOpen={vi.fn()} />);
     await act(async () => {});
-    expect(screen.getByText(t('ariaStudio.newCvPill.title'))).toBeTruthy();
+    expect(pill().className).toContain('order-1');
+    expect(screen.getByText(t('ariaStudio.newCvPill.title')).parentElement.className).not.toContain(
+      'hidden'
+    );
   });
 
   it('keeps the slot when the pill is hidden', async () => {

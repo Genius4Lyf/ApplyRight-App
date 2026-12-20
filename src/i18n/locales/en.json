@@ -5885,7 +5885,10 @@
     "newCvPill": {
       "title": "New CV",
       "progress": "{{done}} of {{total}} done",
-      "aria": "New CV, {{done}} of {{total}} sections done. Open CV health"
+      "aria": "New CV, {{done}} of {{total}} sections done. Open CV health",
+      "healthTitle": "CV health",
+      "healthAria": "CV health, {{done}} of {{total}} sections complete. Open CV health",
+      "untitled": "Untitled CV"
     }
   },
   "seo": {
