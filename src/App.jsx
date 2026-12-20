@@ -32,6 +32,8 @@ import { isDarkEligibleRoute } from './utils/theme';
 import { applyPaletteClass } from './utils/palette';
 import { homePathFor, SEEKER_HOME } from './lib/home';
 import { lazyWithRetry } from './lib/lazyWithRetry';
+import ChatLookPreview from './pages/ChatLookPreview';
+import { isChatLookPreviewHost } from './lib/chatLookPreview';
 import AppUpdateGate from './components/AppUpdateGate';
 import RouteError from './components/RouteError';
 
@@ -504,6 +506,8 @@ const router = createBrowserRouter([
           </MaintenanceGuard>
         ),
       },
+      // Screenshots of the chat's look per theme: deploy previews and local dev only.
+      ...(isChatLookPreviewHost() ? [{ path: '/__chat-look', element: <ChatLookPreview /> }] : []),
       {
         path: '/pre-launch',
         element: <PreLaunch />,

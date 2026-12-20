@@ -836,3 +836,25 @@ html.pal-applyright:not(.dark) {
   --ar-form-line: rgb(13 23 40 / 0.14);
   --ar-form-line-focus: #0d1728;
 }
+
+/* ── Chat messages like Duet's (GENIUS, Dec 20 2026). ARIA's reply sits in a box: light grey
+   in the light themes (set on the element), white on ApplyRight's cream, a raised grey in
+   dark mode. The user's bubble takes the theme's colour, so changing the theme changes
+   the user's side, never ARIA's. ApplyRight keeps its peach user bubble (rule above). ── */
+html.pal-applyright:not(.dark) .ar-aria-bubble {
+  background-color: #ffffff !important;
+}
+html.pal-brand:not(.pal-applyright):not(.dark) .ar-user-bubble {
+  background-color: var(--brand-soft) !important;
+  color: #141414 !important;
+}
+/* Classic's colour is near-black, so its bubble is too: it would otherwise be the same
+   grey as ARIA's box. */
+html.pal-classic:not(.dark) .ar-user-bubble {
+  background-color: #191919 !important;
+  color: #ffffff !important;
+}
+html.pal-brand.dark .ar-user-bubble {
+  background-color: color-mix(in srgb, var(--brand-dk) 26%, #262626) !important;
+  color: #f5f5f5 !important;
+}

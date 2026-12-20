@@ -53,21 +53,37 @@ describe('NewCvPill', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('pulls in to a round bubble while a role is being built, and grows back after', async () => {
+  it('stays in the centre while a role is out, keeping only its ring on a phone', async () => {
     const { rerender } = render(<Host building={false} onOpen={vi.fn()} />);
     rerender(<Host building onOpen={vi.fn()} />);
     await act(async () => {});
 
     expect(screen.getByText('Maintenance Intern')).toBeTruthy();
-    expect(screen.queryByText(t('ariaStudio.newCvPill.title'))).toBeNull();
-    // Still the way to CV health, as the bubble.
+    // The words hide below `sm` only; from `sm` up the pill keeps them.
+    const words = () => screen.getByText(t('ariaStudio.newCvPill.title')).parentElement;
+    expect(words().className).toContain('hidden');
+    expect(words().className).toContain('sm:flex');
+    // Still the way to CV health.
     expect(
       screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }))
     ).toBeTruthy();
 
     rerender(<Host building={false} onOpen={vi.fn()} />);
     await act(async () => {});
-    expect(screen.getByText(t('ariaStudio.newCvPill.title'))).toBeTruthy();
+    expect(words().className).not.toContain('hidden');
+  });
+
+  it('puts the role being built after the centre pill, at the right end of the row', async () => {
+    render(<Host building onOpen={vi.fn()} />);
+    await act(async () => {});
+    const pill = screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }));
+    const role = screen.getByText('Maintenance Intern');
+    const row = pill.parentElement;
+    const kids = Array.from(row.children);
+    expect(kids.indexOf(role.parentElement)).toBeGreaterThan(kids.indexOf(pill));
+    expect(kids.indexOf(role.parentElement)).toBe(
+      kids.findLastIndex((el) => el.tagName === 'DIV' && !el.getAttribute('aria-hidden'))
+    );
   });
 
   it('keeps the slot when the pill is hidden', async () => {

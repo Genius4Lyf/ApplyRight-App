@@ -10,9 +10,10 @@ import { ChevronRight } from 'lucide-react';
 //
 // While a CV is being built, the header's centre shows how far along it is: a ring, "New CV"
 // and "2 of 6 done". Tapping it opens CV health. When a role or project is being built, its
-// pill (portalled in by StudioChat) comes OUT of this one: the New CV pill pulls in to a
-// round bubble holding the ring, and the role's pill slides out of it. When the role is
-// filed, the role's pill slides back in and the New CV pill grows back to its full width.
+// pill (portalled in by StudioChat) comes OUT of this one and travels to the header's right-
+// hand corner, where the heart used to be, while the New CV pill stays in the centre (on a
+// phone it keeps only its ring then). When the role is filed, the role's pill travels back
+// into the centre pill and the two are one again (GENIUS, Dec 20 2026).
 //
 // THE BUBBLE. During those two moves only, the row is drawn through an SVG "goo" filter:
 // blur, then a hard alpha threshold, so two shapes close together read as one blob with a
@@ -83,6 +84,7 @@ const NewCvPill = ({
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const rowRef = useRef(null);
+  const pillRef = useRef(null);
   const slotEl = useRef(null);
   const lastSlot = useRef({ left: 0, width: 0 });
   const gooTimer = useRef(0);
@@ -129,14 +131,18 @@ const NewCvPill = ({
       setSlotFilled(now);
       if (!animate) return;
       if (now) {
-        // Out of the bubble: start tucked into the New CV pill's right edge.
-        slotControls.set({ x: -56, scale: 0.6, opacity: 0 });
+        // Out of the New CV pill in the centre and across to the right-hand corner, where
+        // the heart used to sit (GENIUS, Dec 20 2026): it starts at the pill's centre.
+        const from = pillCentreX() - node.getBoundingClientRect().left;
+        slotControls.set({ x: from, scale: 0.5, opacity: 0 });
         runGoo();
         slotControls.start({ x: 0, scale: 1, opacity: 1, transition: SPLIT });
       } else {
         // The role's pill has already gone from the slot, so a plain shape of the same
         // size makes the trip back in.
-        setGhost({ ...lastSlot.current, key: Date.now() });
+        const rowLeft = rowRef.current?.getBoundingClientRect().left || 0;
+        const { left, width } = lastSlot.current;
+        setGhost({ left, width, toX: pillCentreX() - rowLeft - left - width / 2, key: Date.now() });
         runGoo();
       }
     });
@@ -152,12 +158,20 @@ const NewCvPill = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animate]);
 
+  // Where the New CV pill's centre is, in the page; the split starts and the join ends here.
+  function pillCentreX() {
+    const box = pillRef.current?.getBoundingClientRect();
+    return box ? box.left + box.width / 2 : 0;
+  }
+
+  // While a role's pill is out, a phone has no room for both at full width, so the New CV
+  // pill keeps only its ring there; from `sm` up it keeps its words.
   const compact = show && slotFilled;
 
   return (
     <div
       ref={rowRef}
-      className="relative flex min-w-0 flex-1 items-center gap-2 sm:flex-none"
+      className="relative flex min-w-0 flex-1 items-center gap-2"
       style={goo ? { filter: 'url(#ar-pill-goo)' } : undefined}
     >
       <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
@@ -175,8 +189,12 @@ const NewCvPill = ({
         </defs>
       </svg>
 
+      {/* The New CV pill sits in the centre of the row, between two equal spacers; the role's
+          pill goes at the far right, where the heart used to be. */}
+      <div aria-hidden="true" className="min-w-0 flex-1" />
       {show && (
         <motion.button
+          ref={pillRef}
           layout={!reduce}
           transition={SPLIT}
           type="button"
@@ -188,41 +206,44 @@ const NewCvPill = ({
           }
           className={`ar-newcv-pill pointer-events-auto relative z-[1] flex h-11 shrink-0 items-center rounded-full ${
             compact
-              ? 'w-11 justify-center'
-              : 'min-w-0 flex-1 gap-2.5 pl-3 pr-2 sm:w-[260px] sm:flex-none'
+              ? 'w-11 justify-center sm:w-[260px] sm:justify-start sm:gap-2.5 sm:pl-3 sm:pr-2'
+              : 'min-w-0 max-w-[260px] flex-[3] gap-2.5 pl-3 pr-2 sm:w-[260px] sm:flex-none'
           } ${pillClass}`}
         >
           <motion.span layout={!reduce ? 'position' : false} className="flex shrink-0">
             <ProgressRing done={done} total={total} />
           </motion.span>
-          {!compact && (
-            <>
-              <span className="flex min-w-0 flex-1 flex-col items-start text-left leading-tight">
-                <span className="truncate text-[14px] font-semibold text-slate-900 dark:text-white">
-                  {mode === 'health'
-                    ? t('ariaStudio.newCvPill.healthTitle')
-                    : t('ariaStudio.newCvPill.title')}
-                </span>
-                <span className="max-w-full truncate text-[12px] tabular-nums text-slate-500 dark:text-slate-400">
-                  {mode === 'health'
-                    ? name || t('ariaStudio.newCvPill.untitled')
-                    : t('ariaStudio.newCvPill.progress', { done, total })}
-                </span>
-              </span>
-              <ChevronRight
-                className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"
-                aria-hidden="true"
-              />
-            </>
-          )}
+          <span
+            className={`min-w-0 flex-1 flex-col items-start text-left leading-tight ${
+              compact ? 'hidden sm:flex' : 'flex'
+            }`}
+          >
+            <span className="truncate text-[14px] font-semibold text-slate-900 dark:text-white">
+              {mode === 'health'
+                ? t('ariaStudio.newCvPill.healthTitle')
+                : t('ariaStudio.newCvPill.title')}
+            </span>
+            <span className="max-w-full truncate text-[12px] tabular-nums text-slate-500 dark:text-slate-400">
+              {mode === 'health'
+                ? name || t('ariaStudio.newCvPill.untitled')
+                : t('ariaStudio.newCvPill.progress', { done, total })}
+            </span>
+          </span>
+          <ChevronRight
+            className={`h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 ${
+              compact ? 'hidden sm:block' : ''
+            }`}
+            aria-hidden="true"
+          />
         </motion.button>
       )}
 
+      <div aria-hidden="true" className="min-w-0 flex-1" />
       <motion.div
         ref={setSlot}
         animate={slotControls}
         style={{ transformOrigin: 'left center' }}
-        className="flex min-w-0 flex-1 empty:hidden sm:flex-none"
+        className="flex min-w-0 max-w-[60%] shrink empty:hidden sm:max-w-[320px]"
       />
 
       {ghost && (
@@ -232,7 +253,7 @@ const NewCvPill = ({
           className={`pointer-events-none absolute top-0 h-11 rounded-full ${pillClass}`}
           style={{ left: ghost.left, width: ghost.width, transformOrigin: 'left center' }}
           initial={{ x: 0, scale: 1, opacity: 1 }}
-          animate={{ x: -ghost.left + 4, scale: 0.4, opacity: 0 }}
+          animate={{ x: ghost.toX, scale: 0.4, opacity: 0 }}
           transition={{ ...SPLIT, opacity: { duration: 0.45, delay: 0.15 } }}
           onAnimationComplete={() => setGhost(null)}
         />
