@@ -53,36 +53,26 @@ describe('NewCvPill', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it('stays in the centre while a role is out, keeping only its ring on a phone', async () => {
+  it('gives the centre to the role being built, and shrinks to its ring at the right', async () => {
     const { rerender } = render(<Host building={false} onOpen={vi.fn()} />);
+    const pill = () => screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }));
+    expect(pill().className).toContain('order-1');
+
     rerender(<Host building onOpen={vi.fn()} />);
     await act(async () => {});
-
-    expect(screen.getByText('Maintenance Intern')).toBeTruthy();
-    // The words hide below `sm` only; from `sm` up the pill keeps them.
-    const words = () => screen.getByText(t('ariaStudio.newCvPill.title')).parentElement;
-    expect(words().className).toContain('hidden');
-    expect(words().className).toContain('sm:flex');
-    // Still the way to CV health.
-    expect(
-      screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }))
-    ).toBeTruthy();
+    const role = screen.getByText('Maintenance Intern');
+    // The role's pill sits between the two spacers; the New CV pill goes last, as a ring.
+    expect(role.parentElement.className).toContain('order-2');
+    expect(pill().className).toContain('order-4');
+    expect(screen.getByText(t('ariaStudio.newCvPill.title')).parentElement.className).toContain(
+      'hidden'
+    );
 
     rerender(<Host building={false} onOpen={vi.fn()} />);
     await act(async () => {});
-    expect(words().className).not.toContain('hidden');
-  });
-
-  it('puts the role being built after the centre pill, at the right end of the row', async () => {
-    render(<Host building onOpen={vi.fn()} />);
-    await act(async () => {});
-    const pill = screen.getByLabelText(t('ariaStudio.newCvPill.aria', { done: 2, total: 6 }));
-    const role = screen.getByText('Maintenance Intern');
-    const row = pill.parentElement;
-    const kids = Array.from(row.children);
-    expect(kids.indexOf(role.parentElement)).toBeGreaterThan(kids.indexOf(pill));
-    expect(kids.indexOf(role.parentElement)).toBe(
-      kids.findLastIndex((el) => el.tagName === 'DIV' && !el.getAttribute('aria-hidden'))
+    expect(pill().className).toContain('order-1');
+    expect(screen.getByText(t('ariaStudio.newCvPill.title')).parentElement.className).not.toContain(
+      'hidden'
     );
   });
 
