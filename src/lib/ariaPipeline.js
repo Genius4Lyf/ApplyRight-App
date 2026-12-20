@@ -1,4 +1,5 @@
 import api from '../services/api';
+import { takePrimedAudio } from './callAudio';
 
 // ARIA's cheaper voice engine, the browser half (voice plan stage 2, Dec 2026).
 //
@@ -46,12 +47,20 @@ const base64ToBlob = (b64, type) => {
   return new Blob([bytes], { type });
 };
 
+// iPhone, iPod, or an iPad (which reports itself as a Mac with a touch screen).
+const isAppleMobile = () =>
+  typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1));
+
 const defaultDeps = () => ({
   getUserMedia: (c) => navigator.mediaDevices.getUserMedia(c),
   AudioContextCtor:
     typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : undefined,
   MediaRecorderCtor: typeof window !== 'undefined' ? window.MediaRecorder : undefined,
   createAudio: () => new Audio(),
+  takePrimed: () => takePrimedAudio(),
+  isAppleMobile: () => isAppleMobile(),
   post: (url, body, config) => api.post(url, body, config),
   createObjectURL: (b) => URL.createObjectURL(b),
   revokeObjectURL: (u) => URL.revokeObjectURL(u),
@@ -209,9 +218,23 @@ export function createPipelineSession(
       const p = audioEl.play?.();
       if (p && typeof p.catch === 'function') {
         p.catch((err) => {
-          // The browser wouldn't play her voice (an autoplay rule). Say so rather than
-          // carry on in silence; her words are still on screen.
-          safely(onError, { code: 'AUDIO_BLOCKED', message: err?.message });
+          // Only an autoplay refusal is the browser holding her back; anything else (a clip
+          // it couldn't decode, a play cut short) is reported as itself. On a refusal, the
+          // next tap anywhere plays her line, since a tap is all the browser is waiting for.
+          const blocked = err?.name === 'NotAllowedError';
+          safely(onError, {
+            code: blocked ? 'AUDIO_BLOCKED' : 'VOICE_PLAYBACK_FAILED',
+            message: [err?.name, err?.message].filter(Boolean).join(': '),
+          });
+          if (blocked && typeof document !== 'undefined') {
+            const replay = () => {
+              if (stopped || !audioEl) return;
+              const again = audioEl.play?.();
+              if (again && typeof again.catch === 'function') again.catch(() => resolve(false));
+            };
+            document.addEventListener('pointerdown', replay, { once: true, capture: true });
+            return;
+          }
           resolve(false);
         });
       }
@@ -427,6 +450,8 @@ export function createPipelineSession(
 
   const start = async () => {
     state('connecting');
+    // The audio element and context the Call tap unlocked (lib/callAudio), if any.
+    const primedAudio = deps.takePrimed?.() || null;
     try {
       localStream = await deps.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -441,8 +466,8 @@ export function createPipelineSession(
 
     try {
       const AC = deps.AudioContextCtor;
-      if (AC) {
-        ctx = new AC();
+      if (primedAudio?.ctx || AC) {
+        ctx = primedAudio?.ctx || new AC();
         // A context made outside a tap can start suspended (Safari, and Chrome on a page
         // that hasn't been tapped). Wait for it to wake before relying on it.
         // Not for long, though: a context the browser won't start yet leaves resume()
@@ -465,13 +490,25 @@ export function createPipelineSession(
       analyser = null;
     }
 
-    audioEl = deps.createAudio();
+    audioEl = primedAudio?.audio || deps.createAudio();
+    // iPhone: play in the page, not full screen.
+    try {
+      audioEl.playsInline = true;
+      audioEl.setAttribute?.('playsinline', '');
+    } catch {
+      /* not a real element (tests) */
+    }
     try {
       // Her voice only goes through the audio context when the context is running. Once an
       // element is wired into a context, a suspended context silences it completely, which
       // is how a call could open with ARIA's words on screen and no sound (GENIUS, Dec 20
       // 2026). Played straight, the voice still works; only the circle's pulse is lost.
-      if (ctx && (ctx.state === undefined || ctx.state === 'running')) {
+      //
+      // On an iPhone or iPad it never does. Every browser there (Chrome too) is Safari
+      // underneath, where sound through an audio context obeys the silent switch and a
+      // plain audio element does not, so her voice there plays straight (GENIUS, Dec 20
+      // 2026: "it works on web chrome but not on my chrome browser on mobile").
+      if (ctx && !deps.isAppleMobile?.() && (ctx.state === undefined || ctx.state === 'running')) {
         // Her voice goes to the speaker AND to a stream the call screen's circle can read.
         const out = ctx.createMediaElementSource(audioEl);
         dest = ctx.createMediaStreamDestination();

@@ -41,6 +41,7 @@ const CALL_WARNINGS = {
   VOICE_FAILED: 'voiceFailed',
   AUDIO_BLOCKED: 'audioBlocked',
   TURN_FAILED: 'turnFailed',
+  VOICE_PLAYBACK_FAILED: 'playbackFailed',
 };
 
 const BuildCall = ({
@@ -316,7 +317,13 @@ const BuildCall = ({
         const key = CALL_WARNINGS[err?.code];
         if (key && !warned.current.has(err.code)) {
           warned.current.add(err.code);
-          toast.error(t(`ariaStudio.ariaLive.buildCall.${key}`));
+          // A playback failure carries what the browser said, so it can be traced.
+          toast.error(
+            t(`ariaStudio.ariaLive.buildCall.${key}`),
+            err.code === 'VOICE_PLAYBACK_FAILED' && err.message
+              ? { description: err.message }
+              : undefined
+          );
         }
       },
     });

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { primeCallAudio } from '../../lib/callAudio';
 import { createPortal } from 'react-dom';
 // `motion` is used only via <motion.div> in JSX; this eslint config lacks
 // jsx-uses-vars so it reads as unused — suppress the false positive.
@@ -913,6 +914,8 @@ const SectionCoach = ({
 
   const startCall = async () => {
     if (callStarting || call) return;
+    // While the tap that started this still counts: unlock ARIA's voice (lib/callAudio).
+    primeCallAudio();
     setCallEnded(null);
     setCallStarting(true);
     setCallOutOfMinutes(false);

@@ -5663,8 +5663,9 @@
         "noMinutes": "Vous n'avez pas assez de crédits pour un appel. Rechargez pour construire votre CV en appel.",
         "price": "{{n}} crédits par minute. L'attente est gratuite.",
         "voiceFailed": "La voix d'ARIA n'est pas passée. Ses mots s'affichent à l'écran, et un administrateur peut tester sa voix dans les Paramètres.",
-        "audioBlocked": "Votre navigateur a bloqué la voix d'ARIA. Activez le son, ou autorisez le son pour ce site, puis réessayez.",
-        "turnFailed": "ARIA n'a pas compris. Répétez, s'il vous plaît."
+        "audioBlocked": "Touchez l'écran de l'appel pour entendre ARIA. Votre navigateur attend un geste avant de jouer du son.",
+        "turnFailed": "ARIA n'a pas compris. Répétez, s'il vous plaît.",
+        "playbackFailed": "La voix d'ARIA n'a pas pu être lue sur cet appareil."
       }
     },
     "sectionCoach": {

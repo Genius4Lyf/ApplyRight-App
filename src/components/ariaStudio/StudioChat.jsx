@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { primeCallAudio } from '../../lib/callAudio';
 import { createPortal } from 'react-dom';
 // `motion` is used only via <motion.div> in JSX; this eslint config lacks
 // jsx-uses-vars so it reads as unused — suppress the false positive.
@@ -2785,6 +2786,8 @@ const StudioChat = ({
   // Call: create the draft the way Start building does, then open the whole-CV call over
   // the chat. The chat carries on underneath, so hanging up leaves them where it stopped.
   const startWithCall = async () => {
+    // First, while this tap still counts: unlock ARIA's voice for the call (lib/callAudio).
+    primeCallAudio();
     clearCallIntent();
     const ok = await beginBuild('scratch');
     if (ok) setBuildCallOpen(true);

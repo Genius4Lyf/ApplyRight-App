@@ -359,11 +359,66 @@ describe('ARIA is never silently silent', () => {
     expect(onError).toHaveBeenCalledWith({ code: 'VOICE_FAILED' });
   });
 
-  it('says so when the browser blocks her voice', async () => {
-    audio.play = vi.fn(() => Promise.reject(new Error('NotAllowedError')));
+  it('says so when the browser blocks her voice, and plays her on the next tap', async () => {
+    const refusal = Object.assign(new Error('play() needs a gesture'), { name: 'NotAllowedError' });
+    let calls = 0;
+    audio.play = vi.fn(() => {
+      calls += 1;
+      if (calls === 1) return Promise.reject(refusal);
+      setTimeout(() => audio.onended?.(), 10);
+      return Promise.resolve();
+    });
+    const { session, onError } = make({ preferTalkMode: 'hold' });
+    const p = session.start();
+    await vi.advanceTimersByTimeAsync(30);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'AUDIO_BLOCKED' }));
+
+    document.dispatchEvent(new Event('pointerdown'));
+    await vi.advanceTimersByTimeAsync(30);
+    await p;
+    expect(audio.play).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports any other playback failure as itself, not as the browser blocking her', async () => {
+    const decode = Object.assign(new Error('no supported source'), { name: 'NotSupportedError' });
+    audio.play = vi.fn(() => Promise.reject(decode));
     const { session, onError } = make({ preferTalkMode: 'hold' });
     await boot(session);
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'AUDIO_BLOCKED' }));
+    expect(onError).toHaveBeenCalledWith({
+      code: 'VOICE_PLAYBACK_FAILED',
+      message: 'NotSupportedError: no supported source',
+    });
+    expect(onError).not.toHaveBeenCalledWith(expect.objectContaining({ code: 'AUDIO_BLOCKED' }));
+  });
+
+  it('plays her through the audio the Call tap unlocked', async () => {
+    const unlocked = {
+      play: vi.fn(() => {
+        setTimeout(() => unlocked.onended?.(), 10);
+        return Promise.resolve();
+      }),
+      pause: vi.fn(),
+    };
+    const session = createPipelineSession(
+      { reservationId: 'r1', preferTalkMode: 'hold' },
+      {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getAudioTracks: () => [{ enabled: true, stop() {} }],
+          getTracks: () => [{ stop() {} }],
+        }),
+        AudioContextCtor: FakeCtx,
+        MediaRecorderCtor: FakeRecorder,
+        createAudio: () => audio,
+        takePrimed: () => ({ audio: unlocked, ctx: new FakeCtx() }),
+        post,
+        createObjectURL: () => 'blob:x',
+        revokeObjectURL: () => {},
+        now: () => clock,
+      }
+    );
+    await boot(session);
+    expect(unlocked.play).toHaveBeenCalled();
+    expect(audio.play).not.toHaveBeenCalled();
   });
 });
 
@@ -400,5 +455,41 @@ describe('a browser that will not start its audio yet', () => {
     await p;
     expect(onAriaText).toHaveBeenCalledWith('Hi, I am ARIA.');
     expect(audio.play).toHaveBeenCalled();
+  });
+});
+
+describe('on an iPhone or iPad', () => {
+  it('plays her voice straight, never through the audio context', async () => {
+    const routed = vi.fn(() => ({ connect() {} }));
+    class RunningCtx extends FakeCtx {
+      constructor() {
+        super();
+        this.state = 'running';
+      }
+      createMediaElementSource(...args) {
+        return routed(...args);
+      }
+    }
+    const session = createPipelineSession(
+      { reservationId: 'r1', preferTalkMode: 'hold' },
+      {
+        getUserMedia: vi.fn().mockResolvedValue({
+          getAudioTracks: () => [{ enabled: true, stop() {} }],
+          getTracks: () => [{ stop() {} }],
+        }),
+        AudioContextCtor: RunningCtx,
+        MediaRecorderCtor: FakeRecorder,
+        createAudio: () => audio,
+        isAppleMobile: () => true,
+        post,
+        createObjectURL: () => 'blob:x',
+        revokeObjectURL: () => {},
+        now: () => clock,
+      }
+    );
+    await boot(session);
+    expect(routed).not.toHaveBeenCalled();
+    expect(audio.play).toHaveBeenCalled();
+    expect(audio.playsInline).toBe(true);
   });
 });

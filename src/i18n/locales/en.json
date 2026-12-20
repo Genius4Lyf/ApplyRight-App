@@ -5667,8 +5667,9 @@
         "noMinutes": "You don't have enough credits for a call. Top up to build your CV on a call.",
         "price": "{{n}} credits a minute. Time on hold is free.",
         "voiceFailed": "ARIA's voice didn't come through. Her words are on screen, and an admin can test her voice in Settings.",
-        "audioBlocked": "Your browser blocked ARIA's voice. Turn your sound on, or allow sound for this site, then try again.",
-        "turnFailed": "ARIA didn't catch that. Say it again."
+        "audioBlocked": "Tap anywhere on the call to hear ARIA. Your browser waits for a tap before it plays sound.",
+        "turnFailed": "ARIA didn't catch that. Say it again.",
+        "playbackFailed": "ARIA's voice couldn't play on this device."
       }
     },
     "sectionCoach": {
