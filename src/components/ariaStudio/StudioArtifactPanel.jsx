@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Check, ChevronDown, Eye, Heart, X } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Check, ChevronDown, Eye, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAriaStudio } from '../../context/AriaStudioContext';
 import { bandOf } from '../../lib/applicationInsights';
+import { UNTITLED_CV } from '../../lib/cvTitle';
 import { BAND_TEXT, BAND_RULEBG } from '../../lib/noteStyles';
 import {
   buildProgress,
@@ -80,8 +81,29 @@ const ENTRY_BULLET =
 const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
   const { t } = useTranslation();
   const orbitSize = useOrbitSize(44);
-  const { cvData } = useAriaStudio();
+  const { cvData, renameCv } = useAriaStudio();
   const [openSection, setOpenSection] = useState(null);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const nameInput = useRef(null);
+
+  // Open while the field is up. A ref, not the state, so the blur that can follow Enter or
+  // Escape (the field leaving the page) does nothing a second time.
+  const nameOpen = useRef(false);
+
+  const startNameEdit = () => {
+    setNameDraft(cvData?.title || UNTITLED_CV);
+    nameOpen.current = true;
+    setEditingName(true);
+    window.requestAnimationFrame?.(() => nameInput.current?.select());
+  };
+  // A name cleared to nothing goes back to "Untitled CV" rather than leaving the CV blank.
+  const commitName = () => {
+    if (!nameOpen.current) return;
+    nameOpen.current = false;
+    setEditingName(false);
+    renameCv?.(nameDraft.trim() || UNTITLED_CV);
+  };
 
   const scan = cvData?.studioScan;
   const targetJob = cvData?.targetJob;
@@ -310,18 +332,49 @@ const StudioArtifactPanel = ({ onClose, onViewCv, bare = false }) => {
         bare ? '' : 'border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
       }`}
     >
-      {/* Header: a small health tag, then the CV's name. In a tailoring session the role
-        it is aimed at sits under the name; a build has no job yet, so it shows nothing
-        there rather than a "Tailored copy" line that isn't true. */}
+      {/* Header: the CV's name, which a tap turns into a text field (GENIUS, Dec 20 2026:
+        no "CV health" tag here; "touch on it and it enters the edit text mode"). In a
+        tailoring session the role it is aimed at sits under the name; a build has no job
+        yet, so it shows nothing there rather than a "Tailored copy" line that isn't true. */}
       <div className="shrink-0 px-5 pt-5 pb-2 flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-white px-2.5 py-1 text-[12.5px] sm:text-[11px] font-semibold text-rose-600 dark:border-rose-500/30 dark:bg-slate-900 dark:text-rose-400">
-            <Heart className="h-3.5 w-3.5 sm:h-3 sm:w-3 fill-current" aria-hidden="true" />
-            {t('ariaStudio.studioArtifactPanel.cvHealth')}
-          </span>
-          <p className="mt-2.5 text-[21px] sm:text-[16px] font-semibold tracking-tight text-slate-900 dark:text-slate-50 truncate">
-            {cvData?.title || t('ariaStudio.studioArtifactPanel.noCvYet')}
-          </p>
+          {cvData && editingName ? (
+            <input
+              ref={nameInput}
+              value={nameDraft}
+              maxLength={80}
+              onChange={(event) => setNameDraft(event.target.value)}
+              onBlur={commitName}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  commitName();
+                } else if (event.key === 'Escape') {
+                  nameOpen.current = false;
+                  setEditingName(false);
+                }
+              }}
+              aria-label={t('ariaStudio.studioArtifactPanel.cvName')}
+              placeholder={UNTITLED_CV}
+              enterKeyHint="done"
+              className="-mx-1.5 block w-[calc(100%+0.75rem)] rounded-lg bg-transparent px-1.5 py-0.5 text-[21px] sm:text-[16px] font-semibold tracking-tight text-slate-900 outline-none ring-1 ring-slate-300 placeholder:text-slate-400 dark:text-slate-50 dark:ring-slate-600"
+            />
+          ) : cvData ? (
+            <button
+              type="button"
+              onClick={startNameEdit}
+              aria-label={t('ariaStudio.studioArtifactPanel.renameCv', {
+                name: cvData.title || UNTITLED_CV,
+              })}
+              className="-mx-1.5 block max-w-[calc(100%+0.75rem)] truncate rounded-lg px-1.5 py-0.5 text-left text-[21px] sm:text-[16px] font-semibold tracking-tight text-slate-900 transition-colors hover:bg-slate-100 dark:text-slate-50 dark:hover:bg-slate-800"
+            >
+              {cvData.title || UNTITLED_CV}
+            </button>
+          ) : (
+            <p className="py-0.5 text-[21px] sm:text-[16px] font-semibold tracking-tight text-slate-900 dark:text-slate-50 truncate">
+              {t('ariaStudio.studioArtifactPanel.noCvYet')}
+            </p>
+          )}
           {!isBuild && (
             <p className="mt-0.5 text-[14px] sm:text-[12px] text-slate-500 dark:text-slate-400 truncate">
               {[

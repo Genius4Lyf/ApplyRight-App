@@ -295,7 +295,6 @@
       "appliedToCv": "Ajouté à votre CV",
       "askPlaceholder": "Dites à Aria ce que vous faisiez…",
       "tailoredCopy": "Informations recueillies",
-      "cvHealth": "Santé du CV",
       "ofSixDone": "sections sur 6 terminées",
       "workHistory": "Expérience",
       "projects": "Projets",
@@ -4592,6 +4591,8 @@
       "noPosting": "Aucun texte d'annonce n'a été enregistré pour ce CV."
     },
     "studioArtifactPanel": {
+      "cvName": "Nom du CV",
+      "renameCv": "Renommer {{name}}",
       "tailoredCopy": "Copie adaptée",
       "noCvYet": "Aucun CV pour l'instant",
       "closePanel": "Fermer le panneau",

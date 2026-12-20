@@ -25,6 +25,9 @@ import { ChevronRight } from 'lucide-react';
 // "CV health" with the CV's name under it, and the ring shows how complete the CV is. It is
 // the one way into CV health, so the red heart that used to sit in the header is gone.
 //
+// ITS NAME (GENIUS, Dec 20 2026): once the user names the CV, by tapping its name on the CV
+// health sheet, the pill says that name in place of "New CV".
+//
 // WHY A MUTATION OBSERVER and not the `buildPillUp` flag: the flag is set in an effect
 // after the role's pill has already painted once in its final place. The observer runs as a
 // microtask straight after React's commit, before the browser paints, so the pill can be
@@ -75,6 +78,7 @@ const NewCvPill = ({
   show = false,
   mode = 'build', // 'build': "New CV, 2 of 6 done" | 'health': "CV health" and the CV's name
   name = '',
+  customName = '', // the CV's name once its owner has renamed it; replaces "New CV"
   done = 0,
   total = 6,
   onOpen,
@@ -216,7 +220,7 @@ const NewCvPill = ({
             <span className="truncate text-[14px] font-semibold text-slate-900 dark:text-white">
               {mode === 'health'
                 ? t('ariaStudio.newCvPill.healthTitle')
-                : t('ariaStudio.newCvPill.title')}
+                : customName || t('ariaStudio.newCvPill.title')}
             </span>
             <span className="max-w-full truncate text-[12px] tabular-nums text-slate-500 dark:text-slate-400">
               {mode === 'health'

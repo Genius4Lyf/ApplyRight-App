@@ -1270,6 +1270,10 @@ export const AriaStudioProvider = ({ children }) => {
   return <AriaStudioContext.Provider value={value}>{children}</AriaStudioContext.Provider>;
 };
 
+// The raw context, for the preview-only /__chat-look page, which shows the CV health sheet
+// with a stand-in CV and no server behind it.
+export { AriaStudioContext };
+
 // Co-located with the provider for proximity, mirroring CVContext — extracting the hook
 // to its own module would just require synchronised re-exports.
 // eslint-disable-next-line react-refresh/only-export-components

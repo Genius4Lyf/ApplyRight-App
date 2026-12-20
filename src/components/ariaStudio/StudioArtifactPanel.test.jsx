@@ -6,8 +6,9 @@ import i18n from '../../i18n';
 import StudioArtifactPanel from './StudioArtifactPanel';
 
 let mockCvData = null;
+const mockRenameCv = vi.fn();
 vi.mock('../../context/AriaStudioContext', () => ({
-  useAriaStudio: () => ({ cvData: mockCvData }),
+  useAriaStudio: () => ({ cvData: mockCvData, renameCv: mockRenameCv }),
 }));
 
 const completeBuild = {
@@ -25,6 +26,7 @@ const completeBuild = {
 beforeEach(async () => {
   await i18n.changeLanguage('en');
   mockCvData = completeBuild;
+  mockRenameCv.mockReset();
 });
 
 afterEach(cleanup);
@@ -123,5 +125,46 @@ describe('Contact is not "in progress" because of an account prefill', () => {
 
     const row = screen.getByText(i18n.t('ariaStudio.studioFlow.sections.education')).closest('li');
     expect(row.textContent).toContain(i18n.t('ariaStudio.studioArtifactPanel.inProgress'));
+  });
+});
+
+describe('The CV name on CV health', () => {
+  it('has no CV health tag, and a tap on the name turns it into a text field', () => {
+    mockCvData = { ...completeBuild, title: 'Untitled CV' };
+    render(<StudioArtifactPanel />);
+
+    expect(screen.queryByText('CV health')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Untitled CV' }));
+    const field = screen.getByLabelText('CV name');
+    fireEvent.change(field, { target: { value: '  Wireline CV ' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+
+    expect(mockRenameCv).toHaveBeenCalledWith('Wireline CV');
+    expect(screen.queryByLabelText('CV name')).toBeNull();
+  });
+
+  it('goes back to Untitled CV when the name is cleared', () => {
+    mockCvData = { ...completeBuild, title: 'Wireline CV' };
+    render(<StudioArtifactPanel />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Wireline CV' }));
+    const field = screen.getByLabelText('CV name');
+    fireEvent.change(field, { target: { value: '   ' } });
+    fireEvent.blur(field);
+
+    expect(mockRenameCv).toHaveBeenCalledWith('Untitled CV');
+  });
+
+  it('leaves the name alone on Escape', () => {
+    mockCvData = { ...completeBuild, title: 'Wireline CV' };
+    render(<StudioArtifactPanel />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Wireline CV' }));
+    const field = screen.getByLabelText('CV name');
+    fireEvent.change(field, { target: { value: 'Something else' } });
+    fireEvent.keyDown(field, { key: 'Escape' });
+
+    expect(mockRenameCv).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Rename Wireline CV' })).toBeTruthy();
   });
 });

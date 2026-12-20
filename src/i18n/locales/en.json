@@ -299,7 +299,6 @@
       "appliedToCv": "Applied to your CV",
       "askPlaceholder": "Tell ARIA what you did…",
       "tailoredCopy": "Captured so far",
-      "cvHealth": "CV health",
       "ofSixDone": "of 6 sections done",
       "workHistory": "Work history",
       "projects": "Projects",
@@ -4596,6 +4595,8 @@
       "noPosting": "No posting text was saved for this CV."
     },
     "studioArtifactPanel": {
+      "cvName": "CV name",
+      "renameCv": "Rename {{name}}",
       "tailoredCopy": "Tailored copy",
       "noCvYet": "No CV yet",
       "closePanel": "Close panel",

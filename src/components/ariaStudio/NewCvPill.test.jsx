@@ -41,6 +41,15 @@ describe('NewCvPill', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
+  it('says the CV name in place of New CV once the user has named it', () => {
+    const { rerender } = render(<NewCvPill show done={1} total={6} />);
+    expect(screen.getByText(t('ariaStudio.newCvPill.title'))).toBeTruthy();
+
+    rerender(<NewCvPill show customName="Wireline CV" done={1} total={6} />);
+    expect(screen.getByText('Wireline CV')).toBeTruthy();
+    expect(screen.queryByText(t('ariaStudio.newCvPill.title'))).toBeNull();
+  });
+
   it('shows progress and opens CV health', () => {
     const onOpen = vi.fn();
     render(<Host building={false} onOpen={onOpen} />);
