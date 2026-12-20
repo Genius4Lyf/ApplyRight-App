@@ -4378,6 +4378,28 @@
     },
     "backToChat": "Back to chat"
   },
+  "bulletDrawer": {
+    "title": "Write your bullets",
+    "titleSettings": "How ARIA writes your bullets",
+    "balance": "{{n}} credits",
+    "whoWrites": "Who writes them",
+    "basic": "Basic",
+    "perBulletOne": "{{n}} credit a bullet",
+    "perBullet": "{{n}} credits a bullet",
+    "howMany": "How many",
+    "perJob": "For each job",
+    "perProject": "For each project",
+    "fewer": "Fewer bullets {{what}}",
+    "more": "More bullets {{what}}",
+    "always": "Use this every time",
+    "alwaysHint": "ARIA won't ask again. You can change it from any bullets card.",
+    "write": "Write {{n}} bullets · {{cr}} credits",
+    "save": "Save",
+    "notNow": "Not now",
+    "wrote": "Wrote {{n}} with {{name}} · {{cr}} credits",
+    "wroteFree": "Wrote {{n}} with {{name}} · free re-roll",
+    "change": "Change"
+  },
   "ariaStudio": {
     "studioFlow": {
       "sections": {
