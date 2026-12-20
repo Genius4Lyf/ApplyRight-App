@@ -20,6 +20,10 @@ import { ChevronRight } from 'lucide-react';
 // over the blob, so text and icons stay sharp. Outside the moves there is no filter, so the
 // pills keep their shadows and nothing is redrawn through it.
 //
+// ON EVERY CV (GENIUS, Dec 20 2026: "Pill on every CV"). Outside a build the same pill reads
+// "CV health" with the CV's name under it, and the ring shows how complete the CV is. It is
+// the one way into CV health, so the red heart that used to sit in the header is gone.
+//
 // WHY A MUTATION OBSERVER and not the `buildPillUp` flag: the flag is set in an effect
 // after the role's pill has already painted once in its final place. The observer runs as a
 // microtask straight after React's commit, before the browser paints, so the pill can be
@@ -66,7 +70,16 @@ const ProgressRing = ({ done, total }) => {
 const SPLIT = { type: 'spring', stiffness: 260, damping: 22, mass: 0.9 };
 const GOO_MS = 750;
 
-const NewCvPill = ({ show = false, done = 0, total = 6, onOpen, slotRef, pillClass = '' }) => {
+const NewCvPill = ({
+  show = false,
+  mode = 'build', // 'build': "New CV, 2 of 6 done" | 'health': "CV health" and the CV's name
+  name = '',
+  done = 0,
+  total = 6,
+  onOpen,
+  slotRef,
+  pillClass = '',
+}) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const rowRef = useRef(null);
@@ -168,7 +181,11 @@ const NewCvPill = ({ show = false, done = 0, total = 6, onOpen, slotRef, pillCla
           transition={SPLIT}
           type="button"
           onClick={onOpen}
-          aria-label={t('ariaStudio.newCvPill.aria', { done, total })}
+          aria-label={
+            mode === 'health'
+              ? t('ariaStudio.newCvPill.healthAria', { done, total })
+              : t('ariaStudio.newCvPill.aria', { done, total })
+          }
           className={`ar-newcv-pill pointer-events-auto relative z-[1] flex h-11 shrink-0 items-center rounded-full ${
             compact
               ? 'w-11 justify-center'
@@ -182,10 +199,14 @@ const NewCvPill = ({ show = false, done = 0, total = 6, onOpen, slotRef, pillCla
             <>
               <span className="flex min-w-0 flex-1 flex-col items-start text-left leading-tight">
                 <span className="truncate text-[14px] font-semibold text-slate-900 dark:text-white">
-                  {t('ariaStudio.newCvPill.title')}
+                  {mode === 'health'
+                    ? t('ariaStudio.newCvPill.healthTitle')
+                    : t('ariaStudio.newCvPill.title')}
                 </span>
-                <span className="truncate text-[12px] tabular-nums text-slate-500 dark:text-slate-400">
-                  {t('ariaStudio.newCvPill.progress', { done, total })}
+                <span className="max-w-full truncate text-[12px] tabular-nums text-slate-500 dark:text-slate-400">
+                  {mode === 'health'
+                    ? name || t('ariaStudio.newCvPill.untitled')
+                    : t('ariaStudio.newCvPill.progress', { done, total })}
                 </span>
               </span>
               <ChevronRight
