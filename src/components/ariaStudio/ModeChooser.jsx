@@ -1,7 +1,9 @@
 import React from 'react';
-import { ArrowRight, FilePlus2, Target, ClipboardCheck } from 'lucide-react';
+import { FilePlus2, Target, ClipboardCheck, Signpost } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AriaCard from './AriaCard';
+import { CardRow, CardRows } from './CardRows';
+import { CardTop } from './CardTop';
 import { STUDIO_TAILORING_ENABLED } from '../../lib/studioFeatures';
 
 // The Studio's first fork: what are we here to do?
@@ -22,56 +24,32 @@ const ModeChooser = ({ onPick }) => {
   // the build conversation. Giving it its own composition makes the Studio feel like it
   // is ready to help someone begin, rather than presenting a lone item in a menu.
   if (!STUDIO_TAILORING_ENABLED) {
-    // COMPACT ON PURPOSE (GENIUS, Dec 2026: "too big as well at the opener"). This used
-    // to be a hero: an eyebrow, a big title, a paragraph, three numbered steps, a button,
-    // a note, and the second door in a tinted footer. Now it is the question and two
-    // rows, like a menu: tap the one you want. Creating keeps the filled icon because it
-    // is the longer, more common job; checking a CV sits under it as the other option.
-    const row =
-      'group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 dark:hover:bg-white/5 dark:focus-visible:ring-white';
-    const label =
-      'aria-keep-size block text-[16px] font-semibold leading-snug text-slate-900 dark:text-white sm:text-[15px]';
-    const body =
-      'aria-keep-size mt-0.5 block text-[14px] leading-snug text-slate-500 dark:text-slate-400 sm:text-[13.5px]';
-    const arrow =
-      'h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 dark:text-slate-500';
-
+    // THE FIRST THING SOMEONE SEES AFTER SIGNING IN, drawn like every other ARIA card now
+    // (GENIUS, Dec 20: the opener "hasn't been redesigned yet"). Claude Duet's card: one
+    // drawn icon, the question in plain words, a line under it, then the two choices as
+    // rows with no icon of their own. It replaces the mono "WHAT ARE WE DOING?" label and
+    // the filled and outlined circles, which made the two rows look like two more cards.
+    // Creating still comes first, as the longer and more common job.
     return (
       <AriaCard cardKey="mode">
         <section className="w-full min-w-0 overflow-hidden rounded-2xl rounded-tl-md border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <p className="px-4 pb-1 pt-3.5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-            {t('ariaStudio.modeChooser.whatAreWeDoing')}
-          </p>
-
-          <button type="button" onClick={() => onPick('build')} className={row}>
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-            >
-              <FilePlus2 className="h-4 w-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className={label}>{t('ariaStudio.modeChooser.buildTitle')}</span>
-              <span className={body}>{t('ariaStudio.modeChooser.buildShort')}</span>
-            </span>
-            <ArrowRight className={arrow} aria-hidden="true" />
-          </button>
-
-          <div className="mx-4 border-t border-slate-100 dark:border-slate-800" />
-
-          <button type="button" onClick={() => onPick('prep')} className={row}>
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
-            >
-              <ClipboardCheck className="h-4 w-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className={label}>{t('ariaStudio.modeChooser.prepTitle')}</span>
-              <span className={body}>{t('ariaStudio.modeChooser.prepShort')}</span>
-            </span>
-            <ArrowRight className={arrow} aria-hidden="true" />
-          </button>
+          <CardTop
+            icon={Signpost}
+            title={t('ariaStudio.modeChooser.openerTitle')}
+            body={t('ariaStudio.modeChooser.openerBody')}
+          />
+          <CardRows>
+            <CardRow
+              label={t('ariaStudio.modeChooser.buildTitle')}
+              hint={t('ariaStudio.modeChooser.buildShort')}
+              onClick={() => onPick('build')}
+            />
+            <CardRow
+              label={t('ariaStudio.modeChooser.prepTitle')}
+              hint={t('ariaStudio.modeChooser.prepShort')}
+              onClick={() => onPick('prep')}
+            />
+          </CardRows>
         </section>
       </AriaCard>
     );

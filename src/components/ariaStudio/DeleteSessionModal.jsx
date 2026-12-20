@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Trash2 } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation, Trans } from 'react-i18next';
 
 // What deleting a row actually destroys depends entirely on which kind it is, so the
@@ -22,8 +22,10 @@ const DeleteSessionModal = ({ session, busy, onCancel, onRemove, onDelete }) => 
   const { t } = useTranslation();
   // Escape closes it. On DOCUMENT, not the scrim: an onKeyDown on an unfocused div
   // never fires, so the handler would have looked right and done nothing.
+  const cancelRef = useRef(null);
   useEffect(() => {
     if (!session) return undefined;
+    cancelRef.current?.focus();
     const onKey = (e) => {
       if (e.key === 'Escape') onCancel?.();
     };
@@ -31,134 +33,151 @@ const DeleteSessionModal = ({ session, busy, onCancel, onRemove, onDelete }) => 
     return () => document.removeEventListener('keydown', onKey);
   }, [session, onCancel]);
 
-  if (!session) return null;
+  if (!session || typeof document === 'undefined') return null;
 
   const isBuild = session.kind === 'build';
   const isApplication = session.kind === 'application';
   const name = session.jobTitle || session.title || t('ariaStudio.deleteSession.untitledSession');
 
-  return (
+  const bold = <span className="font-semibold text-slate-800 dark:text-slate-100" />;
+  const title = isBuild
+    ? t('ariaStudio.deleteSession.removeThisCv')
+    : isApplication
+      ? t('ariaStudio.deleteSession.deleteThisAnalysis')
+      : t('ariaStudio.deleteSession.deleteThisTailoring');
+
+  // Pill buttons, as on the sign-out card: dark for the action we lead with, red text for
+  // the one that destroys work when it is not the lead, quiet text for Cancel.
+  const pill =
+    'h-12 w-full rounded-full text-[15px] font-semibold transition disabled:opacity-50 focus:outline-none focus-visible:ring-2';
+  const deleteLabel =
+    busy === 'delete'
+      ? t('ariaStudio.deleteSession.deleting')
+      : isBuild
+        ? t('ariaStudio.deleteSession.deleteEverywhere')
+        : isApplication
+          ? t('common.delete')
+          : t('ariaStudio.deleteSession.deleteOnly');
+
+  // DRAWN LIKE THE SIGN-OUT CARD (GENIUS, Dec 20: "the confirm delete modal on a cv needs
+  // a redesign"). The old box had a red bin in a pink circle, a bold heading and square
+  // buttons side by side, which read as an alarm. Now: a calm rounded card in the middle
+  // of the screen, the question, one or two plain sentences, and the choices stacked as
+  // full-width pills. A master CV still leads with the safe choice (take it out of the
+  // Studio, keep the CV); a copy or an analysis leads with a red Delete.
+  return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 dark:bg-black/60 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="studio-delete-title"
+      className="fixed inset-0 z-[200] flex items-center justify-center p-5 animate-in fade-in duration-200"
+      data-delete-session=""
     >
-      {/* Scrim — a real button so dismissing by clicking outside is keyboard- and
-          screen-reader-coherent rather than a click handler on a plain div. */}
+      {/* Scrim: a real button, so a tap outside cancels for keyboard and screen readers
+          too, not only for a pointer. */}
       <button
         type="button"
+        tabIndex={-1}
         aria-label={t('common.cancel')}
-        onClick={onCancel}
-        className="absolute inset-0 cursor-default"
+        onClick={busy ? undefined : onCancel}
+        className="absolute inset-0 cursor-default bg-black/40"
       />
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl">
-        <div className="flex items-start gap-4">
-          <div className="shrink-0 w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-500/15 flex items-center justify-center">
-            <Trash2 className="w-6 h-6 text-rose-600 dark:text-rose-300" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h3
-              id="studio-delete-title"
-              className="text-xl font-bold text-slate-900 dark:text-slate-100"
-            >
-              {isBuild
-                ? t('ariaStudio.deleteSession.removeThisCv')
-                : isApplication
-                  ? t('ariaStudio.deleteSession.deleteThisAnalysis')
-                  : t('ariaStudio.deleteSession.deleteThisTailoring')}
-            </h3>
-
-            {isApplication ? (
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                <Trans
-                  i18nKey="ariaStudio.deleteSession.applicationBody"
-                  values={{ name }}
-                  components={{
-                    b: <span className="font-semibold text-slate-800 dark:text-slate-100" />,
-                  }}
-                />{' '}
-                {t('ariaStudio.deleteSession.cannotUndo')}
-              </p>
-            ) : isBuild ? (
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                <Trans
-                  i18nKey="ariaStudio.deleteSession.buildBody"
-                  values={{ name }}
-                  components={{
-                    b: <span className="font-semibold text-slate-800 dark:text-slate-100" />,
-                  }}
-                />
-              </p>
-            ) : (
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                <Trans
-                  i18nKey="ariaStudio.deleteSession.tailorBody"
-                  values={{ name }}
-                  components={{
-                    b: <span className="font-semibold text-slate-800 dark:text-slate-100" />,
-                  }}
-                />
-                {session.sourceTitle ? (
-                  <>
-                    {' '}
-                    <Trans
-                      i18nKey="ariaStudio.deleteSession.originalNotAffected"
-                      values={{ source: session.sourceTitle }}
-                      components={{
-                        b: <span className="font-semibold text-slate-800 dark:text-slate-100" />,
-                      }}
-                    />
-                  </>
-                ) : null}{' '}
-                {t('ariaStudio.deleteSession.cannotUndo')}
-              </p>
-            )}
-          </div>
-        </div>
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="studio-delete-title"
+        aria-describedby="studio-delete-body"
+        className="ar-sheet relative w-full max-w-[380px] rounded-[28px] bg-white p-6 shadow-[0_18px_50px_-12px_rgba(15,23,42,0.35)] dark:bg-slate-800 dark:shadow-black/50"
+      >
+        <h3
+          id="studio-delete-title"
+          className="ar-sheet-title text-[20px] font-semibold tracking-tight text-slate-900 dark:text-white"
+        >
+          {title}
+        </h3>
+        <p
+          id="studio-delete-body"
+          className="mt-1.5 text-[15px] leading-relaxed text-slate-500 dark:text-slate-400"
+        >
+          {isApplication ? (
+            <>
+              <Trans
+                i18nKey="ariaStudio.deleteSession.applicationBody"
+                values={{ name }}
+                components={{ b: bold }}
+              />{' '}
+              {t('ariaStudio.deleteSession.cannotUndo')}
+            </>
+          ) : isBuild ? (
+            <Trans
+              i18nKey="ariaStudio.deleteSession.buildBodyShort"
+              values={{ name }}
+              components={{ b: bold }}
+            />
+          ) : (
+            <>
+              <Trans
+                i18nKey="ariaStudio.deleteSession.tailorBody"
+                values={{ name }}
+                components={{ b: bold }}
+              />
+              {session.sourceTitle ? (
+                <>
+                  {' '}
+                  <Trans
+                    i18nKey="ariaStudio.deleteSession.originalNotAffected"
+                    values={{ source: session.sourceTitle }}
+                    components={{ b: bold }}
+                  />
+                </>
+              ) : null}{' '}
+              {t('ariaStudio.deleteSession.cannotUndo')}
+            </>
+          )}
+        </p>
 
         <div className="mt-6 flex flex-col gap-2">
-          {/* Build: the SAFE action leads. */}
-          {isBuild && (
-            <button
-              type="button"
-              onClick={() => onRemove?.(session)}
-              disabled={busy}
-              className="btn-primary w-full py-2.5 text-sm disabled:opacity-50"
-            >
-              {busy === 'remove'
-                ? t('ariaStudio.deleteSession.removing')
-                : t('ariaStudio.deleteSession.removeKeepCv')}
-            </button>
-          )}
-
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={busy}
-              className="btn-secondary flex-1 py-2.5 text-sm disabled:opacity-50"
-            >
-              {t('common.cancel')}
-            </button>
+          {isBuild ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onRemove?.(session)}
+                disabled={!!busy}
+                className={`${pill} bg-slate-900 text-white active:scale-[0.98] focus-visible:ring-slate-900/30 dark:bg-white dark:text-slate-900 dark:focus-visible:ring-white/40`}
+              >
+                {busy === 'remove'
+                  ? t('ariaStudio.deleteSession.removing')
+                  : t('ariaStudio.deleteSession.removeFromStudio')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete?.(session)}
+                disabled={!!busy}
+                className={`${pill} text-rose-600 hover:bg-rose-600/[0.06] focus-visible:ring-rose-400/40 dark:text-rose-400 dark:hover:bg-rose-400/[0.08]`}
+              >
+                {deleteLabel}
+              </button>
+            </>
+          ) : (
             <button
               type="button"
               onClick={() => onDelete?.(session)}
-              disabled={busy}
-              className="flex-1 px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              disabled={!!busy}
+              className={`${pill} bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.98] focus-visible:ring-rose-400/50`}
             >
-              {busy === 'delete'
-                ? t('ariaStudio.deleteSession.deleting')
-                : isBuild
-                  ? t('ariaStudio.deleteSession.deleteEntirely')
-                  : isApplication
-                    ? t('common.delete')
-                    : t('ariaStudio.deleteSession.deleteOnly')}
+              {deleteLabel}
             </button>
-          </div>
+          )}
+          <button
+            ref={cancelRef}
+            type="button"
+            onClick={onCancel}
+            disabled={!!busy}
+            className={`${pill} text-slate-600 hover:bg-slate-900/[0.04] focus-visible:ring-slate-900/20 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:focus-visible:ring-white/30`}
+          >
+            {t('common.cancel')}
+          </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

@@ -4807,6 +4807,9 @@
       "editedRelative": "modifié {{relative}}"
     },
     "deleteSession": {
+      "buildBodyShort": "Le retirer du Studio garde <b>{{name}}</b> dans Mes CV. Le supprimer l’efface partout, et c’est irréversible.",
+      "removeFromStudio": "Retirer du Studio",
+      "deleteEverywhere": "Supprimer partout",
       "untitledSession": "Session sans titre",
       "removeThisCv": "Retirer ce CV ?",
       "deleteThisTailoring": "Supprimer cette adaptation ?",
@@ -4892,6 +4895,8 @@
       "compareEyebrow": "Côte à côte"
     },
     "modeChooser": {
+      "openerTitle": "Que voulez-vous faire ?",
+      "openerBody": "Choisissez-en un et on commence.",
       "whatAreWeDoing": "Que faisons-nous ?",
       "tailorTitle": "Adapter mon CV à un poste",
       "tailorBody": "Je vais retravailler une copie en fonction de l'offre d'emploi. Votre original reste tel quel.",
