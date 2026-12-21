@@ -1775,6 +1775,9 @@ const SectionCoach = ({
           (phase === 'picking' && !holdSheet && (!bulletPrefs.always || !!generateFailed))
         }
         mode={drawerMode === 'settings' ? 'settings' : 'write'}
+        // In a typed chat it takes the chat box's place; on a call it is a drawer.
+        docked={!call}
+        dockNode={dockNode}
         kind={isProject ? 'project' : 'job'}
         modelId={genModelId}
         prefs={bulletPrefs}

@@ -109,4 +109,37 @@ describe('bullet preferences', () => {
     saveBulletPrefs({ job: 8, project: 1, always: false });
     expect(readBulletPrefs()).toEqual({ job: 8, project: 1, always: false });
   });
+
+  // GENIUS, Dec 21 2026: in a typed chat it sits where the chat box is; only a call gets
+  // the drawer.
+  it('docked, it takes the chat box slot with no scrim, and still writes', () => {
+    const dock = document.createElement('div');
+    document.body.appendChild(dock);
+    const onConfirm = vi.fn();
+    render(
+      <BulletDrawer
+        open
+        docked
+        dockNode={dock}
+        modelId="gpt-6.1-terra"
+        prefs={prefs}
+        onConfirm={onConfirm}
+      />
+    );
+    const panel = dock.querySelector('[data-bullet-drawer]');
+    expect(panel).toBeTruthy();
+    expect(panel.getAttribute('data-docked')).toBe('');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    fireEvent.click(screen.getByText(t('bulletDrawer.write', { n: 6, cr: 6 })));
+    expect(onConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ modelId: 'gpt-6.1-terra', count: 6 })
+    );
+    dock.remove();
+  });
+
+  it('as a drawer, it is a dialog over the page', () => {
+    render(<BulletDrawer open modelId="gpt-6.1-terra" prefs={prefs} onConfirm={vi.fn()} />);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
 });
