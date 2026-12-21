@@ -22,6 +22,9 @@ const walletState = vi.hoisted(() => ({ value: null }));
 vi.mock('../../hooks/useAccountWallet', () => ({
   useAccountWallet: () => walletState.value,
 }));
+// Calls on, so the minutes line shows (it hides while calls are off; see
+// SidebarWallet.callsOff.test).
+vi.mock('../../lib/ariaLive', () => ({ isBuildCallAvailable: () => Promise.resolve(true) }));
 
 const mountAt = (pathname, user = {}) => {
   localStorage.setItem('token', 't');
@@ -150,17 +153,17 @@ describe('StudioSidebarNav — the wallet at empty', () => {
   // BECAUSE they have run out. The slot has to be the way out instead.
   const getMinutes = () => screen.queryByRole('button', { name: /get minutes/i });
 
-  it('shows the balance while there is one', () => {
+  it('shows the balance while there is one', async () => {
     walletState.value = { displayCredits: 32, ariaMinutesLeft: 20 };
     mountStudio();
-    expect(screen.getByText(/20 min/i)).toBeTruthy();
+    expect(await screen.findByText(/20 min/i)).toBeTruthy();
     expect(getMinutes()).toBeNull();
   });
 
-  it('offers a way to get more once it hits zero', () => {
+  it('offers a way to get more once it hits zero', async () => {
     walletState.value = { displayCredits: 0, ariaMinutesLeft: 0 };
     mountStudio();
-    expect(getMinutes()).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /get minutes/i })).toBeTruthy();
     expect(screen.queryByText(/0 min/i)).toBeNull();
   });
 });
@@ -187,9 +190,9 @@ describe('StudioSidebarNav — minutes only where they can be spent', () => {
     };
   });
 
-  it('shows Aria call minutes in the Studio', () => {
+  it('shows Aria call minutes in the Studio', async () => {
     mountSurface('studio');
-    expect(screen.getByText(/aria call minutes/i)).toBeTruthy();
+    expect(await screen.findByText(/aria call minutes/i)).toBeTruthy();
     expect(screen.getByText(/7 min/i)).toBeTruthy();
     expect(screen.queryByText(/20 min/i)).toBeNull();
   });
@@ -207,10 +210,10 @@ describe('StudioSidebarNav — minutes only where they can be spent', () => {
     expect(screen.queryByText(/20 min/i)).toBeNull();
   });
 
-  it('offers a way to buy when the Aria balance is spent', () => {
+  it('offers a way to buy when the Aria balance is spent', async () => {
     walletState.value = { displayCredits: 3, ariaMinutesLeft: 0 };
     mountSurface('studio');
-    expect(screen.queryByRole('button', { name: /get minutes/i })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /get minutes/i })).toBeTruthy();
   });
 });
 
