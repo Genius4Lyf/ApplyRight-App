@@ -6,7 +6,6 @@ import { trashFlash } from '../../lib/trashFlash';
 import { useTranslation } from 'react-i18next';
 // eslint-disable-next-line no-unused-vars
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Briefcase } from 'lucide-react';
 import DrawerMenuIcon from '../../components/workspace/DrawerMenuIcon';
 import { AriaStudioProvider, useAriaStudio } from '../../context/AriaStudioContext';
 import { useStudioLayout, studioMainAttrs } from '../../hooks/useStudioLayout';
@@ -206,14 +205,7 @@ const StudioDesk = () => {
   // Live "how much of this job can my CV defend yet?". Free, no AI, no charge, and it
   // writes nothing — see useJobCoverage. Present whenever a brief with must-haves exists,
   // which on the build track is from the moment the JD is read.
-  const {
-    coverage: jobCoverage,
-    keywords: jobKeywords,
-    ready: hasJobTarget,
-  } = useJobCoverage(cvData);
-  // ONE pill, never two. A scanned tailoring keeps its fit score exactly as before; the
-  // tracker is for the build track, which never scans and so has shown nothing at all.
-  const showJobTracker = score == null && hasJobTarget;
+  const { coverage: jobCoverage, keywords: jobKeywords } = useJobCoverage(cvData);
 
   // Refresh the rail. Re-run whenever the bound session changes so a brand-new
   // tailoring appears in the list the moment it's created.
@@ -565,20 +557,18 @@ const StudioDesk = () => {
   // On every CV (GENIUS, Dec 20 2026): "New CV" while one is being built, "CV health"
   // on any other open CV. It is the way into CV health, so the header has no heart.
   const showNewCvPill = buildingNewCv || Boolean(cvData);
-  // The job tracker opens its OWN view — what the job asks for, ticked off — rather than
-  // the section verdicts. The two answer different questions: insights is organised by the
-  // user's CV, this is organised by the employer's list.
-  const openTarget = () => selectView('target');
 
   // The Preview toggle appears once a draft is bound (build OR tailor). Before that it
   // stays hidden — the mode chooser has no bound document to preview.
   const canPreview = !!cvData?._id;
   // A remembered view must not leak into a session that cannot show it: 'preview' before a
-  // draft is bound, and 'target' on a CV with no job to target (a no-JD build, or a session
-  // opened before one was set). Both fall back to insights rather than an empty panel.
+  // draft is bound falls back to insights rather than an empty panel. So does 'target', the
+  // job tracker: its only way in was the header's JD button, removed on Dec 21 2026
+  // (GENIUS: "we are only going to use the one with white icon", the job pill, which opens
+  // the posting itself). A view remembered from before would have no way back to it.
   const rememberedView = layout.panelView;
   const panelView =
-    (rememberedView === 'preview' && !canPreview) || (rememberedView === 'target' && !hasJobTarget)
+    (rememberedView === 'preview' && !canPreview) || rememberedView === 'target'
       ? 'insights'
       : rememberedView;
 
@@ -828,31 +818,6 @@ const StudioDesk = () => {
                     {t('ariaStudio.desk.outOf100')}
                   </span>
                 </button>
-              )}
-
-              {/* THE POSTING, one tap away.
-                This used to carry the must-have count. It was the same figure the bar
-                above the composer shows during an interview, and the panel behind it
-                showed a third copy — so the number lived in three places at once and the
-                quietest of them was a header pill nobody was reading it from. What it is
-                actually good for is getting to the employer's own words, so it says so. */}
-              {showJobTracker && (
-                // It depresses, and the border answers on hover — the other header controls
-                // are icons, which read as pressable on sight; a bordered word does not, and
-                // this one was being read as a status chip rather than a way in.
-                <motion.button
-                  {...pressable(reduceMotion)}
-                  type="button"
-                  onClick={openTarget}
-                  aria-label={t('ariaStudio.jobTarget.pillAria')}
-                  title={t('ariaStudio.jobTarget.fullDescription')}
-                  className="group shrink-0 inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full px-2.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  <Briefcase className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span className="hidden text-[13px] font-semibold text-slate-700 transition-colors sm:inline group-hover:text-slate-900 dark:text-slate-200 dark:group-hover:text-white">
-                    {t('ariaStudio.jobTarget.pillLabel')}
-                  </span>
-                </motion.button>
               )}
 
               {/* View switch — the WIDE Live preview vs the NARROW insights. Active view
