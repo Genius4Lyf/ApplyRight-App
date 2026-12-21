@@ -2808,9 +2808,14 @@ const StudioChat = ({
 
   // Start fresh on "How do you want to start?": with calls on, ask Call or Chat next;
   // without, start the typed build as it always did.
-  const startFresh = () => {
-    if (buildCallOn) setStartChoice('fresh');
-    else beginBuild('scratch');
+  // Tapped before the engine check has answered: ask it now (it answers within a few
+  // seconds), so the choice still follows the Admin switch.
+  const startFresh = async () => {
+    const on = buildCallKnown ? buildCallOn : await isBuildCallAvailable();
+    if (on) {
+      setBuildCallOn(true);
+      setStartChoice('fresh');
+    } else beginBuild('scratch');
   };
 
   // Get call time: the credits page, coming back here afterwards (BillingReturn adds
@@ -5099,15 +5104,22 @@ const StudioChat = ({
                 />
               )}
 
-              {ready && phase === 'build:roadmap' && buildCallKnown && !showStartChoice && (
-                <BuildRoadmapCard
-                  key="roadmap"
-                  status={progress.status}
-                  onStart={startFresh}
-                  onUploadInstead={() => beginBuild('upload')}
-                  starting={working}
-                />
-              )}
+              {/* The roadmap waits on the engine check only when they came back from buying
+                  call time, where the call opener may take its place. Otherwise it shows at
+                  once: it used to wait every time, and a slow check left ARIA's "Here's how
+                  it'll run" with no card under it (GENIUS, Dec 21 2026). */}
+              {ready &&
+                phase === 'build:roadmap' &&
+                (buildCallKnown || startChoiceState !== 'paid') &&
+                !showStartChoice && (
+                  <BuildRoadmapCard
+                    key="roadmap"
+                    status={progress.status}
+                    onStart={startFresh}
+                    onUploadInstead={() => beginBuild('upload')}
+                    starting={working}
+                  />
+                )}
 
               {/* The upload step, standing where the contact step otherwise would. */}
               {ready && phase === 'build:upload' && (
