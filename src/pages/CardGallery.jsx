@@ -13,6 +13,23 @@ import HuntOfferCard from '../components/ariaStudio/HuntOfferCard';
 import ScoreCard from '../components/ariaStudio/ScoreCard';
 import SectionBreakdownCard from '../components/ariaStudio/SectionBreakdownCard';
 import PrepAnalyzingCard from '../components/ariaStudio/PrepAnalyzingCard';
+import { hydrateModels } from '../lib/models';
+
+hydrateModels({
+  defaultModel: 'gpt-6-luna',
+  models: [
+    { id: 'gpt-6-luna', tier: 'light', provider: 'openai' },
+    { id: 'claude-sonnet-5-5', tier: 'flagship', provider: 'anthropic' },
+    {
+      id: 'gpt-6.1-terra',
+      tier: 'flagship',
+      provider: 'openai',
+      creditCosts: { GENERATE_BULLET: 1 },
+    },
+  ],
+  flagshipCreditCosts: { GENERATE_BULLET: 2 },
+  advancedCreditCosts: { GENERATE_BULLET: 2 },
+});
 
 // A PREVIEW PAGE that draws ARIA's chat cards with made-up data, for screenshots of how
 // they look today. Preview hosts only (see App.jsx); never linked, never merged.
@@ -247,6 +264,11 @@ const CARDS = {
       />
     ),
   },
+  dock: {
+    lead: 'I have enough to write your bullet points.',
+    docked: true,
+    el: () => null,
+  },
   analyzing: {
     lead: 'Checking your CV against the job.',
     el: () => <PrepAnalyzingCard jobTitle="Graduate Engineer Trainee" />,
@@ -284,6 +306,20 @@ export default function CardGallery() {
         </div>
         <div className="aria-response-card flex flex-col">{card.el()}</div>
       </div>
+      {card.docked && (
+        <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-3">
+          <BulletDrawer
+            open
+            docked
+            mode="write"
+            kind="job"
+            modelId="gpt-6.1-terra"
+            prefs={{ job: 6, project: 4, always: false }}
+            onClose={noop}
+            onConfirm={noop}
+          />
+        </div>
+      )}
     </div>
   );
 }
