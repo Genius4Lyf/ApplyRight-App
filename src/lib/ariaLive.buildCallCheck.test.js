@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
 import api from '../services/api';
-import { isBuildCallAvailable, _resetBuildCallCheck } from './ariaLive';
+import { isBuildCallAvailable, _resetBuildCallCheck, ENGINE_CHECK_MS } from './ariaLive';
 
 beforeEach(() => {
   _resetBuildCallCheck();
@@ -37,5 +37,21 @@ describe('isBuildCallAvailable', () => {
     expect(await isBuildCallAvailable()).toBe(false);
     api.get.mockResolvedValueOnce({ data: { buildCall: true } });
     expect(await isBuildCallAvailable()).toBe(true);
+  });
+
+  it('answers off within a few seconds when the server hangs, and asks again next time', async () => {
+    vi.useFakeTimers();
+    try {
+      api.get.mockReturnValueOnce(new Promise(() => {}));
+      const answer = isBuildCallAvailable();
+      await vi.advanceTimersByTimeAsync(ENGINE_CHECK_MS);
+      expect(await answer).toBe(false);
+      expect(api.get).toHaveBeenCalledWith('/aria-live/engine', { timeout: ENGINE_CHECK_MS });
+
+      api.get.mockResolvedValueOnce({ data: { buildCall: true } });
+      expect(await isBuildCallAvailable()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

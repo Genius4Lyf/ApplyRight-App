@@ -47,20 +47,25 @@ export const CALL_CREDITS_PER_MINUTE = 10;
 // which admin switches on. A yes is kept for the page load. A no, or a failure, is asked
 // again next time: it used to be kept too, so switching the engine on in Admin left the
 // Call option hidden until the page was reloaded (GENIUS, Dec 20 2026).
+//
+// It answers within ENGINE_CHECK_MS, as off if the server hasn't by then. The New CV's
+// first card waited on this answer, and on a slow phone connection or a server waking up
+// the request could hang for the app's full two-minute timeout, leaving "Here's how it'll
+// run" with no card under it until a refresh (GENIUS, Dec 21 2026).
+export const ENGINE_CHECK_MS = 4000;
 let buildCallCheck = null;
 export const isBuildCallAvailable = () => {
   if (!buildCallCheck) {
-    buildCallCheck = api
-      .get('/aria-live/engine')
-      .then((res) => {
-        const on = !!res?.data?.buildCall;
-        if (!on) buildCallCheck = null;
-        return on;
-      })
-      .catch(() => {
-        buildCallCheck = null;
-        return false;
-      });
+    const ask = api
+      .get('/aria-live/engine', { timeout: ENGINE_CHECK_MS })
+      .then((res) => !!res?.data?.buildCall)
+      .catch(() => false);
+    const late = new Promise((resolve) => setTimeout(() => resolve(false), ENGINE_CHECK_MS));
+    const check = Promise.race([ask, late]).then((on) => {
+      if (!on && buildCallCheck === check) buildCallCheck = null;
+      return on;
+    });
+    buildCallCheck = check;
   }
   return buildCallCheck;
 };

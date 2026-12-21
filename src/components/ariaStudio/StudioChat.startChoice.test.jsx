@@ -30,11 +30,13 @@ vi.mock('sonner', () => {
   toast.info = vi.fn();
   return { toast };
 });
-const engine = vi.hoisted(() => ({ on: true }));
+const engine = vi.hoisted(() => ({ on: true, hang: false }));
 vi.mock('../../lib/ariaLive', async (orig) => ({
   ...(await orig()),
   isAriaLiveSupported: () => true,
-  isBuildCallAvailable: vi.fn(() => Promise.resolve(engine.on)),
+  isBuildCallAvailable: vi.fn(() =>
+    engine.hang ? new Promise(() => {}) : Promise.resolve(engine.on)
+  ),
 }));
 
 const t = (k) => i18n.t(k);
@@ -52,11 +54,20 @@ beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
   engine.on = true;
+  engine.hang = false;
   window.HTMLElement.prototype.scrollTo = () => {};
 });
 afterEach(cleanup);
 
 describe('Create a new CV', () => {
+  // GENIUS, Dec 21 2026: "Here's how it'll run" with no card under it until a refresh.
+  it('shows the first card even while the call check has not answered', async () => {
+    engine.hang = true;
+    await openNewCv();
+    expect(await screen.findByText(t('ariaStudio.buildRoadmap.title'))).toBeTruthy();
+    expect(screen.getByText(t('ariaStudio.buildRoadmap.startBuilding'))).toBeTruthy();
+  });
+
   it('asks how to start first, then Call or Chat after Start fresh', async () => {
     await openNewCv();
 
