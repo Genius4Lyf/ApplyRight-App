@@ -33,6 +33,7 @@ import { applyPaletteClass } from './utils/palette';
 import { homePathFor, SEEKER_HOME } from './lib/home';
 import { lazyWithRetry } from './lib/lazyWithRetry';
 import ChatLookPreview from './pages/ChatLookPreview';
+import CardGallery from './pages/CardGallery';
 import { isChatLookPreviewHost } from './lib/chatLookPreview';
 import AppUpdateGate from './components/AppUpdateGate';
 import RouteError from './components/RouteError';
@@ -508,6 +509,7 @@ const router = createBrowserRouter([
       },
       // Screenshots of the chat's look per theme: deploy previews and local dev only.
       ...(isChatLookPreviewHost() ? [{ path: '/__chat-look', element: <ChatLookPreview /> }] : []),
+      ...(isChatLookPreviewHost() ? [{ path: '/__cards', element: <CardGallery /> }] : []),
       {
         path: '/pre-launch',
         element: <PreLaunch />,
