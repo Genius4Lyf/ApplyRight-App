@@ -20,6 +20,7 @@ import PaymentTrustModal from '../components/PaymentTrustModal';
 import AccountShell from '../components/workspace/AccountShell';
 import { hasSeenPaymentNotice, markPaymentNoticeSeen } from '../lib/paymentTrust';
 import useBillingRegion from '../hooks/useBillingRegion';
+import useCallsOn from '../hooks/useCallsOn';
 import { summarizePasses } from '../hooks/useDownloadPasses';
 
 const isAndroidNative = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
@@ -63,6 +64,8 @@ const CreditStore = () => {
   const [showTrustModal, setShowTrustModal] = useState(false);
   const [pendingPlanId, setPendingPlanId] = useState(null);
   const { currency: regionCurrency, showToggle, resolved, overrideToNigeria } = useBillingRegion();
+  // Call packs are sold only while ARIA calls are on (Admin > Settings > ARIA call engine).
+  const callsOn = useCallsOn();
   // The user's explicit toggle pick, if any — takes priority over the resolved
   // region. Derived (not effect-synced): null before resolve means prices
   // render as a skeleton instead of possibly snapping currency mid-load.
@@ -471,67 +474,71 @@ const CreditStore = () => {
               Deliberately NOT behind any plan gate. The
               buyer is precisely the free student trying to get their first role out of
               their head — telling them to subscribe first would close the door at the
-              moment it opened. */}
-          <section>
-            <SectionHeading
-              eyebrow={t('billing.creditStore.ariaCallEyebrow')}
-              title={t('billing.creditStore.ariaCallTitle')}
-              subtitle={t('billing.creditStore.ariaCallSubtitle')}
-            />
-            <div className="grid sm:grid-cols-2 gap-4">
-              {ARIA_CALL_PACKS.map((p) => {
-                const best = !!p.best;
-                const perMin = !currency
-                  ? null
-                  : currency === 'USD'
-                    ? t('billing.upgrade.perMinUsd', { n: (p.priceUsd / p.minutes).toFixed(2) })
-                    : t('billing.upgrade.perMinNgn', {
-                        n: Math.round(p.priceNgn / p.minutes).toLocaleString(),
-                      });
-                const { value, unit } = formatMinutesLabel(p.minutes, t);
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => buyCredits(p.id)}
-                    disabled={!!buyingPack || !currency}
-                    className={`relative flex items-center justify-between rounded-2xl border p-5 text-left transition-colors disabled:opacity-60 ${
-                      best
-                        ? 'border-slate-900 ring-1 ring-slate-900 dark:border-white dark:ring-white'
-                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600'
-                    }`}
-                  >
-                    {best && (
-                      <span className="absolute -top-2.5 left-5 rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
-                        {t('billing.common.bestValue')}
-                      </span>
-                    )}
-                    <div>
-                      <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">
-                        {value} <span className="text-base font-semibold">{unit}</span>
-                      </p>
-                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                        {perMin ?? (
-                          <span className="inline-block h-3.5 w-20 rounded bg-slate-100 dark:bg-slate-800 animate-pulse align-middle" />
-                        )}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">
-                      {!currency ? (
-                        <span className="inline-block h-4 w-14 rounded bg-white/20 animate-pulse" />
-                      ) : buyingPack === p.id ? (
-                        t('billing.common.starting')
-                      ) : currency === 'USD' ? (
-                        formatUsd(p.priceUsd)
-                      ) : (
-                        formatNgn(p.priceNgn)
+              moment it opened.
+              Shown only while calls are on: with calls switched off there is nothing to
+              spend minutes on. */}
+          {callsOn && (
+            <section>
+              <SectionHeading
+                eyebrow={t('billing.creditStore.ariaCallEyebrow')}
+                title={t('billing.creditStore.ariaCallTitle')}
+                subtitle={t('billing.creditStore.ariaCallSubtitle')}
+              />
+              <div className="grid sm:grid-cols-2 gap-4">
+                {ARIA_CALL_PACKS.map((p) => {
+                  const best = !!p.best;
+                  const perMin = !currency
+                    ? null
+                    : currency === 'USD'
+                      ? t('billing.upgrade.perMinUsd', { n: (p.priceUsd / p.minutes).toFixed(2) })
+                      : t('billing.upgrade.perMinNgn', {
+                          n: Math.round(p.priceNgn / p.minutes).toLocaleString(),
+                        });
+                  const { value, unit } = formatMinutesLabel(p.minutes, t);
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => buyCredits(p.id)}
+                      disabled={!!buyingPack || !currency}
+                      className={`relative flex items-center justify-between rounded-2xl border p-5 text-left transition-colors disabled:opacity-60 ${
+                        best
+                          ? 'border-slate-900 ring-1 ring-slate-900 dark:border-white dark:ring-white'
+                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600'
+                      }`}
+                    >
+                      {best && (
+                        <span className="absolute -top-2.5 left-5 rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                          {t('billing.common.bestValue')}
+                        </span>
                       )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+                      <div>
+                        <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">
+                          {value} <span className="text-base font-semibold">{unit}</span>
+                        </p>
+                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                          {perMin ?? (
+                            <span className="inline-block h-3.5 w-20 rounded bg-slate-100 dark:bg-slate-800 animate-pulse align-middle" />
+                          )}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">
+                        {!currency ? (
+                          <span className="inline-block h-4 w-14 rounded bg-white/20 animate-pulse" />
+                        ) : buyingPack === p.id ? (
+                          t('billing.common.starting')
+                        ) : currency === 'USD' ? (
+                          formatUsd(p.priceUsd)
+                        ) : (
+                          formatNgn(p.priceNgn)
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <p className="text-center text-xs text-slate-400 dark:text-slate-500 max-w-lg mx-auto leading-relaxed">
             <Trans

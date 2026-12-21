@@ -4,6 +4,7 @@ import { Home, Plus } from 'lucide-react';
 import AriaOrbit from '../cv/AriaOrbit';
 import { useTranslation } from 'react-i18next';
 import { useAccountWallet } from '../../hooks/useAccountWallet';
+import useCallsOn from '../../hooks/useCallsOn';
 import { homePathFor } from '../../lib/home';
 
 // A sidebar's destination rows + wallet block — every place in the app you might go from
@@ -120,6 +121,8 @@ export const SidebarWallet = ({ surface = 'prep', onBeforeNavigate, className = 
   const isAuthenticated = !!localStorage.getItem('token');
   const { displayCredits, ariaMinutesLeft } = useAccountWallet(isAuthenticated);
   const isStudioSurface = surface === 'studio';
+  // Call minutes only while calls are on (Admin > Settings > ARIA call engine).
+  const callsOn = useCallsOn(isAuthenticated && isStudioSurface);
   const minutes = ariaMinutesLeft ?? 0;
 
   const openCredits = async () => {
@@ -150,7 +153,7 @@ export const SidebarWallet = ({ surface = 'prep', onBeforeNavigate, className = 
           {t('nav.account.creditsLeft', { count: displayCredits ?? 0 })}
         </span>
       </div>
-      {isStudioSurface && (
+      {isStudioSurface && callsOn && (
         <div className={line}>
           <span className="text-slate-500 dark:text-slate-400">
             {t('nav.account.ariaCallMinutes')}

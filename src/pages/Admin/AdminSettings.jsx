@@ -899,6 +899,7 @@ const AdminSettings = () => {
                       value={settings.ariaLive?.engine || 'realtime'}
                       onChange={(e) => handleChange('ariaLive', 'engine', e.target.value)}
                       options={[
+                        { value: 'off', label: 'Off (no calls)' },
                         { value: 'realtime', label: 'Realtime (today, about ₦45 a minute)' },
                         {
                           value: 'pipeline',
@@ -908,8 +909,10 @@ const AdminSettings = () => {
                       className="w-full max-w-xs"
                     />
                     <p className="text-xs text-slate-500 mt-2">
-                      The ElevenLabs engine needs ELEVENLABS_API_KEY on the server. Without it,
-                      calls stay on Realtime. Calls already in progress are not affected.
+                      Off hides every call, call minutes and call packs; nothing is deleted, so
+                      choosing ElevenLabs again brings them back. The ElevenLabs engine needs
+                      ELEVENLABS_API_KEY on the server. Without it, calls stay on Realtime. Calls
+                      already in progress are not affected.
                     </p>
                     {/* What calls REALLY run on, from the server as it stood when this page
                         loaded. The switch alone isn't enough, so this says which part is
@@ -922,12 +925,14 @@ const AdminSettings = () => {
                             : 'text-slate-700'
                         }`}
                       >
-                        {settings.ariaLiveStatus.effective === 'pipeline'
-                          ? 'In use now: ElevenLabs. The New CV shows Call or Chat.'
-                          : settings.ariaLiveStatus.requested === 'pipeline' &&
-                              !settings.ariaLiveStatus.voiceKeySet
-                            ? 'In use now: Realtime. The server has no ELEVENLABS_API_KEY, so calls stay on Realtime and the New CV has no Call option.'
-                            : 'In use now: Realtime. Choose ElevenLabs and save to turn on the New CV call.'}
+                        {settings.ariaLiveStatus.effective === 'off'
+                          ? 'Calls are off. Users see no Call option, call minutes or call packs.'
+                          : settings.ariaLiveStatus.effective === 'pipeline'
+                            ? 'In use now: ElevenLabs. The New CV shows Call or Chat.'
+                            : settings.ariaLiveStatus.requested === 'pipeline' &&
+                                !settings.ariaLiveStatus.voiceKeySet
+                              ? 'In use now: Realtime. The server has no ELEVENLABS_API_KEY, so calls stay on Realtime and the New CV has no Call option.'
+                              : 'In use now: Realtime. Choose ElevenLabs and save to turn on the New CV call.'}
                       </p>
                     )}
                     <AriaVoiceTest />
