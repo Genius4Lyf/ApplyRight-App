@@ -2,23 +2,12 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation, Trans } from 'react-i18next';
 
-// What deleting a row actually destroys depends entirely on which kind it is, so the
-// confirm does too:
-//
-//   TAILORING   → a disposable copy, regenerable in two minutes from its source. Plain
-//                 delete, named so they know which one.
-//   BUILD       → the master CV they may have spent twenty minutes writing. Deleting it
-//                 from a hover trash icon would be a trap, so the SAFE option
-//                 ("Remove from Studio" — keeps the CV, drops it from the rail) is the
-//                 default, with the real delete demoted to a secondary destructive action.
-//   APPLICATION → a job analysis. It costs credits to run again, which is worth saying,
-//                 but it holds no writing of the user's — so a plain delete, and no
-//                 "remove from Studio": an analysis has no life outside the Studio to be
-//                 removed to.
-//
-// The asymmetry is deliberate: the three objects genuinely differ in value, and a single
-// uniform confirm would either over-warn on copies or under-warn on masters.
-const DeleteSessionModal = ({ session, busy, onCancel, onRemove, onDelete }) => {
+// ONE WAY TO DELETE (GENIUS, Dec 21: "when deleting a cv, we should delete it entirely,
+// not having two options"). A CV, a tailored copy and a job analysis each get the same
+// card: the question, what goes with it, and a single red Delete under Cancel. Deleting a
+// CV removes it everywhere, My CVs included. The old "Remove from Studio, keep the CV"
+// choice is gone, so the words say plainly that this can't be undone.
+const DeleteSessionModal = ({ session, busy, onCancel, onDelete }) => {
   const { t } = useTranslation();
   // Escape closes it. On DOCUMENT, not the scrim: an onKeyDown on an unfocused div
   // never fires, so the handler would have looked right and done nothing.
@@ -41,23 +30,18 @@ const DeleteSessionModal = ({ session, busy, onCancel, onRemove, onDelete }) => 
 
   const bold = <span className="font-semibold text-slate-800 dark:text-slate-100" />;
   const title = isBuild
-    ? t('ariaStudio.deleteSession.removeThisCv')
+    ? t('ariaStudio.deleteSession.deleteThisCv')
     : isApplication
       ? t('ariaStudio.deleteSession.deleteThisAnalysis')
       : t('ariaStudio.deleteSession.deleteThisTailoring');
 
-  // Pill buttons, as on the sign-out card: dark for the action we lead with, red text for
-  // the one that destroys work when it is not the lead, quiet text for Cancel.
+  // Pill buttons, as on the sign-out card: a red Delete, quiet text for Cancel.
   const pill =
     'h-12 w-full rounded-full text-[15px] font-semibold transition disabled:opacity-50 focus:outline-none focus-visible:ring-2';
   const deleteLabel =
     busy === 'delete'
       ? t('ariaStudio.deleteSession.deleting')
-      : isBuild
-        ? t('ariaStudio.deleteSession.deleteEverywhere')
-        : isApplication
-          ? t('common.delete')
-          : t('ariaStudio.deleteSession.deleteOnly');
+      : t('ariaStudio.deleteSession.deleteOnly');
 
   // DRAWN LIKE THE SIGN-OUT CARD (GENIUS, Dec 20: "the confirm delete modal on a cv needs
   // a redesign"). The old box had a red bin in a pink circle, a bold heading and square
@@ -106,11 +90,14 @@ const DeleteSessionModal = ({ session, busy, onCancel, onRemove, onDelete }) => 
               {t('ariaStudio.deleteSession.cannotUndo')}
             </>
           ) : isBuild ? (
-            <Trans
-              i18nKey="ariaStudio.deleteSession.buildBodyShort"
-              values={{ name }}
-              components={{ b: bold }}
-            />
+            <>
+              <Trans
+                i18nKey="ariaStudio.deleteSession.buildBodyEverywhere"
+                values={{ name }}
+                components={{ b: bold }}
+              />{' '}
+              {t('ariaStudio.deleteSession.cannotUndo')}
+            </>
           ) : (
             <>
               <Trans
@@ -134,37 +121,14 @@ const DeleteSessionModal = ({ session, busy, onCancel, onRemove, onDelete }) => 
         </p>
 
         <div className="mt-6 flex flex-col gap-2">
-          {isBuild ? (
-            <>
-              <button
-                type="button"
-                onClick={() => onRemove?.(session)}
-                disabled={!!busy}
-                className={`${pill} bg-slate-900 text-white active:scale-[0.98] focus-visible:ring-slate-900/30 dark:bg-white dark:text-slate-900 dark:focus-visible:ring-white/40`}
-              >
-                {busy === 'remove'
-                  ? t('ariaStudio.deleteSession.removing')
-                  : t('ariaStudio.deleteSession.removeFromStudio')}
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete?.(session)}
-                disabled={!!busy}
-                className={`${pill} text-rose-600 hover:bg-rose-600/[0.06] focus-visible:ring-rose-400/40 dark:text-rose-400 dark:hover:bg-rose-400/[0.08]`}
-              >
-                {deleteLabel}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onDelete?.(session)}
-              disabled={!!busy}
-              className={`${pill} bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.98] focus-visible:ring-rose-400/50`}
-            >
-              {deleteLabel}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => onDelete?.(session)}
+            disabled={!!busy}
+            className={`${pill} bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.98] focus-visible:ring-rose-400/50`}
+          >
+            {deleteLabel}
+          </button>
           <button
             ref={cancelRef}
             type="button"

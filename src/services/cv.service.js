@@ -163,14 +163,6 @@ const CVService = {
     return response.data; // { bullets, wasFree, cost, remainingCredits }
   },
 
-  // Aria Studio — detach a CV from the Studio without deleting it. Clearing studioKind
-  // drops it from the session rail; the DraftCV itself (and everything on it) survives
-  // in My CVs. The escape hatch for a master CV someone no longer wants in the sidebar.
-  studioRemoveSession: async (draftId) => {
-    const response = await api.post('/cv/save', { _id: draftId, studioKind: null });
-    return response.data;
-  },
-
   // Aria Studio — fork a FINISHED session into a separate copy: the CV, the
   // conversation and the scan, so the original can be left alone. Charged.
   //

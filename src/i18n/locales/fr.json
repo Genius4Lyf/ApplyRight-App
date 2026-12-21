@@ -4808,20 +4808,14 @@
       "editedRelative": "modifié {{relative}}"
     },
     "deleteSession": {
-      "buildBodyShort": "Le retirer du Studio garde <b>{{name}}</b> dans Mes CV. Le supprimer l’efface partout, et c’est irréversible.",
-      "removeFromStudio": "Retirer du Studio",
-      "deleteEverywhere": "Supprimer partout",
+      "deleteThisCv": "Supprimer ce CV ?",
+      "buildBodyEverywhere": "Cela supprime <b>{{name}}</b> et sa conversation partout, y compris dans Mes CV.",
       "untitledSession": "Session sans titre",
-      "removeThisCv": "Retirer ce CV ?",
       "deleteThisTailoring": "Supprimer cette adaptation ?",
-      "buildBody": "« {{name}} » est un CV que vous avez créé ici, et il se trouve dans <b>Mes CV</b>. Vous pouvez le retirer de la barre latérale du Studio tout en gardant le CV, ou le supprimer entièrement.",
       "tailorBody": "Cela supprime la copie adaptée « {{name}} » et sa conversation. Elle disparaîtra aussi de <b>Mes CV</b>.",
       "originalNotAffected": "Votre original <b>{{source}}</b> n'est pas affecté.",
       "cannotUndo": "Cette action est irréversible.",
-      "removing": "Retrait…",
-      "removeKeepCv": "Retirer du Studio · garder le CV",
       "deleting": "Suppression…",
-      "deleteEntirely": "Supprimer le CV entièrement",
       "deleteOnly": "Supprimer",
       "deleteThisAnalysis": "Supprimer cette analyse ?",
       "applicationBody": "Cela supprime l'analyse pour <b>{{name}}</b>, ainsi que la lettre de motivation enregistrée avec elle. La relancer coûte des crédits."
@@ -5801,8 +5795,6 @@
     "desk": {
       "toast": {
         "agentPlanRequired": "Un plan agent actif est requis pour créer des CV.",
-        "removedFromStudio": "Retiré du Studio — le CV est toujours dans Mes CV.",
-        "removeFailed": "Impossible de le retirer — réessayez.",
         "deleteFailed": "Impossible de le supprimer — réessayez.",
         "duplicated": "Copié. Vous êtes dans la copie — l’original est intact.",
         "duplicateFailed": "Impossible de dupliquer ce CV.",

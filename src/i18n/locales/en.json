@@ -4812,20 +4812,14 @@
       "editedRelative": "edited {{relative}}"
     },
     "deleteSession": {
-      "buildBodyShort": "Removing it from the Studio keeps <b>{{name}}</b> in My CVs. Deleting it removes it everywhere, and that can’t be undone.",
-      "removeFromStudio": "Remove from Studio",
-      "deleteEverywhere": "Delete everywhere",
+      "deleteThisCv": "Delete this CV?",
+      "buildBodyEverywhere": "This deletes <b>{{name}}</b> and its conversation everywhere, My CVs included.",
       "untitledSession": "Untitled session",
-      "removeThisCv": "Remove this CV?",
       "deleteThisTailoring": "Delete this tailoring?",
-      "buildBody": "“{{name}}” is a CV you built here, and it lives in <b>My CVs</b>. You can take it out of the Studio sidebar and keep the CV, or delete it everywhere.",
       "tailorBody": "This deletes the tailored copy “{{name}}” and its conversation. It will also disappear from <b>My CVs</b>.",
       "originalNotAffected": "Your original <b>{{source}}</b> is not affected.",
       "cannotUndo": "This can't be undone.",
-      "removing": "Removing…",
-      "removeKeepCv": "Remove from Studio · keep the CV",
       "deleting": "Deleting…",
-      "deleteEntirely": "Delete CV entirely",
       "deleteOnly": "Delete",
       "deleteThisAnalysis": "Delete this analysis?",
       "applicationBody": "This removes the analysis for <b>{{name}}</b>, along with any cover letter saved with it. Running it again costs credits."
@@ -5805,8 +5799,6 @@
     "desk": {
       "toast": {
         "agentPlanRequired": "An active agent plan is required to create CVs.",
-        "removedFromStudio": "Removed from the Studio — the CV is still in My CVs.",
-        "removeFailed": "Couldn't remove that — try again.",
         "deleteFailed": "Couldn't delete that — try again.",
         "duplicated": "Copied. You’re in the copy — the original is untouched.",
         "duplicateFailed": "Could not duplicate this CV.",
