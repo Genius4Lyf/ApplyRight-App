@@ -383,19 +383,6 @@ const StudioDesk = () => {
     await refreshSessions();
   };
 
-  const removeFromStudio = async (session) => {
-    setDeleteBusy('remove');
-    try {
-      await CVService.studioRemoveSession(session._id);
-      toast.success(t('ariaStudio.desk.toast.removedFromStudio'));
-      await finishRemoval(session);
-    } catch (err) {
-      console.error('Failed to remove session', err);
-      toast.error(t('ariaStudio.desk.toast.removeFailed'));
-      setDeleteBusy(null);
-    }
-  };
-
   const deleteSession = async (session) => {
     setDeleteBusy('delete');
     try {
@@ -1050,7 +1037,6 @@ const StudioDesk = () => {
         session={pendingDelete}
         busy={deleteBusy}
         onCancel={() => setPendingDelete(null)}
-        onRemove={removeFromStudio}
         onDelete={deleteSession}
       />
 
